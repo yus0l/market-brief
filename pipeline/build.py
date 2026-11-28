@@ -31,11 +31,25 @@ def upcoming(schedule, today, days=7):
         if e["verified"] and 0 <= n <= days: out.append(dict(e, dday=n))
     return sorted(out, key=lambda e: e["dday"])
 
-def rank_interests(draft_ints, upc):
+def src_date(s):   # 기사 날짜: draft의 date, 없으면 URL 속 /YYYY/MM/DD/ 또는 YYYYMMDD
+    for t in (s.get("date") or "", s.get("url") or ""):
+        for m in re.finditer(r"(20\d\d)[/-]?(\d\d)[/-]?(\d\d)", t):
+            try: return dt.date(int(m[1]), int(m[2]), int(m[3]))
+            except ValueError: pass
+    return None
+
+def recent_srcs(srcs, today, days=3):
+    """언급 근거 = 최근 3일 기사만 (01-정보설계 '최근 3일 언급량', 검수 11/29: 8/27·11/6 기사가 섞임). 날짜를 알 수 있는데 오래된 기사는 뺀다."""
+    if today is None: return list(srcs or [])
+    lo = today - dt.timedelta(days=days)
+    return [s for s in srcs or [] if not (src_date(s) and src_date(s) < lo)]
+
+def rank_interests(draft_ints, upc, today=None):
     """기획 v4.3: 최근 3일 언급량 순 → 관련 주요 발표가 7일 안이면 한 단계 올림 → 같으면 가까운 발표 우선."""
     score = {"많음": 3, "보통": 2, "적음": 1}
     items = []
     for x in draft_ints:
+        x = dict(x, sources=recent_srcs(x.get("sources"), today))
         c = CFG["interests"][x["key"]]
         ev = next((u for u in upc if u["code"] in c["events"]), None) if len(x.get("sources") or []) >= 3 else None   # 발표 가산은 언급 인정(URL 3개+) 관심사만 (명세 §3-3)
         items.append(dict(x, s=score[x["mention"]], ev=ev))
@@ -250,7 +264,7 @@ def assemble(today, facts, draft, upc, yesterday):
     events = merged
     t0 = today.isoformat()
     events.sort(key=lambda x: (0, "") if x["kind"] == "done" and x["date"] == t0 else (1, "".join(chr(0x10FFFF - ord(ch)) for ch in x["date"])) if x["kind"] == "done" else (2, x["date"]))
-    ints = rank_interests(draft["interests"], upc)
+    ints = rank_interests(draft["interests"], upc, today if isinstance(today, dt.date) else dt.date.fromisoformat(str(today)[:10]))
     for x in events: x.pop("_y", None)
     status = {"delayed": None, "quiet": not any(e["kind"] == "done" for e in events), "split": None,
               "closed": {"us": False, "kr": False}, "rankChange": None}
