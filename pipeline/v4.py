@@ -64,6 +64,20 @@ class Data:
         if not s: return None
         v = s["yoy"] if c.get("yoy") and s.get("yoy") is not None else s["value"]
         return {"value": v, "text": fmt(v, cell) if not c.get("yoy") else f"{v:.1f}%", "date": s.get("date") or s.get("end"), "source": s.get("source")}
+    def last_dir(self, cell):
+        """D5 '지금' 방향 = 최신 값의 직전 값 대비 (+1/-1/0). 물가처럼 전년 대비 칸은 전년 대비 %끼리."""
+        c = CELLS.get(cell)
+        if not c: return None
+        if cell in self.hist:
+            pts = self.hist[cell]["points"]
+            if len(pts) < 2: return None
+            a, b = pts[-1][1], pts[-2][1]
+        else:
+            s = (self.nvda if c["src"] == "sec" else self.facts).get(c["sid"])
+            if not s: return None
+            a, b = (s.get("yoy"), s.get("yoy_prev")) if c.get("yoy") and s.get("yoy") is not None else (s.get("value"), s.get("prev"))
+            if a is None or b is None: return None
+        return (a > b) - (a < b)
     def move(self, cell, since):
         """사건 날 이후: 방향(사건 전날 대비 +1/-1/0)과 처음 '크게' 움직인 날. 매일 값이 없는 칸은 마지막 발표가 사건 뒤인지로."""
         c = CELLS.get(cell)
@@ -217,7 +231,7 @@ def build_future(c, F, flow, D, links, today, errs):
         val = node_value(n, D)
         x = {"id": n["id"], "kind": "future", "cell": n.get("cell"), "name": CELLS[n["cell"]]["name"] if n.get("cell") in CELLS else (n.get("media") or {}).get("name"),
              "grp": g, "kr": CELLS[n["cell"]]["kr"] if n.get("cell") in CELLS else (n.get("media") or {}).get("country") == "kr",
-             "dir": d, "now": val["text"] if val else None, "now_dir": (D.move(n["cell"], c["date"]) or {}).get("dir") if n.get("cell") in CELLS else None,
+             "dir": d, "now": val["text"] if val else None, "now_dir": D.last_dir(n["cell"]) if n.get("cell") in CELLS else None,
              "reason": reason, "tag": tag, "link": L["id"], "parent": p.get("id") if p is not root else None, "end": end}
         out.append(x); by[x["id"]] = x
     if not out: return None
