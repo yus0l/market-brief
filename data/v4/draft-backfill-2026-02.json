@@ -23,12 +23,12 @@
    ],
    "gdelt_query": "Iran (strike OR strikes OR war) (oil OR Hormuz)",
    "attention": {
-    "z": -0.9,
+    "z": -0.82,
     "base": "1년",
-    "day": "2026-11-28",
-    "count": 27,
-    "mean": 555.9,
-    "sd": 587.1,
+    "day": "2026-11-29",
+    "count": 73,
+    "mean": 556.0,
+    "sd": 587.0,
     "pass": false
    },
    "reexpand": {
