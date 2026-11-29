@@ -246,7 +246,7 @@ def build_future(c, F, flow, D, links, today, errs):
         val = node_value(n, D)
         x = {"id": n["id"], "kind": "future", "cell": n.get("cell"), "name": CELLS[n["cell"]]["name"] if n.get("cell") in CELLS else (n.get("media") or {}).get("name"),
              "grp": g, "kr": CELLS[n["cell"]]["kr"] if n.get("cell") in CELLS else (n.get("media") or {}).get("country") == "kr",
-             "dir": d, "now": val["text"] if val else None, "now_dir": (D.move(n["cell"], c["date"]) or {}).get("dir") if n.get("cell") in CELLS else None,   # C2c와 같은 기준: 사건 전날 대비 (정보설계 v4 {흐름})
+             "dir": d, "now": val["text"] if val else None, "now_date": (val or {}).get("date"), "now_dir": (D.move(n["cell"], c["date"]) or {}).get("dir") if n.get("cell") in CELLS else None,   # C2c와 같은 기준: 사건 전날 대비 (정보설계 v4 {흐름})
              "reason": reason, "tag": tag, "link": L["id"], "parent": p.get("id") if p is not root else None, "end": end}
         out.append(x); by[x["id"]] = x; weak[x["id"]] = w
     if not out: return None

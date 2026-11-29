@@ -106,10 +106,12 @@ function pastRow({n, br}, last) {
     <div class="why">${h(n.reason)}</div></div>`;
 }
 
-function futRow({n, br}, last) {
+function futRow({n, br}, last, rec) {
   const dot = n.tag === "unknown" ? "unk" : "hollow";
   const tag = n.tag && n.reason ? `<span class="tag${n.tag === "unknown" ? " unk" : ""}">${TAG[n.tag]}</span>` : "";   // 이유 없으면 태그 안 그림
-  const val = n.now ? `<span class="val">지금 ${h(n.now)} ${ARW(n.now_dir)}</span>` : "";
+  // D5: 진행 중 = "지금 값", 기록 = 멈춘 날 값이라 "그 값의 날짜 값" (02-화면.md 11/30)
+  const pre = rec ? (n.now_date && n.now_date.length === 10 ? md(n.now_date) : "") : "지금";
+  const val = n.now ? `<span class="val">${pre ? pre + " " : ""}${h(n.now)} ${ARW(n.now_dir)}</span>` : "";
   return `<div class="row${br ? " br" : ""}${last ? " last" : ""}">${br ? `<span class="elbow"></span>` : ""}<span class="dot ${dot}"></span>
     <div class="l1"><span class="nm">${h(n.name)}</span>${tag}${val}</div>
     <div class="why">${h(n.reason)}</div></div>`;
@@ -120,12 +122,15 @@ function render(D) {
   const cases = D.cases || [];
   const pick = Q.get("case");
   const C = cases.find(c => c.id === pick) || cases.find(c => c.id === D.first) || cases[0];
-  // {기준 시각}: 기록 사례는 갱신을 멈춘 날 기준 (값이 그날 값이라서)
-  const asof = C && C.status === "record" && C.updated ? C.updated + " 08:00" : D.asof;
-  let r = `<div class="asof">${h(asofText(asof))}${MOCK ? `<span class="sample">샘플 데이터</span>` : ""}</div>`;
+  // A1 {기준 시각}: 사례 상태와 상관없이 늘 오늘 공개 시각 (11/30 기획: "서비스가 오늘 확인했나")
+  let r = `<div class="asof">${h(asofText(D.asof))}${MOCK ? `<span class="sample">샘플 데이터</span>` : ""}</div>`;
   if (!C) { app.innerHTML = r + `<div class="empty">아직 쌓인 사례가 없어요</div>`; return; }
   const E = C.event, ds = E.dates || [{date: E.date}];
-  const when = ds.length > 1 ? ds.map(d => `${md(d.date)} ${h(d.label || "")}`).join(" · ") : `${md(ds[0].date)}부터`;
+  // B1: 진행 중 "M/D부터" / 기록 "M/D~M/D"(시작~끝난 날 전날). 다시 주목 날짜(B4)는 뒤에 이어 씀
+  const rec = C.status === "record";
+  const prev = d => { const x = new Date(d + "T00:00:00"); x.setDate(x.getDate() - 1); return `${x.getMonth() + 1}/${x.getDate()}`; };
+  const head = rec && C.ended ? `${md(ds[0].date)}~${prev(C.ended)}` : `${md(ds[0].date)}부터`;
+  const when = [head, ...ds.slice(1).map(d => `${md(d.date)} ${h(d.label || "")}`)].join(" · ");
   r += `<section class="ev"><div class="evd"><span>${when}</span>${C.status === "live" ? `<span class="badge">진행 중</span>` : `<span class="rec">기록</span>`}</div>
     <h1 class="evn">${h(E.name)}</h1></section>`;
 
@@ -138,7 +143,7 @@ function render(D) {
   if (U && (U.nodes || []).length) {
     const L = layout(U.nodes, n => n.parent ? [n.parent] : []);
     r += `<section class="sec"><div class="sub">앞으로</div><div class="st"><span>${h(U.title)}</span>${U.release ? `<span class="rel">${md(U.release.date)} 발표 예정</span>` : ""}</div>
-      <div class="cond">${h(U.header)}</div><div class="flow fut">${L.map((x, i) => futRow(x, i === L.length - 1)).join("")}</div></section>`;
+      <div class="cond">${h(U.header)}</div><div class="flow fut">${L.map((x, i) => futRow(x, i === L.length - 1, rec)).join("")}</div></section>`;
   }
   const P = C.pending || [];   // D8 아직 남은 일 — 없으면 구역째 안 그림
   if (P.length) r += `<section class="sec pend"><div class="ph">아직 남은 일</div>${P.map(p => `<div class="pi"><div class="pl"><span class="pn2">${h(p.name)}</span><span class="pr">결과 미정</span></div><div class="why">${h(p.reason)}</div></div>`).join("")}</section>`;
