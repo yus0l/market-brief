@@ -33,7 +33,7 @@ e0 = out["events"][0]; print("결과 줄:", e0["result"]["text"]); print("판단
 print("\n".join(errs))
 pathlib.Path(__file__).resolve().parent.parent.joinpath("web/mock/pipeline-test.json").write_text(json.dumps(final, ensure_ascii=False, indent=1), encoding="utf-8")
 
-# 언급 근거 = 최근 3일 기사만 (검수 11/29)
+# 언급 근거 = 최근 3일 기사만
 import build
 _t = dt.date(2026, 11, 28)
 _s = [{"name": "A", "url": "https://x.kr/2026/11/06/1"}, {"name": "B", "url": "https://y.kr/n/2026082711001767395"},

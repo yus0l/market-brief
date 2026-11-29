@@ -898,7 +898,7 @@ function playFlow() {
 
 /* ───────── 데이터: today.json (매일 08:00 공개본). 화면은 이 파일만 읽는다 ───────── */
 const SIDE = { good:"호재", bad:"악재" };
-// 지연 배너: 공개본 날짜가 한국 오늘보다 앞이면 "어제 기준" (생성이 안 돈 날은 build가 status를 못 씀, 검수 11/28)
+// 지연 배너: 공개본 날짜가 한국 오늘보다 앞이면 "어제 기준" (생성이 안 돈 날은 build가 status를 못 씀)
 function withStale(s) {
   s = Object.assign({}, s || {});
   const kst = new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10);

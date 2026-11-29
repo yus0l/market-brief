@@ -39,7 +39,7 @@ def src_date(s):   # 기사 날짜: draft의 date, 없으면 URL 속 /YYYY/MM/DD
     return None
 
 def recent_srcs(srcs, today, days=3):
-    """언급 근거 = 최근 3일 기사만 (01-정보설계 '최근 3일 언급량', 검수 11/29: 8/27·11/6 기사가 섞임). 날짜를 알 수 있는데 오래된 기사는 뺀다."""
+    """언급 근거 = 최근 3일 기사만 (01-정보설계 '최근 3일 언급량'). 날짜를 알 수 있는데 오래된 기사는 뺀다."""
     if today is None: return list(srcs or [])
     lo = today - dt.timedelta(days=days)
     return [s for s in srcs or [] if not (src_date(s) and src_date(s) < lo)]
@@ -182,7 +182,7 @@ def watch_card(key, hi, lo, facts, today):
             "next": md(nd) if nd else None, "next_date": nd, "high": hi, "low": lo, "hit": None}
 
 def asof_of(facts, today):
-    """기준 시각 = 실제 수집 시각 (검수 11/27: 08:00 고정 표기는 재실행 때 틀림)."""
+    """기준 시각 = 실제 수집 시각."""
     try: c = dt.datetime.fromisoformat(facts["collected_at"]); return f"{c.month}/{c.day} {c.hour:02d}:{c.minute:02d}"
     except (KeyError, ValueError): return f"{today.month}/{today.day}"
 
@@ -304,7 +304,7 @@ def assemble(today, facts, draft, upc, yesterday):
     NOW = {"kr": {"cpi": "kr_cpi", "rate": "ktb3y", "fx": "usdkrw", "stock": "kospi", "oil": "wti", "vix": "vix"},
            "us": {"cpi": "us_cpi", "rate": "us_10y", "job": "us_jobs", "fx": "usdkrw", "stock": "sp500", "oil": "wti", "vix": "vix", "kospi": "kospi"}}
     now = {c: {n: sdir(k) for n, k in m.items() if sdir(k)} for c, m in NOW.items()}
-    # "최신 값 확인 전" (검수 11/28): 일간 = 데이터 나라 휴장일 뺀 2영업일+, 월간 = 그 값 다음 발표일이 지났는데 그대로, 기준금리 = 다음 결정일이 지났는데 그대로
+    # "최신 값 확인 전": 일간 = 데이터 나라 휴장일 뺀 2영업일+, 월간 = 그 값 다음 발표일이 지났는데 그대로, 기준금리 = 다음 결정일이 지났는데 그대로
     HOL = {k: set(v) for k, v in json.loads((ROOT / "config" / "holidays.json").read_text(encoding="utf-8")).items() if not k.startswith("_")}
     DAYKEY = {"us_10y": "us_bond", "us_base": "us_bond", "sp500": "us_stock", "vix": "us_stock", "wti": "us_stock", "usdkrw": "kr", "ktb3y": "kr", "kospi": "kr", "kr_base": "kr"}
     MON = {"us_cpi": "US_CPI", "us_ppi": "US_PPI", "us_jobs": "US_JOBS", "kr_cpi": "KR_CPI"}, 
