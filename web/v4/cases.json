@@ -339,11 +339,31 @@
      },
      {
       "date": "2026-03-16",
-      "label": "다시 주목"
+      "label": "다시 주목",
+      "sources": [
+       {
+        "name": "Business Day(Reuters)",
+        "url": "https://www.businessday.co.za/world/2026-03-16-israel-plans-weeks-more-war-as-hormuz-closure-sends-oil-above-100/"
+       },
+       {
+        "name": "Bloomberg",
+        "url": "https://www.bloomberg.com/news/videos/2026-03-16/iran-strikes-gulf-oil-hub-as-allies-resist-trump-hormuz-plan"
+       }
+      ]
      },
      {
       "date": "2026-04-08",
-      "label": "다시 주목"
+      "label": "다시 주목",
+      "sources": [
+       {
+        "name": "Semafor",
+        "url": "https://www.semafor.com/article/04/08/2026/oil-drops-on-iran-us-ceasefire-news"
+       },
+       {
+        "name": "The National",
+        "url": "https://www.thenationalnews.com/business/energy/2026/04/08/oil-prices-drop-after-two-week-us-iran-ceasefire-announced/"
+       }
+      ]
      }
     ],
     "sources": [
@@ -474,7 +494,7 @@
      "value": "5,872",
      "dir": -1,
      "date": "2026-03-03",
-     "reason": "이란 전면전 걱정에 주식을 팔면서 코스피가 크게 내렸어요",
+     "reason": "이란 공습 여파에 외국인이 주식을 팔며 코스피가 크게 내렸어요",
      "sources": [
       {
        "name": "뉴시스",
@@ -505,7 +525,7 @@
      "value": "1,507원",
      "dir": 1,
      "date": "2026-03-04",
-     "reason": "전쟁이 길어질 거란 걱정에 원화가 약해져 원/달러가 올랐어요",
+     "reason": "호르무즈 봉쇄 위협에 원화가 약해져 원/달러가 올랐어요",
      "sources": [
       {
        "name": "뉴시스",
@@ -541,7 +561,7 @@
       "kr": false,
       "dir": 1,
       "now": "2.33%",
-      "now_dir": -1,
+      "now_dir": 1,
       "reason": "기름값은 거의 모든 물건값에 들어가서 물가가 더 오르기 쉬워요",
       "tag": null,
       "link": 3,
@@ -557,7 +577,7 @@
       "kr": false,
       "dir": 1,
       "now": "4.29%",
-      "now_dir": -1,
+      "now_dir": 1,
       "reason": "물가를 누르려고 금리를 올리기 쉬워서 더 오르기 쉬워요",
       "tag": null,
       "link": 4,
@@ -573,7 +593,7 @@
       "kr": false,
       "dir": -1,
       "now": "6,783",
-      "now_dir": 1,
+      "now_dir": -1,
       "reason": "돈 빌리는 비용이 늘고, 앞으로 벌 돈의 지금 가치가 줄어서요",
       "tag": "bad",
       "link": 5,
@@ -589,7 +609,7 @@
       "kr": true,
       "dir": 1,
       "now": "1,507원",
-      "now_dir": -1,
+      "now_dir": 1,
       "reason": "미국 금리가 오르면 달러가 강해져서 더 오르기 쉬워요",
       "tag": null,
       "link": 10,
@@ -605,7 +625,7 @@
       "kr": true,
       "dir": -1,
       "now": "5,872",
-      "now_dir": 1,
+      "now_dir": -1,
       "reason": "이어지는 연결의 근거가 아직 약해서 방향을 말하기 어려워요",
       "tag": "unknown",
       "link": 11,
