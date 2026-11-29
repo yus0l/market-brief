@@ -1,6 +1,6 @@
 # v4 사례 생성 — 지시문 (?b=1, 01-정보설계.md v4 · 02-화면.md)
 
-아직 매일 예약 실행에 연결하지 않음. 사용자가 `?b=1` 화면을 확인한 뒤 연결한다. 그 전엔 수동으로 돌린다.
+매일 07:50 KST 예약 실행(사용자 11/30 연결). 07:30 v1 생성과 같은 저장소에 push하므로 push 전에 rebase한다.
 저장소 루트(service/)에서 순서대로. **웹 검색 최대 12회, 모델 Sonnet.** 값·날짜·출처를 지어내지 않는다. 못 찾으면 비운다.
 
 0. `git fetch origin main && git checkout -B main origin/main`. `data/v4/history.json`의 date가 오늘 또는 어제인지 본다. 아니면 멈춘다(07:10 수집이 안 돈 날).
@@ -32,6 +32,6 @@
    - 근거 `매체` = 기자·편집이 있는 언론·통신사, 또는 공식 기관·회사 공식 발표. 개인 블로그·커뮤니티·SNS·위키·원 출처 없는 모음 사이트·회사 블로그는 근거가 아니다(코드 `NOT_MEDIA`도 걸러냄). 매체 2곳은 이 기준으로 센다
    - 문장 공통: 전문용어 대신 풀어서. 숫자는 칸 값에만(코드가 채움). 매수·매도 권유, 목표가, 주가 전망 금지
 4. `python3 pipeline/v4.py build data/v4/draft-YYYY-MM-DD.json` → `web/v4/cases.json`, `data/v4/log-YYYY-MM-DD.json`. **검사에서 빠진 칸은 고치지 않고 그대로 둔다.**
-5. `git add data/v4 web/v4 && git commit -m "v4 YYYY-MM-DD" && git push origin HEAD:main`. 끝나면 log의 passed·errors 개수를 한 줄로 남긴다.
+5. `git add data/v4 web/v4 && git commit -m "v4 YYYY-MM-DD" && git pull --rebase origin main && git push origin HEAD:main` (push 거절되면 pull --rebase 후 한 번 더). 바꾸는 파일은 data/v4/*와 web/v4/*뿐이다. 끝나면 log의 passed·errors 개수를 한 줄로 남긴다.
 
 지난 초안(`data/v4/draft-*.json`)을 복사하지 않는다. 오늘 검색한 것만 쓴다.
