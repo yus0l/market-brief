@@ -4,11 +4,12 @@
   "error": "GDELT 429 (요청 제한) 3번"
  },
  "US-3m": {
-  "days": 89,
+  "days": 90,
   "first": "2026-09-01"
  },
  "KS-12m": {
-  "error": "GDELT 429 (요청 제한) 3번"
+  "days": 360,
+  "first": "2025-12-05"
  },
  "KS-3m": {
   "error": "GDELT 429 (요청 제한) 3번"
