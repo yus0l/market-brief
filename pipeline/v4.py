@@ -335,7 +335,11 @@ def backfill_sim(draft_path, start, end):
     # 마지막 날이 오늘(또는 어제)이고 그날도 넘은 사례 = 지금도 진행 중 → '진행 중'으로 둔다. 나머지는 기록
     last = days[-1] if days else (None, [], [])
     still = set(last[1]) if last[0] and dt.date.fromisoformat(last[0]) >= dt.date.today() - dt.timedelta(days=1) else set()
-    for x in load(tmp_store, {"cases": []})["cases"]:
+    made = load(tmp_store, {"cases": []})["cases"]
+    keys = {c.get("key") for c in load(draft_path).get("candidates", [])} - {None}
+    for cid in [i for i, x in have.items() if x.get("backfill") and i.split("-", 3)[-1] in keys and i not in {m["id"] for m in made}]:
+        del have[cid]   # 이 초안의 사례인데 이번 계산에서 규칙을 못 넘음 → 지난 결과를 남기지 않음
+    for x in made:
         x.update(status="live" if x["id"] in still else "record", backfill=True); x.pop("closed", None)
         if x["id"] in still: x.pop("ended", None)
         have[x["id"]] = x

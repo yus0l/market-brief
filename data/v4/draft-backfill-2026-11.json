@@ -213,10 +213,28 @@
    },
    "nodes": [
     {
+     "id": "n1",
+     "cell": "nasdaq",
+     "parents": [
+      "start"
+     ],
+     "reason": "엔비디아가 하루에 31% 오르며 나스닥이 크게 올랐어요",
+     "reason_sources": [
+      {
+       "name": "Yahoo Finance",
+       "url": "https://finance.yahoo.com/markets/live/stock-market-today-monday-november-23-dow-sp-500-nasdaq-surge-after-nvidia-reinstates-jensen-huang-182039397.html"
+      },
+      {
+       "name": "헤럴드경제",
+       "url": "https://biz.heraldcorp.com/article/10946814"
+      }
+     ]
+    },
+    {
      "id": "n2",
      "cell": "kospi",
      "parents": [
-      "start"
+      "n1"
      ],
      "reason": "엔비디아 소식에 반도체주를 사들이며 코스피가 크게 올랐어요",
      "reason_sources": [
