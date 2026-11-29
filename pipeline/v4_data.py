@@ -78,9 +78,10 @@ def history(today=None, since=None, name="history.json"):
 GDELT = "https://api.gdeltproject.org/api/v2/doc/doc"
 COUNTRIES = ["US", "KS"]           # GDELT 나라 코드(FIPS): 미국 US, 한국 KS
 
-def gdelt_daily(query, country, span):
-    """그 나라 매체의 하루 기사 수 [(날짜, 수)]. 요청 제한(5초에 1번)을 지킨다."""
-    q = urllib.parse.urlencode({"query": f"{query} sourcecountry:{country}", "mode": "timelinevolraw", "format": "json", "timespan": span})
+def gdelt_daily(query, country, span=None, start=None, end=None):
+    """그 나라 매체의 하루 기사 수 [(날짜, 수)]. span(12m/3m) 또는 start~end(날짜) 구간. 요청 제한(5초에 1번)을 지킨다."""
+    rng = {"timespan": span} if span else {"startdatetime": start.strftime("%Y%m%d000000"), "enddatetime": end.strftime("%Y%m%d235959")}
+    q = urllib.parse.urlencode({"query": f"{query} sourcecountry:{country}", "mode": "timelinevolraw", "format": "json", **rng})
     for wait in (10, 40, 120):   # 공식 한도는 5초에 1번이지만 GitHub 공용 IP에선 더 막힘 (11/28 gdelt-check)
         time.sleep(wait)
         try: d = get(f"{GDELT}?{q}", timeout=60); break
@@ -95,7 +96,7 @@ def gdelt_daily(query, country, span):
         while d0 <= d1: by.setdefault(d0.isoformat(), 0); d0 += dt.timedelta(days=1)
     return sorted(by.items())
 
-def attention_one(key, query, store, today):
+def attention_one(key, query, store, today, since=None):
     """후보 하나 → {z, base, today, mean, sd}. 받은 값은 store(data/v4/attention.json)에 날짜별로 쌓는다."""
     rec = store.setdefault(key, {"query": query, "days": {}})
     if rec.get("query") != query: rec.update(days={}, errors=[])   # 검색어가 바뀌면 쌓인 값은 다른 뜻 → 비움
@@ -114,6 +115,18 @@ def attention_one(key, query, store, today):
         for d, n in pts or []:
             rec["days"].setdefault(d, {})[c] = n
         print(f"  {key} {c}: {len(pts or [])}일, 마지막 {(pts or [[None]])[-1][0]}", flush=True)
+    # 지난 사건: 규칙 = 사건 날 전 1년. 받은 기간이 그보다 늦게 시작하면 그 앞을 날짜로 정해 더 받는다 (기획 11/29). 못 받으면 3개월 + log
+    if since:
+        want = dt.date.fromisoformat(since) - dt.timedelta(days=370)
+        for c in COUNTRIES:
+            have = sorted(d for d, v in rec["days"].items() if c in v)
+            if have and have[0] > want.isoformat():
+                try:
+                    pts = gdelt_daily(query, c, start=want, end=dt.date.fromisoformat(have[0]))
+                    for d, n in pts: rec["days"].setdefault(d, {})[c] = n
+                    print(f"  {key} {c}: 사건 전 1년 {len(pts)}일 더 받음 ({want}~{have[0]})", flush=True)
+                except Exception as e:
+                    rec.setdefault("errors", []).append(f"{today} {c} 사건 전 1년({want}~): {e} — 3개월로 계산")
     return att_z(rec, today)
 
 def att_z(rec, today):
@@ -143,7 +156,7 @@ def attention(draft_path, today=None):
     p = pathlib.Path(draft_path); draft = json.loads(p.read_text(encoding="utf-8"))
     sp = V4 / "attention.json"; store = json.loads(sp.read_text(encoding="utf-8")) if sp.exists() else {}
     for c in draft.get("candidates", []):
-        if c.get("gdelt_query"): c["attention"] = attention_one(c["key"], c["gdelt_query"], store, today)
+        if c.get("gdelt_query"): c["attention"] = attention_one(c["key"], c["gdelt_query"], store, today, since=c.get("date"))
     V4.mkdir(parents=True, exist_ok=True)
     sp.write_text(json.dumps(store, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     p.write_text(json.dumps(draft, ensure_ascii=False, indent=1), encoding="utf-8")
