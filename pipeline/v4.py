@@ -8,6 +8,7 @@ AI가 하는 일: 사건 후보(이름·날짜·매체 2곳·GDELT 검색어), �
 코드가 하는 일: 값·방향·'크게' 날짜(수집값), 주목도·영향도·한국 영향 판단, 연결표 방향 검사, 다음 발표, 태그(호재/악재/미지수), 사례 상태·목록.
 """
 import datetime as dt, json, pathlib, re, sys
+def kst_today(): return dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).date()   # 클라우드·GitHub는 UTC라 날짜가 하루 밀림 → 한국 날짜
 from urllib.parse import urlparse
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
@@ -256,7 +257,7 @@ def build_future(c, F, flow, D, links, today, errs):
 # ── 사례 저장 ─────────────────────────────────────────────────
 def build(draft_path, today=None, backfill=False, store_path=None):
     """backfill=True: today = 그 사례를 공개했을 날. 같은 규칙으로 검사하고, 사례는 '기록'으로 저장(다른 사례 상태는 안 건드림)."""
-    today = today or dt.date.today()
+    today = today or kst_today()
     draft = load(draft_path)
     D, links, errs = Data(today, backfill), load_links(), []
     store_path = pathlib.Path(store_path or V4W / "cases.json")
@@ -334,7 +335,7 @@ def backfill_sim(draft_path, start, end):
     real = load(V4W / "cases.json", {"cases": []}); have = {x["id"]: x for x in real["cases"]}
     # 마지막 날이 오늘(또는 어제)이고 그날도 넘은 사례 = 지금도 진행 중 → '진행 중'으로 둔다. 나머지는 기록
     last = days[-1] if days else (None, [], [])
-    still = set(last[1]) if last[0] and dt.date.fromisoformat(last[0]) >= dt.date.today() - dt.timedelta(days=1) else set()
+    still = set(last[1]) if last[0] and dt.date.fromisoformat(last[0]) >= kst_today() - dt.timedelta(days=1) else set()
     made = load(tmp_store, {"cases": []})["cases"]
     keys = {c.get("key") for c in load(draft_path).get("candidates", [])} - {None}
     for cid in [i for i, x in have.items() if x.get("backfill") and i.split("-", 3)[-1] in keys and i not in {m["id"] for m in made}]:
@@ -355,7 +356,7 @@ def backfill_sim(draft_path, start, end):
 if __name__ == "__main__":
     cmd, arg = (sys.argv + ["", ""])[1:3]
     if cmd == "precheck":
-        rows, errs = precheck(load(arg), dt.date.today()); print(json.dumps(rows, ensure_ascii=False, indent=1)); print("\n".join(errs))
+        rows, errs = precheck(load(arg), kst_today()); print(json.dumps(rows, ensure_ascii=False, indent=1)); print("\n".join(errs))
     elif cmd == "build": print(json.dumps(build(arg), ensure_ascii=False, indent=1))
     elif cmd == "backfill": print(json.dumps(build(arg, dt.date.fromisoformat(sys.argv[3]), backfill=True), ensure_ascii=False, indent=1))
     elif cmd == "backfill-sim":   # python3 pipeline/v4.py backfill-sim DRAFT 2026-03-01 2026-04-30

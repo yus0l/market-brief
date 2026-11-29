@@ -8,6 +8,7 @@
 주목도 = 미국·한국 매체 기사 양이 평소보다 표준편차 2배 이상 (GDELT). 1년치를 못 받으면 3개월 기준, 매일 쌓아 1년 되면 1년 기준 (기획 11/28).
 """
 import csv, datetime as dt, io, json, math, os, pathlib, statistics as st, sys, time, urllib.parse, urllib.request
+def kst_today(): return dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).date()   # 클라우드·GitHub는 UTC라 날짜가 하루 밀림 → 한국 날짜
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from v4_cells import CELLS
@@ -51,7 +52,7 @@ def big_days(pts, calc):
 
 def history(today=None, since=None, name="history.json"):
     """since가 있으면 지난 사례 채우기용: since 이전 1년(표준편차)부터 전부 남김 → data/v4/history-backfill.json"""
-    today = today or dt.date.today()
+    today = today or kst_today()
     start = ((dt.date.fromisoformat(since) if since else today) - dt.timedelta(days=560 if not since else 400)).isoformat()
     keep_from = since or (today - dt.timedelta(days=200)).isoformat()
     fk, ek = os.environ.get("FRED_API_KEY"), os.environ.get("ECOS_API_KEY")
@@ -152,7 +153,7 @@ def att_z(rec, today):
     return {"z": round(z, 2) if z is not None else None, "base": base, "day": y, "count": tot[y], "mean": round(m, 1), "sd": round(sd, 1), "pass": bool(z is not None and z >= K)}
 
 def attention(draft_path, today=None):
-    today = today or dt.date.today()
+    today = today or kst_today()
     p = pathlib.Path(draft_path); draft = json.loads(p.read_text(encoding="utf-8"))
     sp = V4 / "attention.json"; store = json.loads(sp.read_text(encoding="utf-8")) if sp.exists() else {}
     for c in draft.get("candidates", []):
@@ -182,7 +183,7 @@ def sec():
                           "source": {"name": f"SEC EDGAR {a['form']} ({a['filed']})", "url": f"https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK={NVDA_CIK}&type=10-Q"}}
                 break
     V4.mkdir(parents=True, exist_ok=True)
-    (V4 / "nvda.json").write_text(json.dumps({"date": dt.date.today().isoformat(), "cells": out}, ensure_ascii=False, indent=1), encoding="utf-8")
+    (V4 / "nvda.json").write_text(json.dumps({"date": kst_today().isoformat(), "cells": out}, ensure_ascii=False, indent=1), encoding="utf-8")
     return out
 
 if __name__ == "__main__":
@@ -202,5 +203,5 @@ if __name__ == "__main__":
                 try: pts = gdelt_daily("inflation", c, span); out[f"{c}-{span}"] = {"days": len(pts), "first": pts[0][0] if pts else None}
                 except Exception as e: out[f"{c}-{span}"] = {"error": str(e)}
         V4.mkdir(parents=True, exist_ok=True)
-        (V4 / "gdelt-check.json").write_text(json.dumps({"date": dt.date.today().isoformat(), **out}, ensure_ascii=False, indent=1), encoding="utf-8"); print(out)
+        (V4 / "gdelt-check.json").write_text(json.dumps({"date": kst_today().isoformat(), **out}, ensure_ascii=False, indent=1), encoding="utf-8"); print(out)
     else: print(__doc__)
