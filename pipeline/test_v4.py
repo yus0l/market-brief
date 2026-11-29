@@ -90,7 +90,7 @@ c = next(x for x in out["cases"] if x["id"] == "2026-11-19-k")
 ok("다시 주목 매체 2곳 없음 → 안 붙임", c["status"] == "record" and len(c["event"]["dates"]) == 1)
 log, out = run(draft(cand={"same_as": "2026-11-19-k", "attention": {"pass": True, "z": 3.0, "day": "2026-11-27"}, "reexpand": {"2026-11-27": S2}}))
 c = next(x for x in out["cases"] if x["id"] == "2026-11-19-k")
-ok("다시 주목 → 날짜 추가", c["status"] == "live" and len(c["event"]["dates"]) == 2 and c["event"]["dates"][1] == {"date": "2026-11-27", "label": "다시 주목"})
+ok("다시 주목 → 날짜 추가", c["status"] == "live" and len(c["event"]["dates"]) == 2 and c["event"]["dates"][1] == {"date": "2026-11-27", "label": "다시 주목", "sources": S2})
 
 # 8. 사건 출처 1곳·해석 이름은 사례 아님
 log, _ = run(draft(cand={"key": "k3", "sources": S2[:1]})); ok("사건 출처 1곳 → 아님", not log["passed"])
@@ -112,5 +112,18 @@ log, out = run(draft(cand={"key": "kp"}, flow={"pending": P})); c = next(x for x
 ok("남은 일: 근거 갖춘 2개만, 최근 순", [x["name"] for x in c.get("pending", [])] == ["법무부 조사", "이사회 조사"])
 ok("남은 일 태그 없음", all("tag" not in x for x in c["pending"]))
 log, out = run(draft(cand={"key": "kq"})); ok("남은 일 없음 → 필드 없음", "pending" not in next(x for x in out["cases"] if x["id"] == "2026-11-19-kq"))
+
+# 11. D7 태그: 헤더부터 끝 칸까지 약한 연결·깨지는 때가 하나라도 있으면 미지수
+FU = {"release_code": None, "header": "금리가 더 오른다면?", "start": {"cell": "us_10y", "dir": "up"},
+      "nodes": [{"id": "f1", "cell": "sp500", "parent": "fstart", "link": 5, "reason": "돈 빌리는 비용이 늘어서 더 내리기 쉬워요"},
+                {"id": "f2", "cell": "kospi", "parent": "f1", "link": 15, "reason": "한국 주식은 미국 주식을 따라 움직이기 쉬워서요"}]}
+log, out = run(draft(cand={"key": "kt"}, flow={"future": FU})); c = next(x for x in out["cases"] if x["id"] == "2026-11-19-kt")
+ok("D7 끝까지 강한 연결 → 악재", c["future"]["nodes"][-1]["tag"] == "bad")
+FU["nodes"][0]["unknown_why"] = "요즘은 금리와 주식이 같이 움직여서 방향을 말하기 어려워요"
+log, out = run(draft(cand={"key": "ku"}, flow={"future": FU})); c = next(x for x in out["cases"] if x["id"] == "2026-11-19-ku")
+ok("D7 중간 칸에 깨지는 때 → 끝 칸 미지수", c["future"]["nodes"][-1]["tag"] == "unknown")
+
+# 12. 매체 아닌 곳(개인 블로그 등)은 근거로 안 셈
+ok("블로그 제외", v4.doms([{"url": "https://www.alainguillot.com/x"}, {"url": "https://a.blogspot.com/y"}, {"url": "https://www.cnbc.com/z"}]) == {"cnbc.com"})
 
 print("\n실패", fails); sys.exit(1 if fails else 0)

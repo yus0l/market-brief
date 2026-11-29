@@ -29,6 +29,7 @@
      - `effect_sources`: 결과가 흐름의 칸(또는 그 회사·업종·지수)을 움직일 수 있다는 서로 다른 매체 2곳. 또는 `effect_link`(연결표 번호)
      - `reason`: "{진행 중인 사실}. 결과에 따라 {칸}이 흔들릴 수 있어요" — 좋다·나쁘다 단정 금지
      - 결과가 공식 발표되면 `resolved`에 그 날짜(화면에서 내려감)
+   - 근거 `매체` = 기자·편집이 있는 언론·통신사, 또는 공식 기관·회사 공식 발표. 개인 블로그·커뮤니티·SNS·위키·원 출처 없는 모음 사이트·회사 블로그는 근거가 아니다(코드 `NOT_MEDIA`도 걸러냄). 매체 2곳은 이 기준으로 센다
    - 문장 공통: 전문용어 대신 풀어서. 숫자는 칸 값에만(코드가 채움). 매수·매도 권유, 목표가, 주가 전망 금지
 4. `python3 pipeline/v4.py build data/v4/draft-YYYY-MM-DD.json` → `web/v4/cases.json`, `data/v4/log-YYYY-MM-DD.json`. **검사에서 빠진 칸은 고치지 않고 그대로 둔다.**
 5. `git add data/v4 web/v4 && git commit -m "v4 YYYY-MM-DD" && git push origin HEAD:main`. 끝나면 log의 passed·errors 개수를 한 줄로 남긴다.

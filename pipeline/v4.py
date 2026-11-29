@@ -20,7 +20,13 @@ PREDICT = re.compile(r"할 것|될 것|전망|예상된다|것으로 보|될 거
 SCHED_CELLS = {"US_CPI": {"us_cpi", "us_be10"}, "US_PPI": {"us_cpi"}, "US_JOBS": {"us_jobs"}, "FOMC": {"us_base", "us_10y", "us_2y"},
                "BOK": {"kr_base", "ktb3y"}, "KR_CPI": {"kr_cpi"}}
 
-def doms(srcs): return {urlparse(x.get("url") or "").netloc.removeprefix("www.") for x in srcs or []} - {""}
+# 근거 '매체' = 기자·편집이 있는 언론·통신사 또는 공식 기관·회사 발표 (정보설계 v4). 개인 블로그·커뮤니티·SNS·모음 사이트는 근거로 안 셈
+NOT_MEDIA = ("alainguillot.com", "blogspot.com", "medium.com", "substack.com", "wordpress.com", "tistory.com", "brunch.co.kr",
+             "blog.naver.com", "cafe.naver.com", "post.naver.com", "reddit.com", "x.com", "twitter.com", "facebook.com", "instagram.com",
+             "youtube.com", "threads.net", "stocktwits.com", "seekingalpha.com", "wikipedia.org", "namu.wiki", "tikr.com",
+             "sentisight.ai", "letsdatascience.com", "primexbt.com", "247wallst.com", "stockanalysis.com")
+def is_media(host): return not any(host == d or host.endswith("." + d) for d in NOT_MEDIA)
+def doms(srcs): return {h for h in (urlparse(x.get("url") or "").netloc.removeprefix("www.") for x in srcs or []) if h and is_media(h)}
 def bad(t): return [w for w in BANNED if w in (t or "")]
 def md(d): return f"{int(d[5:7])}/{int(d[8:10])}"
 def josa(w, a="이", b="가"):
@@ -64,20 +70,6 @@ class Data:
         if not s: return None
         v = s["yoy"] if c.get("yoy") and s.get("yoy") is not None else s["value"]
         return {"value": v, "text": fmt(v, cell) if not c.get("yoy") else f"{v:.1f}%", "date": s.get("date") or s.get("end"), "source": s.get("source")}
-    def last_dir(self, cell):
-        """D5 '지금' 방향 = 최신 값의 직전 값 대비 (+1/-1/0). 물가처럼 전년 대비 칸은 전년 대비 %끼리."""
-        c = CELLS.get(cell)
-        if not c: return None
-        if cell in self.hist:
-            pts = self.hist[cell]["points"]
-            if len(pts) < 2: return None
-            a, b = pts[-1][1], pts[-2][1]
-        else:
-            s = (self.nvda if c["src"] == "sec" else self.facts).get(c["sid"])
-            if not s: return None
-            a, b = (s.get("yoy"), s.get("yoy_prev")) if c.get("yoy") and s.get("yoy") is not None else (s.get("value"), s.get("prev"))
-            if a is None or b is None: return None
-        return (a > b) - (a < b)
     def move(self, cell, since):
         """사건 날 이후: 방향(사건 전날 대비 +1/-1/0)과 처음 '크게' 움직인 날. 매일 값이 없는 칸은 마지막 발표가 사건 뒤인지로."""
         c = CELLS.get(cell)
@@ -230,6 +222,7 @@ def build_future(c, F, flow, D, links, today, errs):
         errs.append(f"[{nm}] 앞으로 조건(의문형 '…면?')·시작 칸 없음 — 앞으로 안 그림"); return None
     root = {"id": "fstart", "grp": sg, "dir": sd}
     by, out = {"fstart": root}, []
+    weak = {"fstart": False}   # 헤더(확실한 앞 칸)부터 이 칸까지 약한 연결·'깨지는 때'가 하나라도 있었나
     kids = {}
     for n in fu.get("nodes", []): kids.setdefault(n.get("parent"), []).append(n.get("id"))
     for n in fu.get("nodes", []):
@@ -243,8 +236,9 @@ def build_future(c, F, flow, D, links, today, errs):
         d = p["dir"] * L["s"]
         end = not kids.get(n["id"])
         tag, reason = None, n.get("reason")
+        w = weak.get(p["id"], True) or bool(L.get("weak")) or bool(n.get("unknown_why"))
         if end and g in ASSET_GRP:
-            if L.get("weak") or n.get("unknown_why"):
+            if w:
                 tag, reason = "unknown", n.get("unknown_why") or "이어지는 연결의 근거가 아직 약해서 방향을 말하기 어려워요"
             else: tag = "good" if d > 0 else "bad"
         if not ok_reason(reason, end=None if end else ["쉬워요"]) :
@@ -252,9 +246,9 @@ def build_future(c, F, flow, D, links, today, errs):
         val = node_value(n, D)
         x = {"id": n["id"], "kind": "future", "cell": n.get("cell"), "name": CELLS[n["cell"]]["name"] if n.get("cell") in CELLS else (n.get("media") or {}).get("name"),
              "grp": g, "kr": CELLS[n["cell"]]["kr"] if n.get("cell") in CELLS else (n.get("media") or {}).get("country") == "kr",
-             "dir": d, "now": val["text"] if val else None, "now_dir": D.last_dir(n["cell"]) if n.get("cell") in CELLS else None,
+             "dir": d, "now": val["text"] if val else None, "now_dir": (D.move(n["cell"], c["date"]) or {}).get("dir") if n.get("cell") in CELLS else None,   # C2c와 같은 기준: 사건 전날 대비 (정보설계 v4 {흐름})
              "reason": reason, "tag": tag, "link": L["id"], "parent": p.get("id") if p is not root else None, "end": end}
-        out.append(x); by[x["id"]] = x
+        out.append(x); by[x["id"]] = x; weak[x["id"]] = w
     if not out: return None
     return {"release": {"code": rel["code"], "name": rel["name"], "date": rel["date"], "md": md(rel["date"]), "title": josa(rel["name"]) + " 중요해요", "source": rel.get("source")} if rel else None,
             "title": josa(rel["name"]) + " 중요해요" if rel else "앞으로 이렇게 바뀔 수 있어요", "header": head, "nodes": out}
@@ -291,7 +285,7 @@ def build(draft_path, today=None, backfill=False, store_path=None):
             if len(doms((c.get("reexpand") or {}).get(day))) < 2:
                 errs.append(f"[{c['name']}] 다시 주목({md(day)}): 같은 사건이라는 매체 2곳 없음 — 붙이지 않음(기록 유지)"); continue
         dates = (old or {}).get("event", {}).get("dates") or [{"date": c["date"], "label": "시작"}]
-        if old and old.get("status") == "record": dates = dates + [{"date": a.get("day") or today.isoformat(), "label": "다시 주목"}]
+        if old and old.get("status") == "record": dates = dates + [{"date": a.get("day") or today.isoformat(), "label": "다시 주목", "sources": (c.get("reexpand") or {}).get(a.get("day") or today.isoformat())}]
         cases[cid] = {"id": cid, "kind": c["kind"], "status": "record" if backfill else "live", "updated": today.isoformat(),
                       **({"backfill": True, "ended": today.isoformat(), "asof": today.isoformat()} if backfill else {}),
                       "event": {"name": c["name"], "date": c["date"], "dates": dates, "sources": c["sources"]},
