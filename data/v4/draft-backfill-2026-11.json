@@ -265,7 +265,61 @@
       "reason": "한국 주식은 미국 주식을 따라 움직이기 쉬워서요"
      }
     ]
-   }
+   },
+   "pending": [
+    {
+     "name": "엔비디아 이사회 독립 조사",
+     "date": "2026-11-23",
+     "reason": "회사가 결론까지 조사한다고 밝혔어요. 결과에 따라 주가가 흔들릴 수 있어요",
+     "sources": [
+      {
+       "name": "NVIDIA 8-K (SEC)",
+       "url": "https://www.sec.gov/Archives/edgar/data/0001045810/000104581026000090/nov23pressrelease.htm",
+       "official": true
+      },
+      {
+       "name": "NVIDIA 이사회 성명",
+       "url": "https://nvidianews.nvidia.com/news/statement-from-nvidia-board-of-directors",
+       "official": true
+      }
+     ],
+     "effect_sources": [
+      {
+       "name": "CNBC",
+       "url": "https://www.cnbc.com/2026/11/23/nvidia-jensen-huang-ceo.html"
+      },
+      {
+       "name": "CBC",
+       "url": "https://www.cbc.ca/news/business/livestory/nvidia-jensen-huang-reinstated-spy-scandal-9.7432391"
+      }
+     ]
+    },
+    {
+     "name": "미국 법무부 Megaspeed 조사",
+     "date": "2026-11-24",
+     "reason": "엔비디아 칩이 중국으로 갔는지 법무부가 조사하고 있어요. 결과에 따라 주가가 흔들릴 수 있어요",
+     "sources": [
+      {
+       "name": "Washington Times",
+       "url": "https://www.washingtontimes.com/news/2026/nov/24/megaspeed-blacklisted-doj-leads-criminal-probe-nvidia-cloud-partner/"
+      },
+      {
+       "name": "Tom's Hardware",
+       "url": "https://www.tomshardware.com/tech-industry/data-centers/us-government-confirms-criminal-investigation-into-singapore-company-at-the-heart-of-jensen-huang-scandal-megaspeed-identified-over-suspicious-activity-company-placed-on-no-sell-list-by-nvidia"
+      }
+     ],
+     "effect_sources": [
+      {
+       "name": "TIKR",
+       "url": "https://www.tikr.com/blog/trumps-commerce-dept-halted-a-chip-probe-after-nvidia-intervention-thats-nvidias-bigger-problem"
+      },
+      {
+       "name": "Finimize",
+       "url": "https://finimize.com/content/nvidias-megaspeed-case-lands-with-the-justice-department"
+      }
+     ]
+    }
+   ]
   }
  }
 }

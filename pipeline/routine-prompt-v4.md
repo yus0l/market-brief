@@ -23,6 +23,12 @@
      - `header`: 발표 결과 조건, 의문형 "…나온다면?" (발표 없으면 끝 칸 상태 "원화가 더 약해진다면?")
      - `start`: `{cell, dir}` 조건이 가리키는 칸과 방향
      - `nodes`: `{id, cell 또는 media, parent(위 칸 id, 첫 칸은 "fstart"), link(연결표 번호 — 필수), reason, unknown_why}`. 중간 칸 이유는 "…해서 더 오르기/내리기 쉬워요", 끝 칸은 "…해서요". 연결의 '깨지는 때'에 지금 해당하면(매체 2곳) `unknown_why`에 왜 모르는지 한 줄
+   - `pending`: 아직 남은 일(D8) — 사건과 **같은 주체·같은 일**인데 결론이 안 난 조사·소송·협상·심사. 날짜가 있어 `release`가 될 수 있는 것, 이미 끝난 일은 넣지 않는다. 없으면 빈 목록
+     - `{name, date(그 일이 진행 중이라는 최근 소식 날짜, 한국 시간), reason, sources, effect_sources 또는 effect_link, resolved}`
+     - `sources`: 진행 중이라는 근거 — 공식 발표·공시는 1개(`official: true`), 아니면 서로 다른 매체 2곳
+     - `effect_sources`: 결과가 흐름의 칸(또는 그 회사·업종·지수)을 움직일 수 있다는 서로 다른 매체 2곳. 또는 `effect_link`(연결표 번호)
+     - `reason`: "{진행 중인 사실}. 결과에 따라 {칸}이 흔들릴 수 있어요" — 좋다·나쁘다 단정 금지
+     - 결과가 공식 발표되면 `resolved`에 그 날짜(화면에서 내려감)
    - 문장 공통: 전문용어 대신 풀어서. 숫자는 칸 값에만(코드가 채움). 매수·매도 권유, 목표가, 주가 전망 금지
 4. `python3 pipeline/v4.py build data/v4/draft-YYYY-MM-DD.json` → `web/v4/cases.json`, `data/v4/log-YYYY-MM-DD.json`. **검사에서 빠진 칸은 고치지 않고 그대로 둔다.**
 5. `git add data/v4 web/v4 && git commit -m "v4 YYYY-MM-DD" && git push origin HEAD:main`. 끝나면 log의 passed·errors 개수를 한 줄로 남긴다.

@@ -35,7 +35,7 @@ def draft(**kw):
          "future": {"release_code": None, "header": "원화가 더 약해진다면?", "start": {"cell": "usdkrw", "dir": "up"},
                     "nodes": [{"id": "f1", "cell": "kospi", "parent": "fstart", "link": 11, "reason": "외국인이 팔기 쉬워서요"}]}}
     F.update(kw.pop("flow", {}))
-    return {"date": T.isoformat(), "candidates": [c], "flows": {"k": F}}
+    return {"date": T.isoformat(), "candidates": [c], "flows": {c["key"]: F}}
 
 def run(d):
     p = tmp / "d.json"; p.write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")
@@ -97,5 +97,20 @@ log, _ = run(draft(cand={"key": "k3", "sources": S2[:1]})); ok("사건 출처 1�
 
 # 9. 조사
 ok("조사 가/이", v4.josa("미국 CPI") == "미국 CPI가" and v4.josa("미국 물가 발표") == "미국 물가 발표가" and v4.josa("금통위 결정") == "금통위 결정이")
+
+# 10. D8 아직 남은 일
+R = "회사가 결론까지 조사한다고 밝혔어요. 결과에 따라 주가가 흔들릴 수 있어요"
+OFF = [{"name": "공시", "url": "https://sec.gov/x", "official": True}]
+P = [{"name": "이사회 조사", "date": "2026-11-23", "reason": R, "sources": OFF, "effect_sources": S2},
+     {"name": "법무부 조사", "date": "2026-11-24", "reason": R, "sources": S2, "effect_sources": S2},
+     {"name": "매체 1곳", "date": "2026-11-24", "reason": R, "sources": S2[:1], "effect_sources": S2},
+     {"name": "영향 근거 없음", "date": "2026-11-24", "reason": R, "sources": S2, "effect_sources": S2[:1]},
+     {"name": "끝난 일", "date": "2026-11-20", "resolved": "2026-11-26", "reason": R, "sources": S2, "effect_sources": S2},
+     {"name": "말투", "date": "2026-11-24", "reason": "주가가 오를 거예요", "sources": S2, "effect_sources": S2},
+     {"name": "미래 소식", "date": "2026-11-30", "reason": R, "sources": S2, "effect_sources": S2}]
+log, out = run(draft(cand={"key": "kp"}, flow={"pending": P})); c = next(x for x in out["cases"] if x["id"] == "2026-11-19-kp")
+ok("남은 일: 근거 갖춘 2개만, 최근 순", [x["name"] for x in c.get("pending", [])] == ["법무부 조사", "이사회 조사"])
+ok("남은 일 태그 없음", all("tag" not in x for x in c["pending"]))
+log, out = run(draft(cand={"key": "kq"})); ok("남은 일 없음 → 필드 없음", "pending" not in next(x for x in out["cases"] if x["id"] == "2026-11-19-kq"))
 
 print("\n실패", fails); sys.exit(1 if fails else 0)

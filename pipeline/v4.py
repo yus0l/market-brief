@@ -97,6 +97,27 @@ class Data:
         a, b = (s.get("yoy"), s.get("yoy_prev")) if s.get("yoy") is not None else (s["value"], s["prev"])
         return {"dir": (a > b) - (a < b), "big": None, "daily": False, "released": bool(d and d >= since)}
 
+def build_pending(c, F, links, today, errs):
+    """D8 아직 남은 일 (정보설계 v4 {남은 일}): 사건과 이어졌는데 결론 안 난 일. 셋 다 — ① 진행 중 근거(공식 발표/공시 또는 매체 2곳)
+    ② 같은 주체·같은 일(AI가 고름, 검수가 봄) ③ 결과가 칸·그 회사·업종·지수를 움직일 근거(매체 2곳 또는 연결표). 결과가 공식 발표되면 내림. 태그 없음."""
+    nm, out = c["name"], []
+    for p in F.get("pending") or []:
+        lab = p.get("name") or "?"
+        d = p.get("date") or ""
+        if not p.get("name") or bad(p["name"]): errs.append(f"[{nm}] 남은 일 {lab}: 이름 없음/금지어 — 뺌"); continue
+        if not d or d > today.isoformat(): continue                                  # 그날 기준 아직 안 나온 소식
+        if p.get("resolved") and p["resolved"] <= today.isoformat(): continue          # 결과 공식 발표 → 내림
+        if not (any(x.get("official") for x in p.get("sources") or []) or len(doms(p.get("sources"))) >= 2):
+            errs.append(f"[{nm}] 남은 일 {lab}: 진행 중 근거(공식 발표 또는 매체 2곳) 없음 — 뺌"); continue
+        if not (len(doms(p.get("effect_sources"))) >= 2 or any(x["id"] == p.get("effect_link") for x in links.values())):
+            errs.append(f"[{nm}] 남은 일 {lab}: 결과가 칸을 움직일 근거(매체 2곳 또는 연결표) 없음 — 뺌"); continue
+        r = (p.get("reason") or "").strip()
+        if "결과에 따라" not in r or not r.endswith("흔들릴 수 있어요") or bad(r):
+            errs.append(f"[{nm}] 남은 일 {lab}: 이유 형식('… 결과에 따라 …이 흔들릴 수 있어요') 아님 — 뺌"); continue
+        out.append({"name": p["name"], "date": d, "reason": r, "sources": p["sources"], "effect_sources": p.get("effect_sources") or [],
+                    **({"effect_link": p["effect_link"]} if p.get("effect_link") else {})})
+    return sorted(out, key=lambda x: x["date"], reverse=True) or None
+
 # ── 사건 후보 검사 + ① 주목도 ② 영향도 ─────────────────────────────
 def check_event(c, today, errs):
     nm = c.get("name") or ""
@@ -274,7 +295,8 @@ def build(draft_path, today=None, backfill=False, store_path=None):
         cases[cid] = {"id": cid, "kind": c["kind"], "status": "record" if backfill else "live", "updated": today.isoformat(),
                       **({"backfill": True, "ended": today.isoformat(), "asof": today.isoformat()} if backfill else {}),
                       "event": {"name": c["name"], "date": c["date"], "dates": dates, "sources": c["sources"]},
-                      "attention": a, "impact": [{"cell": k, "date": d} for k, d in im], "flow": flow, "future": fut}
+                      "attention": a, "impact": [{"cell": k, "date": d} for k, d in im], "flow": flow, "future": fut,
+                      **({"pending": pend} if (pend := build_pending(c, F, links, today, errs)) else {})}
         passed.append((a.get("z") or 0, cid))
     live_today = {cid for _, cid in passed}
     for cid, x in cases.items() if not backfill else []:                     # 끝나는 때: 오늘 기준을 못 넘은 진행 중 사례 → 기록(갱신 멈춤)

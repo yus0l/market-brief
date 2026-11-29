@@ -48,6 +48,12 @@ main{max-width:430px;margin:0 auto;padding:16px 20px 48px}
 .val{margin-left:auto;font-size:var(--fs-section);font-variant-numeric:tabular-nums;white-space:nowrap;padding-left:8px}
 .val .up{color:var(--dir-up-text)} .val .down{color:var(--dir-down-text)} .val .flat{color:var(--text-2)}
 .why{font-size:14px;color:var(--text-2);line-height:1.45;margin-top:3px}
+/* D8 아직 남은 일: 점·선·태그 없음 */
+.pend .ph{font-size:16px;font-weight:600;margin:0 0 12px}
+.pend .pi{margin-bottom:14px}
+.pend .pl{display:flex;align-items:baseline;gap:8px}
+.pend .pn2{font-size:15px;font-weight:600;line-height:var(--lh-tight)}
+.pend .pr{margin-left:auto;font-size:var(--fs-label);color:var(--text-2);white-space:nowrap}
 /* 지난 사례 */
 .past a{display:flex;align-items:center;gap:12px;height:52px;border-top:1px solid var(--border-1);color:inherit;text-decoration:none}
 .past a:last-child{border-bottom:1px solid var(--border-1)}
@@ -134,6 +140,8 @@ function render(D) {
     r += `<section class="sec"><div class="sub">앞으로</div><div class="st"><span>${h(U.title)}</span>${U.release ? `<span class="rel">${md(U.release.date)} 발표 예정</span>` : ""}</div>
       <div class="cond">${h(U.header)}</div><div class="flow fut">${L.map((x, i) => futRow(x, i === L.length - 1)).join("")}</div></section>`;
   }
+  const P = C.pending || [];   // D8 아직 남은 일 — 없으면 구역째 안 그림
+  if (P.length) r += `<section class="sec pend"><div class="ph">아직 남은 일</div>${P.map(p => `<div class="pi"><div class="pl"><span class="pn2">${h(p.name)}</span><span class="pr">결과 미정</span></div><div class="why">${h(p.reason)}</div></div>`).join("")}</section>`;
   const others = cases.filter(c => c !== C);
   if (others.length) {
     const q = id => { const p = new URLSearchParams(location.search); p.set("case", id); return "?" + p; };
