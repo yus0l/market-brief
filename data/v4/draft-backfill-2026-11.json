@@ -25,7 +25,7 @@
    "attention": {
     "z": -0.44,
     "base": "1년",
-    "day": "2026-11-27",
+    "day": "2026-11-28",
     "count": 0,
     "mean": 3.7,
     "sd": 8.4,
@@ -53,10 +53,10 @@
    ],
    "gdelt_query": "Nvidia (Huang OR CEO) (resign OR resigns OR resignation OR resigned)",
    "attention": {
-    "z": 0.39,
+    "z": 0.32,
     "base": "1년",
-    "day": "2026-11-27",
-    "count": 9,
+    "day": "2026-11-28",
+    "count": 8,
     "mean": 2.8,
     "sd": 15.9,
     "pass": false
@@ -83,11 +83,11 @@
    ],
    "gdelt_query": "Nvidia Huang (return OR returns OR reinstated OR reinstates)",
    "attention": {
-    "z": 0.51,
+    "z": 0.55,
     "base": "1년",
-    "day": "2026-11-27",
-    "count": 21,
-    "mean": 7.5,
+    "day": "2026-11-28",
+    "count": 22,
+    "mean": 7.6,
     "sd": 26.4,
     "pass": false
    }
