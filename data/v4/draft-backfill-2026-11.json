@@ -23,10 +23,10 @@
    ],
    "gdelt_query": "(AI OR Nvidia OR chip) (stocks OR selloff) (midterm OR moratorium OR Democrats)",
    "attention": {
-    "z": -0.44,
+    "z": -0.09,
     "base": "1년",
-    "day": "2026-11-28",
-    "count": 0,
+    "day": "2026-11-29",
+    "count": 3,
     "mean": 3.7,
     "sd": 8.4,
     "pass": false
@@ -53,12 +53,12 @@
    ],
    "gdelt_query": "Nvidia (Huang OR CEO) (resign OR resigns OR resignation OR resigned)",
    "attention": {
-    "z": 0.32,
+    "z": 0.7,
     "base": "1년",
-    "day": "2026-11-28",
-    "count": 8,
-    "mean": 2.8,
-    "sd": 15.9,
+    "day": "2026-11-29",
+    "count": 14,
+    "mean": 2.9,
+    "sd": 16.0,
     "pass": false
    }
   },
@@ -83,11 +83,11 @@
    ],
    "gdelt_query": "Nvidia Huang (return OR returns OR reinstated OR reinstates)",
    "attention": {
-    "z": 0.55,
+    "z": 0.58,
     "base": "1년",
-    "day": "2026-11-28",
-    "count": 22,
-    "mean": 7.6,
+    "day": "2026-11-29",
+    "count": 23,
+    "mean": 7.7,
     "sd": 26.4,
     "pass": false
    }
