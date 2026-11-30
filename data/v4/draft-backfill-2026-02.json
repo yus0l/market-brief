@@ -81,7 +81,7 @@
      "reason_sources": [
       {
        "name": "Al Jazeera",
-       "url": "https://www.aljazeera.com/economy/2026/3/9/oil-soars-past-100-a-barrel-amid-iran-war"
+       "url": "https://www.aljazeera.com/news/2026/3/2/oil-prices-rise-sharply-after-us-israeli-attacks-on-iran"
       },
       {
        "name": "Daily Sabah",
@@ -113,11 +113,11 @@
      "parents": [
       "start"
      ],
-     "reason": "호르무즈 봉쇄 위협에 원화가 약해져 원/달러가 올랐어요",
+     "reason": "중동 전쟁 위험이 커지며 원화가 약해져 원/달러가 올랐어요",
      "reason_sources": [
       {
        "name": "뉴시스",
-       "url": "https://www.newsis.com/view/NISX20260309_0003540101"
+       "url": "https://www.newsis.com/view/NISX20260304_0003534720"
       },
       {
        "name": "데일리안",
