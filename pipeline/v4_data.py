@@ -128,9 +128,9 @@ def attention_one(key, query, store, today, since=None):
                     print(f"  {key} {c}: 사건 전 1년 {len(pts)}일 더 받음 ({want}~{have[0]})", flush=True)
                 except Exception as e:
                     rec.setdefault("errors", []).append(f"{today} {c} 사건 전 1년({want}~): {e} — 3개월로 계산")
-    return att_z(rec, today)
+    return att_z(rec, today, since)
 
-def att_z(rec, today):
+def att_z(rec, today, since=None):
     """쌓인 하루 기사 수(rec["days"]) → today 공개 기준 주목도. 지난 사례 채우기도 이걸로 (GDELT 다시 안 부름)"""
     # GDELT는 기사 0개인 날을 빼고 줄 때가 있다 → 나라마다 받은 기간 안의 빈 날 = 0. 모든 나라 기간이 겹치는 날만 센다
     rng = {}
@@ -144,8 +144,9 @@ def att_z(rec, today):
     # 공개(08:00) 전 마지막으로 다 찬 하루 = 어제. GDELT가 하루 늦으면 그제까지 (그보다 오래되면 판단 안 함)
     y = next((d for d in ((today - dt.timedelta(days=i)).isoformat() for i in (1, 2)) if d in tot), None)
     if not y: return {"z": None, "why": "어제·그제 기사 수를 못 받음"}
-    hist = [n for d, n in sorted(tot.items()) if d < y][-365:]
-    base = "1년" if len(hist) >= 300 else "3개월" if len(hist) >= 60 else None
+    cut = min(y, since) if since else y   # 평소 값 = 사건 날 전 1년 (기획 11/29). 다시 주목·이어지는 날도 같은 기준
+    hist = [n for d, n in sorted(tot.items()) if d < cut][-365:]
+    base = "1년" if len(hist) >= 360 else "3개월" if len(hist) >= 60 else None   # 1년치가 다 없으면 3개월 (받은 기간이 모자란 날 = log errors)
     if not base: return {"z": None, "why": f"평소 값이 {len(hist)}일뿐"}
     hist = hist if base == "1년" else hist[-90:]
     m, sd = st.mean(hist), st.pstdev(hist)

@@ -319,7 +319,7 @@ def backfill_sim(draft_path, start, end):
     while d <= dt.date.fromisoformat(end):
         live = {x["id"]: x for x in (load(tmp_store, {"cases": []})["cases"]) if x["status"] == "live"}
         for c in draft["candidates"]:
-            c["attention"] = att_z(att[c["key"]], d) if c["key"] in att else {"z": None, "why": "기사 수 없음"}
+            c["attention"] = att_z(att[c["key"]], d, c.get("date")) if c["key"] in att else {"z": None, "why": "기사 수 없음"}
             cid = f"{c['date']}-{c['key']}"
             if cid in live or any(x["id"] == cid for x in load(tmp_store, {"cases": []})["cases"]): c["same_as"] = cid
         tmp_draft.write_text(json.dumps(draft, ensure_ascii=False), encoding="utf-8")
