@@ -109,8 +109,8 @@
    ],
    "future": {
     "release": null,
-    "title": "앞으로 이렇게 바뀔 수 있어요",
-    "header": "미국 기술주가 더 오른다면?",
+    "title": "미국 기술주가 더 오른다면?",
+    "header": null,
     "nodes": [
      {
       "id": "f1",
@@ -246,8 +246,8 @@
    ],
    "future": {
     "release": null,
-    "title": "앞으로 이렇게 바뀔 수 있어요",
-    "header": "미국 기술주가 더 내린다면?",
+    "title": "미국 기술주가 더 내린다면?",
+    "header": null,
     "nodes": [
      {
       "id": "f1",
@@ -447,8 +447,8 @@
    ],
    "future": {
     "release": null,
-    "title": "앞으로 이렇게 바뀔 수 있어요",
-    "header": "기름값이 더 오른다면?",
+    "title": "기름값이 더 오른다면?",
+    "header": null,
     "nodes": [
      {
       "id": "f1",

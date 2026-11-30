@@ -54,7 +54,7 @@ ok("칸 3개 + 시작", [n["id"] for n in c.get("flow", [])] == ["start", "n1", 
 ok("크게 움직인 날 = 11/20", c["flow"][1]["date"] == "2026-11-20")
 ok("연결표로 이어진 칸(금리↑→주식↓ = 5번)", c["flow"][2]["link"] == 5)
 ok("앞으로 코스피 = 미지수(연결 11 약함)", c["future"]["nodes"][0]["tag"] == "unknown")
-ok("발표 없음 → 기본 타이틀", c["future"]["title"] == "앞으로 이렇게 바뀔 수 있어요")
+ok("발표 없음 → 조건이 타이틀, 조건 줄 없음", c["future"]["title"] == "원화가 더 약해진다면?" and c["future"]["header"] is None)
 
 # 2. 이유 없는 칸은 빠진다
 _, out = run(draft(flow={"nodes": [{"id": "n1", "cell": "us_10y", "parents": ["start"], "reason": "", "reason_sources": S2},

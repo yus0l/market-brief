@@ -252,7 +252,7 @@ def build_future(c, F, flow, D, links, today, errs):
         out.append(x); by[x["id"]] = x; weak[x["id"]] = w
     if not out: return None
     return {"release": {"code": rel["code"], "name": rel["name"], "date": rel["date"], "md": md(rel["date"]), "title": josa(rel["name"]) + " 중요해요", "source": rel.get("source")} if rel else None,
-            "title": josa(rel["name"]) + " 중요해요" if rel else "앞으로 이렇게 바뀔 수 있어요", "header": head, "nodes": out}
+            "title": josa(rel["name"]) + " 중요해요" if rel else head, "header": head if rel else None, "nodes": out}   # 발표 없으면 조건이 타이틀 (11/30 기획)
 
 # ── 사례 저장 ─────────────────────────────────────────────────
 def build(draft_path, today=None, backfill=False, store_path=None):
