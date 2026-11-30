@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git add data/archive web/today.json)",
+      "Bash(git add data/v4 web/v4)",
+      "Bash(git commit -m:*)",
+      "Bash(git pull --rebase origin main)",
+      "Bash(git push origin HEAD:main)"
+    ]
+  }
+}
