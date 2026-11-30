@@ -123,8 +123,8 @@
       "now": "4,711",
       "now_date": "2026-11-26",
       "now_dir": -1,
-      "reason": "한국 주식은 미국 주식을 따라 움직이기 쉬워서요",
-      "tag": "good",
+      "reason": "최근 실제 움직임이 이 연결과 반대라서 방향을 말하기 어려워요",
+      "tag": "unknown",
       "link": 15,
       "parent": null,
       "end": true
