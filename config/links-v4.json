@@ -48,7 +48,8 @@
    "status": "초안 완료",
    "weak": false,
    "a": [
-    "rate_us"
+    "rate_us",
+    "base_us"
    ],
    "b": [
     "gold"
@@ -79,15 +80,16 @@
    ],
    "b": [
     "cpi",
-    "cpi_kr"
+    "cpi_kr",
+    "cpi_exp"
    ],
    "s": 1,
    "sym": true
   },
   {
    "id": 4,
-   "link": "물가 ↑ → 금리 ↑",
-   "line": "물가가 오르면 중앙은행이 물가를 누르려고 금리를 올리기 쉬워요",
+   "link": "물가 ↑ → **기준금리** ↑",
+   "line": "물가가 오르면 중앙은행이 물가를 누르려고 기준금리를 올리기 쉬워요",
    "why": "중앙은행 목표가 물가 안정(한국은행 연 2%)",
    "breaks": "경기가 크게 식으면 물가가 올라도 금리를 못 올릴 수 있음",
    "sources": [
@@ -103,10 +105,11 @@
    "status": "중앙은행 원문 출처로 바꾸기",
    "weak": false,
    "a": [
-    "cpi"
+    "cpi",
+    "cpi_exp"
    ],
    "b": [
-    "rate_us"
+    "base_us"
    ],
    "s": 1,
    "sym": true
@@ -131,7 +134,9 @@
    "weak": false,
    "a": [
     "rate_us",
-    "rate_kr"
+    "rate_kr",
+    "base_us",
+    "base_kr"
    ],
    "b": [
     "stock_us",
@@ -217,7 +222,8 @@
     "jobs"
    ],
    "b": [
-    "rate_us"
+    "rate_us",
+    "base_us"
    ],
    "s": 1,
    "sym": true
@@ -241,7 +247,8 @@
    "status": "초안 완료",
    "weak": false,
    "a": [
-    "rate_us"
+    "rate_us",
+    "base_us"
    ],
    "b": [
     "cpi"
@@ -269,7 +276,8 @@
    "status": "초안 완료. 한국 금리 ↑ → 원화 강세 방향은 따로 조사",
    "weak": false,
    "a": [
-    "rate_us"
+    "rate_us",
+    "base_us"
    ],
    "b": [
     "dollar",
@@ -466,6 +474,37 @@
    ],
    "b": [
     "sector"
+   ],
+   "s": 1,
+   "sym": true
+  },
+  {
+   "id": 18,
+   "link": "기대 물가 ↑ → **장기 국채 금리**(10년) ↑",
+   "line": "물가가 더 오를 거라 보면 돈을 오래 빌려주는 쪽이 더 높은 이자를 원해서요",
+   "why": "10년 금리는 시장이 정함 = 앞으로의 물가 예상 + 기준금리 인상 예상 + 오래 묶이는 값(기간 프리미엄). 한은 분석: 글로벌 물가 충격이 없었다면 한국 10년물이 최대 1.5%p 낮았음",
+   "breaks": "전쟁·경기 침체 걱정으로 안전한 국채에 돈이 몰리면 물가가 올라도 금리가 내리기도 함",
+   "sources": [
+    {
+     "name": "St. Louis Fed – 시장의 물가 예상",
+     "url": "https://www.stlouisfed.org/on-the-economy/2022/jun/what-financial-markets-say-about-future-inflation"
+    },
+    {
+     "name": "Fed – 장기 국채 금리가 오른 이유(2026)",
+     "url": "https://www.federalreserve.gov/econres/notes/feds-notes/why-have-far-forward-nominal-treasury-rates-increased-so-much-in-the-past-few-years-20260212.html"
+    },
+    {
+     "name": "아이뉴스24 – 한은 경제연구원 한미 장기금리",
+     "url": "https://inews24.com/view/2007344"
+    }
+   ],
+   "status": "11/30 추가 (사용성 테스트 지적: #4를 10년 금리 칸에 쓰면 기준금리와 섞임)",
+   "weak": false,
+   "a": [
+    "cpi_exp"
+   ],
+   "b": [
+    "rate_us"
    ],
    "s": 1,
    "sym": true

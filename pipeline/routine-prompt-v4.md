@@ -24,6 +24,7 @@
      - `release_code`: `config/schedule-2027.json`에서 흐름 칸과 관련된 30일 안 `verified` 발표 코드(없으면 null)
      - `header`: 발표 결과 조건, 의문형 "…나온다면?" (발표 없으면 끝 칸 상태 "원화가 더 약해진다면?")
      - `start`: `{cell, dir}` 조건이 가리키는 칸과 방향
+     - 물가 → 금리: 칸이 기준금리(us_base·kr_base)면 4번, 시장 금리(국채 10년 등)면 18번(기대 물가 → 장기 금리). 연결 묶음은 `pipeline/v4_cells.py` LINK_MAP
      - `nodes`: `{id, cell 또는 media, parent(위 칸 id, 첫 칸은 "fstart"), link(연결표 번호 — 필수), reason, unknown_why}`. 중간 칸 이유는 "…해서 더 오르기/내리기 쉬워요", 끝 칸은 "…해서요". 연결의 '깨지는 때'에 지금 해당하면(매체 2곳) `unknown_why`에 왜 모르는지 한 줄
    - `pending`: 아직 남은 일(D8) — 사건과 **같은 주체·같은 일**인데 결론이 안 난 조사·소송·협상·심사. 날짜가 있어 `release`가 될 수 있는 것, 이미 끝난 일은 넣지 않는다. 없으면 빈 목록
      - `{name, date(그 일이 진행 중이라는 최근 소식 날짜, 한국 시간), reason, sources, effect_sources 또는 effect_link, resolved}`

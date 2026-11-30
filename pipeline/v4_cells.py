@@ -13,7 +13,7 @@ REPO_DOCS = ROOT.parent.parent          # my-service/ (로컬에서만 있음 �
 CELLS = {
   "us_10y":  dict(name="미국 10년 국채 금리", src="fred", sid="DGS10",      calc="diff", kr=False, grp="rate_us", unit="%"),
   "us_2y":   dict(name="미국 2년 국채 금리",  src="fred", sid="DGS2",       calc="diff", kr=False, grp="rate_us", unit="%"),
-  "us_be10": dict(name="미국 기대 물가(10년)", src="fred", sid="T10YIE",    calc="diff", kr=False, grp="cpi",     unit="%"),
+  "us_be10": dict(name="미국 기대 물가(10년)", src="fred", sid="T10YIE",    calc="diff", kr=False, grp="cpi_exp", unit="%"),
   "vix":     dict(name="VIX(공포 지수)",      src="fred", sid="VIXCLS",     calc="log",  kr=False, grp="vix",     unit=""),
   "wti":     dict(name="유가(WTI)",           src="fred", sid="DCOILWTICO", calc="log",  kr=False, grp="oil",     unit="$", pre="배럴당 $"),
   "brent":   dict(name="유가(브렌트)",         src="fred", sid="DCOILBRENTEU", calc="log", kr=False, grp="oil",    unit="$", pre="배럴당 $"),
@@ -26,8 +26,8 @@ CELLS = {
   # 매일 값이 아닌 칸: 값·방향만, '크게' 판단 안 함 (facts-날짜.json에서 읽음)
   "us_cpi":  dict(name="미국 물가",            src="facts", sid="us_cpi",  calc=None, kr=False, grp="cpi",     unit="%", yoy=True),
   "kr_cpi":  dict(name="한국 물가",            src="facts", sid="kr_cpi",  calc=None, kr=True,  grp="cpi_kr",  unit="%", yoy=True),
-  "us_base": dict(name="미국 기준금리",         src="facts", sid="us_base", calc=None, kr=False, grp="rate_us", unit="%"),
-  "kr_base": dict(name="한국 기준금리",         src="facts", sid="kr_base", calc=None, kr=True,  grp="rate_kr", unit="%"),
+  "us_base": dict(name="미국 기준금리",         src="facts", sid="us_base", calc=None, kr=False, grp="base_us", unit="%"),
+  "kr_base": dict(name="한국 기준금리",         src="facts", sid="kr_base", calc=None, kr=True,  grp="base_kr", unit="%"),
   "us_jobs": dict(name="미국 일자리",          src="facts", sid="us_jobs", calc=None, kr=False, grp="jobs",    unit="천 명"),
   # 엔비디아 재무 (SEC, 분기) — MVP 기업 1곳
   "nvda_rev":   dict(name="엔비디아 매출",      src="sec", sid="Revenues",              calc=None, kr=False, grp="nvda_fin", unit="$"),
@@ -42,15 +42,15 @@ ASSET_GRP = {"stock_us", "stock_kr", "gold", "sector"}   # 끝 칸 호재/악재
 # 문장·출처·깨지는 때·상태는 01-연결표.md에서 읽어 config/links-v4.json으로 내보낸다
 LINK_MAP = {
   1:  dict(a=["vix", "event"], b=["gold"], s=+1, sym=True),
-  2:  dict(a=["rate_us"], b=["gold"], s=-1, sym=True),
-  3:  dict(a=["oil"], b=["cpi", "cpi_kr"], s=+1, sym=True),
-  4:  dict(a=["cpi"], b=["rate_us"], s=+1, sym=True),
-  5:  dict(a=["rate_us", "rate_kr"], b=["stock_us", "stock_kr", "sector"], s=-1, sym=True),
+  2:  dict(a=["rate_us", "base_us"], b=["gold"], s=-1, sym=True),
+  3:  dict(a=["oil"], b=["cpi", "cpi_kr", "cpi_exp"], s=+1, sym=True),
+  4:  dict(a=["cpi", "cpi_exp"], b=["base_us"], s=+1, sym=True),          # 기준금리 전용 (11/30 연결표)
+  5:  dict(a=["rate_us", "rate_kr", "base_us", "base_kr"], b=["stock_us", "stock_kr", "sector"], s=-1, sym=True),
   6:  dict(a=["jobs"], b=["cpi"], s=+1, sym=True),
   7:  dict(a=["krw"], b=["cpi_kr"], s=+1, sym=True),
-  8:  dict(a=["jobs"], b=["rate_us"], s=+1, sym=True),
-  9:  dict(a=["rate_us"], b=["cpi"], s=-1, sym=False, slow=True),
-  10: dict(a=["rate_us"], b=["dollar", "krw"], s=+1, sym=True),
+  8:  dict(a=["jobs"], b=["rate_us", "base_us"], s=+1, sym=True),
+  9:  dict(a=["rate_us", "base_us"], b=["cpi"], s=-1, sym=False, slow=True),
+  10: dict(a=["rate_us", "base_us"], b=["dollar", "krw"], s=+1, sym=True),
   11: dict(a=["krw"], b=["stock_kr"], s=-1, sym=True),
   12: dict(a=["vix"], b=["stock_us", "stock_kr"], s=-1, sym=True),
   13: dict(a=["growth"], b=["stock_us", "stock_kr"], s=+1, sym=True),
@@ -58,6 +58,7 @@ LINK_MAP = {
   15: dict(a=["stock_us"], b=["stock_kr"], s=+1, sym=True),
   16: dict(a=["nvda_fin"], b=["company"], s=+1, sym=True),
   17: dict(a=["nvda_fin", "event"], b=["sector"], s=+1, sym=True),
+  18: dict(a=["cpi_exp"], b=["rate_us"], s=+1, sym=True),          # 기대 물가 → 시장 금리(국채 10년 등) (11/30 연결표)
 }
 
 def grp(cell):
