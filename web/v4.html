@@ -142,7 +142,7 @@ function render(D) {
   const U = C.future;
   if (U && (U.nodes || []).length) {
     const L = layout(U.nodes, n => n.parent ? [n.parent] : []);
-    r += `<section class="sec"><div class="sub">앞으로</div><div class="st"><span>${h(U.release ? U.title : (U.header || U.title))}</span>${U.release ? `<span class="rel">${md(U.release.date)} 발표 예정</span>` : ""}</div>
+    r += `<section class="sec">${U.release ? `<div class="sub">앞으로</div>` : ""}<div class="st"><span>${h(U.title)}</span>${U.release ? `<span class="rel">${md(U.release.date)} 발표 예정</span>` : ""}</div>
       ${U.release && U.header ? `<div class="cond">${h(U.header)}</div>` : ""}<div class="flow fut">${L.map((x, i) => futRow(x, i === L.length - 1, rec)).join("")}</div></section>`;
   }
   const P = C.pending || [];   // D8 아직 남은 일 — 없으면 구역째 안 그림
