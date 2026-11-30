@@ -24,6 +24,8 @@
   --dir-flat:            #C7C7CC;  /* Apple systemGray3 */
   --dir-up-text:         #D70015;  /* v4 값 글자용 고대비 (02-화면.md 토큰 추가, 11/28) — --dir-up은 점·아이콘만 */
   --dir-down-text:       #0040DD;  /* v4 값 글자용 고대비 */
+  --dir-up-soft:         #FFEEF0;  /* v4 값 알약 바탕 (02-화면.md 11/30) — 글자는 --dir-up-text */
+  --dir-down-soft:       #EAF1FF;  /* v4 값 알약 바탕 — 글자는 --dir-down-text */
   /* 2) 의미 = 해석. 호재 쪽/악재 쪽, 선택됨 */
   --meaning:             #5856D6;  /* Apple systemIndigo */
   --meaning-soft:        #EEEEFB;  /* systemIndigo 10% on white */

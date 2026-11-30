@@ -41,12 +41,15 @@ main{max-width:430px;margin:0 auto;padding:16px 20px 48px}
 .row.br .elbow{position:absolute;left:5px;top:-8px;width:16px;height:17px;border-left:1.5px solid var(--edge-idle);border-bottom:1.5px solid var(--edge-idle);border-bottom-left-radius:4px}
 .flow.fut .row.br .elbow{border-color:var(--edge-idle)}
 .date{font-size:var(--fs-caption);color:var(--text-2);line-height:1.2;margin-bottom:2px}
-.l1{display:flex;align-items:baseline;gap:8px}
+.l1{display:flex;align-items:center;gap:8px}
 .nm{font-size:var(--fs-title);font-weight:600;line-height:var(--lh-tight)}
 .tag{font-size:12px;font-weight:600;padding:1px 6px;border-radius:4px;background:var(--meaning-soft);color:var(--meaning);white-space:nowrap}
 .tag.unk{background:var(--surface-box);color:var(--text-2)}
-.val{margin-left:auto;font-size:var(--fs-section);font-variant-numeric:tabular-nums;white-space:nowrap;padding-left:8px}
-.val .up{color:var(--dir-up-text)} .val .down{color:var(--dir-down-text)} .val .flat{color:var(--text-2)}
+/* C2c·D5 값 = 알약 (02-화면.md 11/30) */
+.val{margin-left:auto;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;padding-left:8px}
+.val .pre{font-size:var(--fs-caption);color:var(--text-2)}
+.pill{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 10px;border-radius:var(--r-pill);font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;background:var(--surface-sunken);color:var(--text-1)}
+.pill.up{background:var(--dir-up-soft);color:var(--dir-up-text)} .pill.down{background:var(--dir-down-soft);color:var(--dir-down-text)}
 .why{font-size:14px;color:var(--text-2);line-height:1.45;margin-top:3px}
 /* D8 아직 남은 일: 점·선·태그 없음 */
 .pend .ph{font-size:16px;font-weight:600;margin:0 0 12px}
@@ -70,7 +73,8 @@ const Q = new URLSearchParams(location.search);
 const MOCK = Q.get("mock") === "1";
 const h = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"})[c]);
 const md = d => d ? `${+d.slice(5, 7)}/${+d.slice(8, 10)}` : "";
-const ARW = d => d > 0 ? `<span class="up">▲</span>` : d < 0 ? `<span class="down">▼</span>` : d === 0 ? `<span class="flat">–</span>` : "";
+const ARW = d => d > 0 ? "▲" : d < 0 ? "▼" : d === 0 ? "–" : "";
+const PILL = (v, d, pre) => v ? `<span class="val">${pre ? `<span class="pre">${h(pre)}</span>` : ""}<span class="pill ${d > 0 ? "up" : d < 0 ? "down" : ""}">${h(v)}${ARW(d) ? " " + ARW(d) : ""}</span></span>` : "";
 const TAG = {good: "호재", bad: "악재", unknown: "미지수"};
 
 function asofText(a) {
@@ -99,7 +103,7 @@ function layout(nodes, parentsOf) {
 
 function pastRow({n, br}, last) {
   const dot = n.kind === "start" ? "start" : "";
-  const val = n.kind === "start" ? "" : `<span class="val">${h(n.value)} ${ARW(n.dir)}</span>`;
+  const val = n.kind === "start" ? "" : PILL(n.value, n.dir);
   return `<div class="row${br ? " br" : ""}${last ? " last" : ""}">${br ? `<span class="elbow"></span>` : ""}<span class="dot ${dot}"></span>
     ${n.date ? `<div class="date">${md(n.date)}</div>` : ""}
     <div class="l1"><span class="nm">${h(n.name)}</span>${val}</div>
@@ -111,7 +115,7 @@ function futRow({n, br}, last, rec) {
   const tag = n.tag && n.reason ? `<span class="tag${n.tag === "unknown" ? " unk" : ""}">${TAG[n.tag]}</span>` : "";   // 이유 없으면 태그 안 그림
   // D5: 진행 중 = "지금 값", 기록 = 멈춘 날 값이라 "그 값의 날짜 값" (02-화면.md 11/30)
   const pre = rec ? (n.now_date && n.now_date.length === 10 ? md(n.now_date) : "") : "지금";
-  const val = n.now ? `<span class="val">${pre ? pre + " " : ""}${h(n.now)} ${ARW(n.now_dir)}</span>` : "";
+  const val = PILL(n.now, n.now_dir, pre);
   return `<div class="row${br ? " br" : ""}${last ? " last" : ""}">${br ? `<span class="elbow"></span>` : ""}<span class="dot ${dot}"></span>
     <div class="l1"><span class="nm">${h(n.name)}</span>${tag}${val}</div>
     <div class="why">${h(n.reason)}</div></div>`;
