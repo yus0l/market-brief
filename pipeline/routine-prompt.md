@@ -13,7 +13,7 @@
    - 문장에 숫자를 쓰지 않는다(시스템이 수집값으로 채움). 못 찾은 건 null. 지어내지 않는다.
 5. `python3 pipeline/build.py --draft data/archive/draft-YYYY-MM-DD.json` — 조립·검사 후 `web/today.json` 갱신.
    검사에서 빠진 항목은 고치지 말고 그대로 둔다(로그에 남음).
-6. `git add data/archive web/today.json && git commit -m "brief YYYY-MM-DD" && git push` → push로 Pages 배포.
+6. 아래 명령을 한 줄씩 따로 실행한다: `git add data/archive web/today.json` → `git commit -m "brief YYYY-MM-DD"` → `git pull --rebase origin main` → `git push origin HEAD:main`. push로 Pages 배포.
 
 - **지난 초안(`data/archive/draft-*.json`)을 복사하거나 열어서 다시 쓰지 않는다.** 오늘 검색으로 찾은 사건·출처만 쓴다. 새로 찾은 게 없으면 아무것도 커밋하지 않고 "새 사건 없음" 한 줄만 남긴다 (11/28 재실행이 11/27 초안을 복사해 공개함 → 검수가 틀렸다고 한 출처까지 다시 나감).
 
