@@ -1,0 +1,519 @@
+{
+ "interests": [
+  {
+   "key": "rate",
+   "mention": "많음",
+   "dir": "up",
+   "sources": [
+    {
+     "name": "Bloomberg",
+     "url": "https://www.bloomberg.com/news/articles/2026-11-28/steady-us-job-growth-set-to-keep-the-fed-s-focus-on-inflation",
+     "date": "2026-11-28"
+    },
+    {
+     "name": "FX Leaders",
+     "url": "https://www.fxleaders.com/news/2026/11/29/dow-jones-and-nasdaq-futures-extend-the-rebound-ahead-of-november-nfp-report/",
+     "date": "2026-11-29"
+    },
+    {
+     "name": "political.org",
+     "url": "https://political.org/2026/11/29/gold-heads-for-third-straight-monthly-decline-as-traders-await-us-jobs-data-and-a-possible-fed-rate-hike/",
+     "date": "2026-11-29"
+    },
+    {
+     "name": "FXStreet",
+     "url": "https://fxstreet.com/analysis/a-stronger-economy-is-becoming-a-harder-trade-202611300700",
+     "date": "2026-11-30"
+    }
+   ],
+   "trigger": "12월 인상 전망",
+   "trigger_sources": [
+    {
+     "name": "Bloomberg",
+     "url": "https://www.bloomberg.com/news/articles/2026-11-28/steady-us-job-growth-set-to-keep-the-fed-s-focus-on-inflation",
+     "date": "2026-11-28"
+    },
+    {
+     "name": "FXStreet",
+     "url": "https://fxstreet.com/analysis/a-stronger-economy-is-becoming-a-harder-trade-202611300700",
+     "date": "2026-11-30"
+    }
+   ],
+   "fact": "11/26 한국은행이 기준금리를 3.00%에서 3.25%로 올렸어요.",
+   "fact_sources": [
+    {
+     "name": "허프포스트코리아",
+     "url": "https://www.huffingtonpost.kr/article/262437",
+     "date": "2026-11-26"
+    },
+    {
+     "name": "재경일보",
+     "url": "https://news.jkn.co.kr/post/1124371",
+     "date": "2026-11-26"
+    }
+   ],
+   "watch": "시장은 12/4 미국 고용이 어떻게 될지 지켜보고 있어요",
+   "market_type": "M1",
+   "market_sources": [
+    {
+     "name": "BLS 일정",
+     "url": "https://www.bls.gov/schedule/"
+    }
+   ],
+   "moves": [
+    {
+     "node": "kospi",
+     "why": "미국이 한국에 기존 합의 수준 관세율을 제시한 일 때문이라고 봐요",
+     "sources": [
+      {
+       "name": "한국경제",
+       "url": "https://www.hankyung.com/article/202611275045i",
+       "date": "2026-11-27"
+      },
+      {
+       "name": "마이데일리",
+       "url": "https://www.mydaily.co.kr/page/view/2026112716030866974",
+       "date": "2026-11-27"
+      }
+     ],
+     "link_prev": "no"
+    }
+   ]
+  },
+  {
+   "key": "job",
+   "mention": "많음",
+   "dir": "up",
+   "sources": [
+    {
+     "name": "BigGo Finance",
+     "url": "https://finance.biggo.com/news/82d6c070-512e-4981-acf4-2834ac4bcfc0"
+    },
+    {
+     "name": "Morningstar",
+     "url": "https://www.morningstar.com/economy/november-jobs-report-show-more-cooling-be-wary-noisy-data"
+    },
+    {
+     "name": "Continuum Economics",
+     "url": "https://continuumeconomics.com/a/13d43c4f/preview-due-december-4-us-november-employment-non-farm-payrolls-slower-but-far-from-weak"
+    },
+    {
+     "name": "FX Tribune",
+     "url": "https://fxtribune.com/news/us-jobs-fed-inflation-focus"
+    }
+   ],
+   "trigger": null,
+   "trigger_sources": [],
+   "fact": null,
+   "fact_sources": [],
+   "watch": "시장은 12/4 미국 고용이 어떻게 될지 지켜보고 있어요",
+   "market_type": "M1",
+   "market_sources": [
+    {
+     "name": "BLS 일정",
+     "url": "https://www.bls.gov/schedule/"
+    }
+   ],
+   "moves": []
+  },
+  {
+   "key": "cpi",
+   "mention": "보통",
+   "dir": "up",
+   "sources": [
+    {
+     "name": "네이트뉴스(이데일리)",
+     "url": "https://m.news.nate.com/view/20261130n00904",
+     "date": "2026-11-30"
+    },
+    {
+     "name": "FXStreet",
+     "url": "https://www.fxstreet.com/analysis/us-growth-and-inflation-reignite-rate-hike-expectations-what-it-means-for-stocks-the-dollar-and-gold-202611300738",
+     "date": "2026-11-30"
+    },
+    {
+     "name": "FXEmpire",
+     "url": "https://www.fxempire.com/forecasts/article/gold-price-forecast-fed-rate-hike-bets-threaten-the-latest-rebound-1647779"
+    }
+   ],
+   "trigger": null,
+   "trigger_sources": [],
+   "fact": null,
+   "fact_sources": [],
+   "watch": "시장은 12/2 한국 소비자물가가 어떻게 될지 지켜보고 있어요",
+   "market_type": "M1",
+   "market_sources": [
+    {
+     "name": "국가데이터처 일정",
+     "url": "https://mods.go.kr/lcofNewsPln.es?mid=a60303000000"
+    }
+   ],
+   "moves": []
+  }
+ ],
+ "events": [
+  {
+   "t2": null,
+   "outlook": null,
+   "size": [],
+   "judge_keys": [],
+   "expect": null,
+   "expect_src": null,
+   "spread": false,
+   "id": "2026-12-04-us-jobs",
+   "date": "2026-12-04",
+   "ktype": "K3",
+   "etype": "T1",
+   "question": null,
+   "watch": {
+    "key": "us_jobs",
+    "high": "고용 증가세가 이어지는 쪽",
+    "low": "고용 증가세가 둔화되는 쪽",
+    "expect": "9만 명",
+    "expect_sources": [
+     {
+      "name": "Bloomberg",
+      "url": "https://www.bloomberg.com/news/articles/2026-11-28/steady-us-job-growth-set-to-keep-the-fed-s-focus-on-inflation",
+      "date": "2026-11-28"
+     },
+     {
+      "name": "BigGo Finance",
+      "url": "https://finance.biggo.com/news/82d6c070-512e-4981-acf4-2834ac4bcfc0"
+     }
+    ]
+   },
+   "type": "E5",
+   "chip": "미국 고용 발표",
+   "head": "미국 11월 고용 발표를 앞두고 있어요",
+   "kind": "upcoming",
+   "schedule_code": "US_JOBS",
+   "actual_src": null,
+   "real": [],
+   "realPath": [],
+   "next": [
+    "rate",
+    "stock"
+   ],
+   "opts": {
+    "a": {
+     "label": "고용이 예상보다 높으면",
+     "path": [
+      [
+       "job",
+       "rate"
+      ],
+      [
+       "rate",
+       "stock"
+      ]
+     ],
+     "state": [
+      {
+       "node": "job",
+       "dir": "up",
+       "us": "up",
+       "kr": null
+      }
+     ],
+     "cond": [
+      {
+       "text": "미국 고용",
+       "dir": "up",
+       "done": false
+      }
+     ],
+     "out": "금리 인상 부담이 이어지는 쪽으로 볼 수 있어요"
+    },
+    "b": {
+     "label": "고용이 예상보다 낮으면",
+     "path": [
+      [
+       "job",
+       "rate"
+      ],
+      [
+       "rate",
+       "stock"
+      ]
+     ],
+     "state": [
+      {
+       "node": "job",
+       "dir": "down",
+       "us": "down",
+       "kr": null
+      }
+     ],
+     "cond": [
+      {
+       "text": "미국 고용",
+       "dir": "down",
+       "done": false
+      }
+     ],
+     "out": "금리 인상 부담이 줄어드는 쪽으로 볼 수 있어요"
+    }
+   },
+   "confirm": [
+    {
+     "label": "먼저",
+     "what": "미국 고용 발표",
+     "when": "12/4"
+    },
+    {
+     "label": "최종",
+     "what": "FOMC 금리 결정",
+     "when": "12/10"
+    }
+   ],
+   "sources": [
+    {
+     "name": "Bloomberg",
+     "url": "https://www.bloomberg.com/news/articles/2026-11-28/steady-us-job-growth-set-to-keep-the-fed-s-focus-on-inflation",
+     "date": "2026-11-28"
+    },
+    {
+     "name": "BigGo Finance",
+     "url": "https://finance.biggo.com/news/82d6c070-512e-4981-acf4-2834ac4bcfc0"
+    },
+    {
+     "name": "BLS 일정",
+     "url": "https://www.bls.gov/schedule/"
+    },
+    {
+     "name": "연준 FOMC 일정",
+     "url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"
+    }
+   ]
+  },
+  {
+   "t2": null,
+   "outlook": null,
+   "size": [],
+   "judge_keys": [],
+   "expect": null,
+   "expect_src": null,
+   "spread": false,
+   "id": "2026-12-02-kr-cpi",
+   "date": "2026-12-02",
+   "ktype": "K1",
+   "etype": "T1",
+   "question": null,
+   "watch": {
+    "key": "kr_cpi",
+    "high": "물가 부담이 이어지는 쪽",
+    "low": "오름세가 둔화되는 쪽",
+    "expect": null,
+    "expect_sources": []
+   },
+   "type": "E2",
+   "chip": "한국 소비자물가 발표",
+   "head": "한국 11월 소비자물가 발표를 앞두고 있어요",
+   "kind": "upcoming",
+   "schedule_code": "KR_CPI",
+   "actual_src": null,
+   "real": [],
+   "realPath": [],
+   "next": [
+    "rate",
+    "fx"
+   ],
+   "opts": {
+    "a": {
+     "label": "물가가 예상보다 높으면",
+     "path": [
+      [
+       "cpi",
+       "rate"
+      ]
+     ],
+     "state": [
+      {
+       "node": "cpi",
+       "dir": "up",
+       "us": null,
+       "kr": "up"
+      }
+     ],
+     "cond": [
+      {
+       "text": "한국 소비자물가",
+       "dir": "up",
+       "done": false
+      }
+     ],
+     "out": "금리 부담이 이어지는 쪽으로 볼 수 있어요"
+    },
+    "b": {
+     "label": "물가가 예상보다 낮으면",
+     "path": [
+      [
+       "cpi",
+       "rate"
+      ]
+     ],
+     "state": [
+      {
+       "node": "cpi",
+       "dir": "down",
+       "us": null,
+       "kr": "down"
+      }
+     ],
+     "cond": [
+      {
+       "text": "한국 소비자물가",
+       "dir": "down",
+       "done": false
+      }
+     ],
+     "out": "금리 부담이 줄어드는 쪽으로 볼 수 있어요"
+    }
+   },
+   "confirm": [
+    {
+     "label": "먼저",
+     "what": "한국 소비자물가 발표",
+     "when": "12/2"
+    }
+   ],
+   "sources": [
+    {
+     "name": "네이트뉴스(이데일리)",
+     "url": "https://m.news.nate.com/view/20261130n00904",
+     "date": "2026-11-30"
+    },
+    {
+     "name": "국가데이터처 일정",
+     "url": "https://mods.go.kr/lcofNewsPln.es?mid=a60303000000"
+    }
+   ]
+  },
+  {
+   "t2": null,
+   "outlook": null,
+   "size": [],
+   "judge_keys": [],
+   "expect": null,
+   "expect_src": null,
+   "spread": false,
+   "id": "2026-11-26-bok",
+   "date": "2026-11-26",
+   "ktype": null,
+   "etype": "T1",
+   "question": "12/2 한국 소비자물가가 다시 오를까요?",
+   "watch": {
+    "key": "kr_cpi",
+    "high": "물가 부담이 이어지는 쪽",
+    "low": "오름세가 둔화되는 쪽",
+    "expect": null,
+    "expect_sources": []
+   },
+   "type": "E1",
+   "chip": "한국 기준금리 결정",
+   "head": "한국은행이 기준금리를 올렸어요",
+   "kind": "done",
+   "schedule_code": null,
+   "actual_src": "https://ecos.bok.or.kr/",
+   "real": [
+    {
+     "node": "rate",
+     "dir": "up",
+     "us": null,
+     "kr": "up"
+    }
+   ],
+   "realPath": [
+    [
+     "rate",
+     "fx"
+    ],
+    [
+     "rate",
+     "stock"
+    ]
+   ],
+   "next": [
+    "fx",
+    "stock"
+   ],
+   "opts": {
+    "a": {
+     "label": "물가 부담이 이어지면",
+     "path": [
+      [
+       "rate",
+       "cpi"
+      ]
+     ],
+     "state": [
+      {
+       "node": "rate",
+       "dir": "up",
+       "us": null,
+       "kr": "up"
+      }
+     ],
+     "cond": [
+      {
+       "text": "한국 소비자물가 발표",
+       "dir": null,
+       "done": false
+      }
+     ],
+     "out": "금리 부담이 이어지는 쪽으로 볼 수 있어요"
+    },
+    "b": {
+     "label": "물가 오름세가 둔화되면",
+     "path": [
+      [
+       "rate",
+       "cpi"
+      ]
+     ],
+     "state": [
+      {
+       "node": "rate",
+       "dir": "up",
+       "us": null,
+       "kr": "up"
+      }
+     ],
+     "cond": [
+      {
+       "text": "한국 소비자물가 발표",
+       "dir": "down",
+       "done": false
+      }
+     ],
+     "out": "금리 부담이 줄어드는 쪽으로 볼 수 있어요"
+    }
+   },
+   "confirm": [
+    {
+     "label": "먼저",
+     "what": "한국 소비자물가 발표",
+     "when": "12/2"
+    },
+    {
+     "label": "최종",
+     "what": "FOMC 금리 결정",
+     "when": "12/10"
+    }
+   ],
+   "sources": [
+    {
+     "name": "허프포스트코리아",
+     "url": "https://www.huffingtonpost.kr/article/262437",
+     "date": "2026-11-26"
+    },
+    {
+     "name": "재경일보",
+     "url": "https://news.jkn.co.kr/post/1124371",
+     "date": "2026-11-26"
+    }
+   ]
+  }
+ ],
+ "extra_numbers": []
+}
