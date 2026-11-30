@@ -120,6 +120,9 @@ FU = {"release_code": None, "header": "금리가 더 오른다면?", "start": {"
 log, out = run(draft(cand={"key": "kt"}, flow={"future": FU})); c = next(x for x in out["cases"] if x["id"] == "2026-11-19-kt")
 ok("D7 끝까지 강한 연결 → 악재", c["future"]["nodes"][-1]["tag"] == "bad")
 FU["nodes"][0]["unknown_why"] = "요즘은 금리와 주식이 같이 움직여서 방향을 말하기 어려워요"
+log, out = run(draft(cand={"key": "kv"}, flow={"future": FU})); c = next(x for x in out["cases"] if x["id"] == "2026-11-19-kv")
+ok("D7 깨지는 때 매체 2곳 없음 → 악재 유지", c["future"]["nodes"][-1]["tag"] == "bad")
+FU["nodes"][0]["unknown_sources"] = S2
 log, out = run(draft(cand={"key": "ku"}, flow={"future": FU})); c = next(x for x in out["cases"] if x["id"] == "2026-11-19-ku")
 ok("D7 중간 칸에 깨지는 때 → 끝 칸 미지수", c["future"]["nodes"][-1]["tag"] == "unknown")
 

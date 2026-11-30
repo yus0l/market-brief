@@ -224,6 +224,8 @@ def build_future(c, F, flow, D, links, today, errs):
     root = {"id": "fstart", "grp": sg, "dir": sd}
     by, out = {"fstart": root}, []
     weak = {"fstart": False}   # 헤더(확실한 앞 칸)부터 이 칸까지 약한 연결·'깨지는 때'가 하나라도 있었나
+    act_of = lambda cell: (D.move(cell, c["date"]) or {}).get("dir") if cell in CELLS else None   # 실제 방향(사건 전날 대비)
+    act = {"fstart": act_of(st.get("cell"))}
     kids = {}
     for n in fu.get("nodes", []): kids.setdefault(n.get("parent"), []).append(n.get("id"))
     for n in fu.get("nodes", []):
@@ -237,10 +239,14 @@ def build_future(c, F, flow, D, links, today, errs):
         d = p["dir"] * L["s"]
         end = not kids.get(n["id"])
         tag, reason = None, n.get("reason")
-        w = weak.get(p["id"], True) or bool(L.get("weak")) or bool(n.get("unknown_why"))
+        # 깨지는 때 (정보설계 v4 D7, 11/30): ① 앞 칸·이 칸 실제 방향이 연결과 반대(코드) ② 이번엔 안 통한다는 매체 2곳(AI: unknown_why + unknown_sources)
+        a_p, a_n = act.get(p["id"]), act_of(n.get("cell"))
+        broke1 = bool(a_p and a_n and a_n == -(a_p * L["s"]))
+        broke2 = bool(n.get("unknown_why")) and len(doms(n.get("unknown_sources"))) >= 2
+        w = weak.get(p["id"], True) or bool(L.get("weak")) or broke1 or broke2
         if end and g in ASSET_GRP:
             if w:
-                tag, reason = "unknown", n.get("unknown_why") or "이어지는 연결의 근거가 아직 약해서 방향을 말하기 어려워요"
+                tag, reason = "unknown", (n.get("unknown_why") if broke2 else None) or ("최근 실제 움직임이 이 연결과 반대라서 방향을 말하기 어려워요" if broke1 else "이어지는 연결의 근거가 아직 약해서 방향을 말하기 어려워요")
             else: tag = "good" if d > 0 else "bad"
         if not ok_reason(reason, end=None if end else ["쉬워요"]) :
             errs.append(f"[{nm}] 앞으로 {lab}: 이유 없음/말투(중간 칸은 '…쉬워요') — 뺌"); continue
@@ -249,7 +255,7 @@ def build_future(c, F, flow, D, links, today, errs):
              "grp": g, "kr": CELLS[n["cell"]]["kr"] if n.get("cell") in CELLS else (n.get("media") or {}).get("country") == "kr",
              "dir": d, "now": val["text"] if val else None, "now_date": (val or {}).get("date"), "now_dir": (D.move(n["cell"], c["date"]) or {}).get("dir") if n.get("cell") in CELLS else None,   # C2c와 같은 기준: 사건 전날 대비 (정보설계 v4 {흐름})
              "reason": reason, "tag": tag, "link": L["id"], "parent": p.get("id") if p is not root else None, "end": end}
-        out.append(x); by[x["id"]] = x; weak[x["id"]] = w
+        out.append(x); by[x["id"]] = x; weak[x["id"]] = w; act[x["id"]] = a_n
     if not out: return None
     return {"release": {"code": rel["code"], "name": rel["name"], "date": rel["date"], "md": md(rel["date"]), "title": josa(rel["name"]) + " 중요해요", "source": rel.get("source")} if rel else None,
             "title": josa(rel["name"]) + " 중요해요" if rel else "앞으로 " + head, "header": head if rel else None, "nodes": out}   # 발표 없으면 조건이 타이틀 (11/30 기획)
