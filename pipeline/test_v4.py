@@ -129,4 +129,8 @@ ok("D7 중간 칸에 깨지는 때 → 끝 칸 미지수", c["future"]["nodes"][
 # 12. 매체 아닌 곳(개인 블로그 등)은 근거로 안 셈
 ok("블로그 제외", v4.doms([{"url": "https://www.alainguillot.com/x"}, {"url": "https://a.blogspot.com/y"}, {"url": "https://www.cnbc.com/z"}]) == {"cnbc.com"})
 
+log, out = run({"date": T.isoformat(), "candidates": []})
+ok("후보 0 + 검색 기록 없음 → errors", any("후보 검색 기록 0회" in e for e in log["errors"]))
+log, out = run({"date": T.isoformat(), "candidates": [], "searches": [{"q": f"q{i}", "seen": []} for i in range(4)], "rejected": [{"name": "x", "why": "y"}]})
+ok("후보 0 + 검색 4회 → 에러 없음, rejected 남김", not log["errors"] and log["rejected"] and log["searches"] == 4)
 print("\n실패", fails); sys.exit(1 if fails else 0)
