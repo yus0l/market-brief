@@ -1,7 +1,89 @@
-{"date":"2026-12-01","candidates":[],
-"searches":[
-{"q":"Wall Street stocks Fed inflation tariffs Reuters November 30 2026","seen":[]},
-{"q":"증시 마감 2026년 11월 30일 코스피 환율 연합뉴스","seen":[]},
-{"q":"oil prices OPEC Iran news December 1 2026","seen":[]},
-{"q":"Nvidia tech stocks earnings Nasdaq Monday November 30 2026 CNBC","seen":[]}],
-"rejected":[{"name":"11월 말 시장 기사","why":"날짜 확인 안 됨 — 검색 결과에 오늘·어제 기사 없음"}]}
+{
+ "date": "2026-12-01",
+ "candidates": [
+  {
+   "key": "kospi-surge-stability-fund",
+   "name": "코스피 증안펀드 가동에 폭등",
+   "kind": "macro",
+   "date": "2026-11-30",
+   "sources": [
+    {
+     "name": "아시아경제",
+     "url": "https://view.asiae.co.kr/article/2026113015340211466"
+    },
+    {
+     "name": "뉴스1",
+     "url": "https://www.news1.kr/finance/market-exr/6370762"
+    }
+   ],
+   "gdelt_query": "(KOSPI OR \"South Korea\") (stock OR fund OR won)",
+   "attention": {
+    "z": null,
+    "why": "한 나라 기사 수를 아직 못 받음"
+   }
+  },
+  {
+   "key": "ai-stocks-rebound-alphabet",
+   "name": "알파벳 등 AI 주식 반등",
+   "kind": "macro",
+   "date": "2026-12-01",
+   "sources": [
+    {
+     "name": "Reuters(Kitco 전재)",
+     "url": "http://www.kitco.com/news/off-the-wire/2026-11-30/wall-street-climbs-alphabet-and-other-ai-stocks-rebound"
+    },
+    {
+     "name": "Bloomberg(BNN)",
+     "url": "https://www.bnnbloomberg.ca/markets/dow-jones/2026/11/30/world-stocks-advance-following-last-weeks-recovery-on-wall-street/"
+    }
+   ],
+   "gdelt_query": "(Alphabet OR Nvidia) (AI OR stocks) (rebound OR selloff)",
+   "attention": {
+    "z": null,
+    "why": "한 나라 기사 수를 아직 못 받음"
+   }
+  }
+ ],
+ "searches": [
+  {
+   "q": "Wall Street stocks Fed inflation tariffs Reuters November 30 2026",
+   "seen": [
+    "Markets today: U.S. stocks rise again to trim their big loss (BNN Bloomberg 11/30)",
+    "Wall Street ends up, led by rebounding Alphabet, other AI stocks (Reuters 11/30)",
+    "Fed Rise Bets Hit 95% as Gold Jumps 2.4% (Rio Times 11/30)"
+   ]
+  },
+  {
+   "q": "2026년 11월 30일 코스피 원달러 환율 한국은행 수출 연합뉴스",
+   "seen": [
+    "원·달러 환율, 13.1원 내린 1324.8원 (아시아경제 11/30)",
+    "달러·원 환율 13.1원 급락, 1324.8원 마감(종합) (뉴스1 11/30)",
+    "[마감 시황] 코스피 증안펀드 가동에 6.21% 폭등 (Businesskorea 11/30)"
+   ]
+  },
+  {
+   "q": "oil prices geopolitics Iran Reuters AP December 1 2026 Brent crude Monday",
+   "seen": [
+    "Oil Prices Tick Up Amid Escalating Strait of Hormuz Attacks (Briev 12/1)",
+    "Brent crude rises 0.24% to $90.66 as Hormuz attacks offset supply (PiQ Markets 12/1)"
+   ]
+  },
+  {
+   "q": "Nvidia Alphabet tech stocks earnings AI selloff rebound CNBC November 30 2026",
+   "seen": [
+    "Wall Street climbs; Alphabet and other AI stocks rebound (Kitco/Reuters 11/30)",
+    "US Stocks Shake Off AI Selloff to Close Broadly Higher (BigGo 11/30)"
+   ]
+  }
+ ],
+ "rejected": [
+  {
+   "name": "연준 12월 금리 인상 기대",
+   "why": "근거가 기사 1곳과 예측시장 집계뿐, 매체 2곳 확인 안 됨"
+  },
+  {
+   "name": "호르무즈 공격과 유가",
+   "why": "근거가 중개·집계 사이트뿐이라 매체 기준 못 넘음"
+  }
+ ]
+}
