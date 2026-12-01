@@ -2,5 +2,12 @@
  "date": "2026-12-01",
  "passed": [],
  "rep": null,
- "errors": []
+ "errors": [],
+ "searches": 4,
+ "rejected": [
+  {
+   "name": "검색 결과 전부 지난해 또는 날짜 확인 안 된 기사",
+   "why": "날짜 확인 안 됨"
+  }
+ ]
 }
