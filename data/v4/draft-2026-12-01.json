@@ -18,8 +18,13 @@
    ],
    "gdelt_query": "(KOSPI OR \"South Korea\") (stock OR fund OR won)",
    "attention": {
-    "z": null,
-    "why": "한 나라 기사 수를 아직 못 받음"
+    "z": 0.2,
+    "base": "3개월",
+    "day": "2026-11-30",
+    "count": 77,
+    "mean": 62.7,
+    "sd": 72.4,
+    "pass": false
    }
   },
   {
