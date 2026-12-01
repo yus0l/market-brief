@@ -132,5 +132,7 @@ ok("블로그 제외", v4.doms([{"url": "https://www.alainguillot.com/x"}, {"url
 log, out = run({"date": T.isoformat(), "candidates": []})
 ok("후보 0 + 검색 기록 없음 → errors", any("후보 검색 기록 0회" in e for e in log["errors"]))
 log, out = run({"date": T.isoformat(), "candidates": [], "searches": [{"q": f"q{i}", "seen": []} for i in range(4)], "rejected": [{"name": "x", "why": "y"}]})
-ok("후보 0 + 검색 4회 → 에러 없음, rejected 남김", not log["errors"] and log["rejected"] and log["searches"] == 4)
+ok("후보 0 + 검색 4회 모두 오늘 기사 0건 → errors", any("오늘·어제 기사 0건" in e for e in log["errors"]))
+log, out = run({"date": T.isoformat(), "candidates": [], "searches": [{"q": f"q{i}", "seen": ["t"]} for i in range(4)], "rejected": [{"name": "x", "why": "y"}]})
+ok("후보 0 + 검색 4회 + 본 기사 있음 → 에러 없음, rejected 남김", not log["errors"] and log["rejected"] and log["searches"] == 4)
 print("\n실패", fails); sys.exit(1 if fails else 0)

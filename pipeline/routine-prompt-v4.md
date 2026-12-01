@@ -11,6 +11,8 @@
    - 최근 `기록` 사례와 같은 사건이 다시 크게 다뤄지면 `same_as`에 그 id, `reexpand: {"어제 날짜": [매체 2곳 {name,url}]}` — 어제 늘어난 기사가 **같은 사건**이라는 서로 다른 매체 2곳. 없으면 "다시 주목"를 붙이지 않는다(비슷한 다른 사건 기사가 섞여 늘어난 날 제외)
    - 후보마다: `key`(영문 소문자-하이픈), `name`(사건 이름만, 해석·예측 없이. 예: "중동 전쟁 시작"), `kind`(`macro`/`firm`), `date`(사건이 **처음 공개된 때를 한국 시간으로** 바꾼 날, YYYY-MM-DD. 예: 미국 동부 11/12 08:00 발표 = 한국 11/12 22:00 → 2026-11-12), `sources`(서로 다른 매체 2곳 이상 `{name,url}`), `gdelt_query`(GDELT 검색어, 영어. 예: `(Iran OR Israel) (oil OR crude)`)
    - 검색 4회는 **주제를 나눠서** 한다(시장 마감 요약만 4번 하지 않는다): ① 미국 큰일(연준·물가·고용·관세·전쟁·큰 기업 발표) ② 한국 큰일(한은·정부·환율·수출·큰 기업) ③ 유가·지정학 ④ 기술주·실적. 마감 요약 기사에 나온 "왜 움직였나"도 후보다
+   - 검색은 **한 번에 하나씩** 하고 결과를 본 뒤 다음 검색어를 정한다(4개를 한꺼번에 보내지 않는다). 결과에 오늘·어제 기사가 없으면 검색어를 바꾼다: "today"/"yesterday"·요일("Monday")·"오늘"/"어제" 넣기, 매체 이름 바꾸기(Reuters·AP·CNBC·Yahoo Finance·연합뉴스·뉴시스·한국경제), 날짜가 안 보이는 기사는 WebFetch로 열어 날짜 확인
+   - 후보가 하나도 없으면 3단계(흐름)에 쓸 검색을 여기에 더 써서 **최대 12회까지** 찾는다
    - 검색마다 `searches`에 `{q, seen: [날짜가 오늘·어제인 기사 제목]}`를 남기고, 본 사건 중 후보로 안 넣은 건 `rejected`에 `{name, why}`(예: "주목도 기준 못 넘을 듯", "날짜 확인 안 됨")로 남긴다. 검색 기록이 4회 미만이면 build가 log errors에 남긴다
    - `data/v4/draft-YYYY-MM-DD.json`에 `{"date": …, "candidates": […], "searches": […], "rejected": […]}`로 쓴다
 2. `python3 pipeline/v4_data.py attention data/v4/draft-YYYY-MM-DD.json` → `python3 pipeline/v4.py precheck data/v4/draft-YYYY-MM-DD.json`

@@ -313,6 +313,8 @@ def build(draft_path, today=None, backfill=False, store_path=None):
     if not backfill:   # 후보 찾기가 실제로 돌았나 (12/01 검수): 검색 기록 searches[] 4회 미만이면 에러로 남긴다
         sq = draft.get("searches") or []
         if len(sq) < 4: errs.append(f"후보 검색 기록 {len(sq)}회 — 4회 미만이라 '후보 없음'을 믿을 수 없어요")
+        elif not draft.get("candidates") and not any(x.get("seen") for x in sq):
+            errs.append(f"후보 검색 {len(sq)}회 모두 오늘·어제 기사 0건 — 검색 결과가 오래돼 '후보 없음'을 믿을 수 없어요")
     log = {"date": today.isoformat(), "passed": [cid for _, cid in passed], "rep": rep, "errors": errs,
            "searches": len(draft.get("searches") or []), "rejected": draft.get("rejected") or []}
     (V4D / f"log-{'backfill-' if backfill else ''}{today.isoformat()}.json").write_text(json.dumps(log, ensure_ascii=False, indent=1), encoding="utf-8")
