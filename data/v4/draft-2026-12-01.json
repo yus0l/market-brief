@@ -1,17 +1,7 @@
 {"date":"2026-12-01","candidates":[],
 "searches":[
-{"q":"Wall Street stocks Fed inflation tariffs December 1 2026 Reuters","seen":[]},
-{"q":"2026년 11월 30일 코스피 환율 마감 연합뉴스","seen":[]},
-{"q":"oil prices Monday November 30 2026 crude Brent","seen":[]},
-{"q":"Nvidia tech stocks earnings Monday November 30 2026 CNBC","seen":[]},
-{"q":"stocks close Monday S&P 500 Dow Nasdaq \"Nov. 30\" 2026 AP","seen":["Stock Market Today, Nov. 30: AI Stocks Rebound, but S&P 500 and Nasdaq Post Worst November Since 2008","Closing Bell: Alphabet Climbs 7% to Lead the Nasdaq Higher on November's Last Trading Day"]},
-{"q":"Alphabet shares jump 7% Monday November 30 2026 why Reuters CNBC","seen":[]},
-{"q":"Alphabet Google stock surges November 30 2026 Nasdaq closing bell memory storage chips cybersecurity encryption AI","seen":["Stock Market Today, Nov. 30: Alphabet Jumps 7.35% as Investors Rotate Back Into AI-Linked Mega-Caps","Wall Street Ends Higher As Alphabet Leads AI Stock Rebound"]},
-{"q":"Wall Street ends higher Alphabet leads AI stock rebound December 1 2026 Reuters","seen":[]},
-{"q":"알파벳 주가 급등 11월 30일 2026 이유 뉴욕증시 마감","seen":[]},
-{"q":"why Alphabet stock soared Monday Nov 30 2026 investors rotate AI mega-caps Gemini TPU news","seen":["Alphabet (GOOGL) Stock Is Up 4.3% Today Without Company News"]}
-],
-"rejected":[
-{"name":"알파벳 급등·AI주 반등(11/30)","why":"상승폭·이유가 출처마다 달라(4~7%, 이유 불일치) 이유를 같은 내용으로 보도한 매체 2곳을 확인 못 함"},
-{"name":"미국 증시 11월 월간 하락(2008년 이후 최악의 11월)","why":"사건이 아니라 월간 집계, 원인 매체 2곳 확인 안 됨"}
-]}
+{"q":"Wall Street stocks Fed inflation tariffs Reuters November 30 2026","seen":[]},
+{"q":"증시 마감 2026년 11월 30일 코스피 환율 연합뉴스","seen":[]},
+{"q":"oil prices OPEC Iran news December 1 2026","seen":[]},
+{"q":"Nvidia tech stocks earnings Nasdaq Monday November 30 2026 CNBC","seen":[]}],
+"rejected":[{"name":"11월 말 시장 기사","why":"날짜 확인 안 됨 — 검색 결과에 오늘·어제 기사 없음"}]}
