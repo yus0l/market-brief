@@ -86,8 +86,13 @@ body.adding .app{padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))} /*
 .center p{margin:0;color:var(--sub);font-size:15px}
 .btn{background:var(--ink);color:var(--card);border:0;border-radius:12px;padding:11px 18px;font:700 15px var(--font);cursor:pointer;min-height:44px}
 .search{width:100%;border:0;border-radius:12px;padding:10px 12px;font:16px var(--font);color:var(--ink);background:var(--card)}
-.list{padding:6px 16px 16px}
-/* 종목 목록 = 3열 카드 그리드, 카드 전체가 넣기/빼기 (09-컴포넌트 6) */
+.list{padding:6px 20px 16px}
+.item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;font-size:15px}
+.item small{color:var(--sub);margin-left:6px;font-size:13px}
+.item .plus{font:500 13px var(--font);color:var(--ink);background:#F2F2F7;border:0;border-radius:8px;padding:6px 10px;cursor:pointer;min-height:36px;white-space:nowrap}
+.item .added{font-size:13px;color:var(--sub);white-space:nowrap}
+/* 꺼 둠: 종목 목록 3열 카드 그리드, 카드 전체가 넣기/빼기 (09-컴포넌트 6). JS의 GRID=true로 켬 */
+.list.grid-on{padding:6px 16px 16px}
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .tile{position:relative;min-height:76px;padding:12px;border:0;border-radius:12px;background:#F2F2F7;text-align:left;font-family:var(--font);color:var(--ink);cursor:pointer;display:flex;flex-direction:column;align-items:flex-start}
 .tile[aria-pressed=true]{background:#E5E5EA}
@@ -278,6 +283,7 @@ async function show(){
 }
 
 /* ② 종목 추가 화면: index의 name·aliases로 찾기 */
+const GRID=false; /* 종목 목록: false = 줄 목록(지금), true = 3열 카드 그리드 (12/2 사용자, 그리드는 꺼 둠) */
 const CHECK='<svg class="ok" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><path d="M4 9.5l3.2 3L14 5.5" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const XICON='<svg class="ic" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><path d="M5 5l8 8M13 5l-8 8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
 const norm=s=>String(s||'').toLowerCase().replace(/\s+/g,'');
@@ -287,7 +293,7 @@ function showAdd(){
   view.innerHTML=`<div class="add"><div class="nav"><button class="back" data-act="done" aria-label="뒤로"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h1>내 종목</h1></div><div class="top">
    <div class="chips picked" id="picked"></div>
    <input class="search" id="q" type="search" placeholder="종목 이름" aria-label="종목 이름으로 찾기" autocomplete="off"></div>
-   <div class="list"><div class="grid" id="items"></div><p class="note">찾는 종목이 없나요? 지금은 정해진 목록 안에서만 고를 수 있어요.</p></div>
+   <div class="list${GRID?' grid-on':''}"><div class="${GRID?'grid':''}" id="items"></div><p class="note">찾는 종목이 없나요? 지금은 정해진 목록 안에서만 고를 수 있어요.</p></div>
    <div class="cta-bar" id="ctaBar"><button class="cta" data-act="done">완료</button></div></div>`;
   fitCta();
   const q=document.getElementById('q');
@@ -298,7 +304,9 @@ function showAdd(){
 function renderItems(){
   const q=norm(document.getElementById('q')?.value);
   const hit=index.filter(x=>!q||[x.name,...(x.aliases||[])].some(n=>norm(n).includes(q)));
-  document.getElementById('items').innerHTML=hit.map(x=>{const on=mine.includes(x.code);return `<button class="tile" data-tog="${esc(x.code)}" aria-pressed="${on}" aria-label="${esc(x.name)} ${esc(x.sector)}"><b>${esc(x.name)}</b><small>${esc(x.sector)}</small>${on?CHECK:''}</button>`;}).join('');
+  document.getElementById('items').innerHTML=GRID
+    ?hit.map(x=>{const on=mine.includes(x.code);return `<button class="tile" data-tog="${esc(x.code)}" aria-pressed="${on}" aria-label="${esc(x.name)} ${esc(x.sector)}"><b>${esc(x.name)}</b><small>${esc(x.sector)}</small>${on?CHECK:''}</button>`;}).join('')
+    :hit.map(x=>`<div class="item"><span>${esc(x.name)}<small>${esc(x.sector)}</small></span>${mine.includes(x.code)?'<span class="added">추가됨</span>':`<button class="plus" data-tog="${esc(x.code)}">+ 추가</button>`}</div>`).join('');
   /* 고른 종목 칩 "이름 ×" — × 누르면 빠짐 */
   document.getElementById('picked').innerHTML=mine.map(c=>{const n=stockOf(c)?.name||c;return `<button class="chip on trailing${IMG_CHIP?' has-img':''}" data-rm="${esc(c)}" aria-label="${esc(n)} 빼기">${IMG_CHIP?chipFace(n):chipText(n)}${XICON}</button>`;}).join('');
 }
