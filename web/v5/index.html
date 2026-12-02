@@ -76,6 +76,9 @@ details.arts[open] .chev{transform:rotate(90deg)}
 .add .top{padding-top:24px} /* 네비 바 아래 → "내 종목" 헤더 24px (09-컴포넌트 4) */
 .cta-bar{position:fixed;left:0;right:0;bottom:0;max-width:480px;margin:0 auto;padding:8px calc(16px + env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) calc(16px + env(safe-area-inset-left,0px));background:var(--bg)}
 .cta{display:block;width:100%;height:52px;border:0;border-radius:12px;background:#000;color:#FFF;font:600 17px var(--font);cursor:pointer;transition:background-color .15s}
+.toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);max-width:calc(100vw - 32px);width:max-content;box-sizing:border-box;padding:12px 16px;border-radius:12px;background:#000000CC;color:#FFF;font:500 15px/1.4 var(--font);text-align:center;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .2s,visibility .2s;z-index:10} /* 토스트 (09-컴포넌트 7) */
+.toast.on{opacity:1;visibility:visible}
+@media (prefers-reduced-motion:reduce){.toast{transition:none}}
 .cta:disabled{background:#D1D1D6;color:#FFF;cursor:default} /* 변경 없음 = 비활성 (09-컴포넌트 5) */
 @media (prefers-reduced-motion:reduce){.cta{transition:none}}
 body.adding{--bg:#FFFFFF;--chipon:#F2F2F7} /* 종목 추가 화면만 흰 바탕: 네비·버튼 위 띠·안전 영역까지. 선택된 칩 규칙: 흰 바탕이면 #F2F2F7, 회색 바탕이면 #E5E5EA (12/2 사용자) */
@@ -304,9 +307,9 @@ const XICON='<svg class="ic" viewBox="0 0 18 18" aria-hidden="true" focusable="f
 const norm=s=>String(s||'').toLowerCase().replace(/\s+/g,'');
 function showAdd(){
   document.body.classList.add('adding');
-  addStart=setKey(mine); /* 열 때의 고른 종목 묶음 */
+  pick=[...mine];addStart=setKey(pick); /* 임시 고름 = 열 때의 내 종목에서 시작 (저장은 "완료" 때만) */
   if(history.state?.v5!=='add')history.pushState({v5:'add'},''); /* 브라우저 뒤로 = 완료 */
-  view.innerHTML=`<div class="add"><div class="nav"><button class="back" data-act="done" aria-label="뒤로"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h1>종목 추가</h1></div><div class="top">
+  view.innerHTML=`<div class="add"><div class="nav"><button class="back" data-act="back" aria-label="뒤로"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h1>종목 추가</h1></div><div class="top">
    <h2 class="pick-h">내 종목</h2>
    <div class="chips picked" id="picked"></div>
    <div class="sbox"><svg class="sicon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="5.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M13 13l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><input class="search" id="q" type="search" placeholder="종목 이름" aria-label="종목 이름으로 찾기" autocomplete="off"></div></div>
@@ -319,38 +322,51 @@ function showAdd(){
   q.focus();
 }
 /* "완료": 열 때와 묶음이 같으면(순서 무관) 비활성 (09-컴포넌트 5) */
-let addStart='';
+let addStart='',pick=[];
 const setKey=a=>[...a].sort().join(',');
-function syncCta(){const b=document.getElementById('cta');if(!b)return;const off=setKey(mine)===addStart;b.disabled=off;b.setAttribute('aria-disabled',String(off));}
+function syncCta(){const b=document.getElementById('cta');if(!b)return;const off=setKey(pick)===addStart;b.disabled=off;b.setAttribute('aria-disabled',String(off));}
 function renderItems(){
   const q=norm(document.getElementById('q')?.value);
   const hit=index.filter(x=>!q||[x.name,...(x.aliases||[])].some(n=>norm(n).includes(q)));
   document.getElementById('items').innerHTML=GRID
-    ?hit.map(x=>{const on=mine.includes(x.code);return `<button class="tile" data-tog="${esc(x.code)}" aria-pressed="${on}" aria-label="${esc(x.name)}"><b>${esc(x.name)}</b><small>${esc(x.sector)}</small>${on?CHECK:''}</button>`;}).join('')
-    :hit.map(x=>{const on=mine.includes(x.code);return `<button class="item" data-tog="${esc(x.code)}" aria-pressed="${on}" aria-label="${esc(x.name)}"><span>${esc(x.name)}</span><span class="ck">${on?ROWCHECK:''}</span></button>`;}).join('');
+    ?hit.map(x=>{const on=pick.includes(x.code);return `<button class="tile" data-tog="${esc(x.code)}" aria-pressed="${on}" aria-label="${esc(x.name)}"><b>${esc(x.name)}</b><small>${esc(x.sector)}</small>${on?CHECK:''}</button>`;}).join('')
+    :hit.map(x=>{const on=pick.includes(x.code);return `<button class="item" data-tog="${esc(x.code)}" aria-pressed="${on}" aria-label="${esc(x.name)}"><span>${esc(x.name)}</span><span class="ck">${on?ROWCHECK:''}</span></button>`;}).join('');
   /* 고른 종목 칩 "이름 ×" — × 누르면 빠짐 */
-  document.getElementById('picked').innerHTML=mine.map(c=>{const n=stockOf(c)?.name||c;return `<button class="chip on trailing${IMG_CHIP?' has-img':''}" data-rm="${esc(c)}" aria-label="${esc(n)} 빼기">${IMG_CHIP?chipFace(n):chipText(n)}${XICON}</button>`;}).join('')||'<p class="pick-empty">아래에서 종목을 골라 주세요</p>';
+  document.getElementById('picked').innerHTML=pick.map(c=>{const n=stockOf(c)?.name||c;return `<button class="chip on trailing${IMG_CHIP?' has-img':''}" data-rm="${esc(c)}" aria-label="${esc(n)} 빼기">${IMG_CHIP?chipFace(n):chipText(n)}${XICON}</button>`;}).join('')||'<p class="pick-empty">아래에서 종목을 골라 주세요</p>';
   syncCta();
 }
 
-/* 뒤로·완료·브라우저 뒤로: 고른 종목 그대로 두고 내 종목 화면(0개면 ①) */
+/* 09-컴포넌트 4·5·7: 뒤로·브라우저 뒤로 = 바뀐 것 버림(확인 창 없음) / 완료 = 저장 + 토스트 */
 function leaveAdd(){if(history.state?.v5==='add')history.back();else show();}
+function commitAdd(){
+  const added=pick.filter(c=>!mine.includes(c)),was=mine[cur];
+  mine=[...pick];save();
+  cur=added.length?mine.indexOf(added[added.length-1]):Math.max(0,mine.indexOf(was)); /* 새로 넣은 게 있으면 마지막 것, 없으면 보던 종목 */
+  leaveAdd();toast('내 종목이 바뀌었어요');
+}
+let toastT=0;
+function toast(msg){
+  let el=document.getElementById('toast');
+  if(!el){el=document.createElement('div');el.id='toast';el.className='toast';el.setAttribute('role','status');el.setAttribute('aria-live','polite');document.body.appendChild(el);}
+  el.textContent=msg;el.classList.add('on');
+  clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),2000);
+}
 window.addEventListener('popstate',()=>{if(document.body.classList.contains('adding'))show();});
 
-/* 종목 빼기: 칩 × → 바로 빠짐. 마지막 종목을 빼고 "완료"를 누르면 ① 종목 없음 */
+/* 종목 빼기 (임시): 칩 × 또는 줄 → 고름에서 빠짐. 0개로 "완료"하면 ① 종목 없음 */
 function removeStock(code){
-  const i=mine.indexOf(code);if(i<0)return;
-  mine.splice(i,1);save();
-  if(i<cur||cur>=mine.length)cur=Math.max(0,cur-1);
+  const i=pick.indexOf(code);if(i<0)return;
+  pick.splice(i,1);
   renderItems();
 }
 view.addEventListener('click',e=>{
   const t=e.target.closest('[data-i],[data-act],[data-rm],[data-tog]');if(!t)return;
   if(t.dataset.i!=null){cur=+t.dataset.i;show();}
   else if(t.dataset.act==='add')showAdd();
-  else if(t.dataset.act==='done')leaveAdd();
+  else if(t.dataset.act==='back')leaveAdd();
+  else if(t.dataset.act==='done')commitAdd();
   else if(t.dataset.rm)removeStock(t.dataset.rm);
-  else if(t.dataset.tog){const c=t.dataset.tog;if(mine.includes(c))removeStock(c);else{mine.push(c);save();cur=mine.length-1;renderItems();}}
+  else if(t.dataset.tog){const c=t.dataset.tog;if(pick.includes(c))removeStock(c);else{pick.push(c);renderItems();}}
 });
 
 (async()=>{
