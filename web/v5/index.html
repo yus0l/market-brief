@@ -183,10 +183,10 @@ const isOff=k=>k.wd===0||k.wd===6||HOLIDAYS.has(ymd(k));
 function banner(asof){
   const a=kst(asof),n=now();
   if(!a||a.day===n.day)return '';
-  if(n.wd===0||n.wd===6)return '주말엔 장이 쉬어요. 다음 업데이트는 월요일 08:00이에요';
+  if(n.wd===0||n.wd===6)return '주말엔 장이 쉬어요. 다음 업데이트는 월요일 아침 8시예요';
   if(HOLIDAYS.has(ymd(n))){
     let d=n.day+1;while(isOff(kst(new Date(d*864e5-9*3600e3).toISOString())))d++;
-    return `오늘은 장이 쉬어요. 다음 업데이트는 ${WEEK[new Date(d*864e5).getUTCDay()]}요일 08:00이에요`;
+    return `오늘은 장이 쉬어요. 다음 업데이트는 ${WEEK[new Date(d*864e5).getUTCDay()]}요일 아침 8시예요`;
   }
   return '';
 }
@@ -315,7 +315,7 @@ async function show(){
   view.innerHTML=`<div class="top mine"><div class="chips">${chips}</div></div><div id="body"></div>`;
   const body=document.getElementById('body'),code=mine[cur],st=stockOf(code);
   if(st&&st.ready===false){ /* ⑤ 정리 실패: 지난 정리는 안 보여 줌 */
-    body.innerHTML=center(`오늘은 ${st.name} 소식을 정리하지 못했어요`,'내일 08:00 업데이트에서 다시 정리해요.');
+    body.innerHTML=center(`오늘은 ${st.name} 소식을 정리하지 못했어요`,'내일 아침 8시 업데이트에서 다시 정리해요.');
     return;
   }
   try{
