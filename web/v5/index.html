@@ -83,7 +83,6 @@ const MARKET='KR';
 const KEY='v5.myStocks.'+MARKET;
 const TL={bad:'악재',good:'호재',unk:'미지수'},TC={bad:'t-bad',good:'t-good',unk:'t-unk'};
 const VERB={up:'올랐을까?',down:'내렸을까?',flat:'그대로였을까?'},VN={up:'올랐는지',down:'내렸는지',flat:'그대로였는지'};
-const DAYW=['그제','어제','오늘'];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const view=document.getElementById('view');
 const WEEK=['일','월','화','수','목','금','토'];
@@ -91,11 +90,11 @@ const WEEK=['일','월','화','수','목','금','토'];
 /* 한국 시간(KST) 기준 날짜·시각 */
 const kst=iso=>{const t=Date.parse(iso);if(isNaN(t))return null;const d=new Date(t+9*3600e3);return {t,day:Math.floor((t+9*3600e3)/864e5),wd:d.getUTCDay(),hh:String(d.getUTCHours()).padStart(2,'0'),mm:String(d.getUTCMinutes()).padStart(2,'0'),m:d.getUTCMonth()+1,d:d.getUTCDate()};};
 const now=()=>kst(new Date().toISOString());
-const relDay=(k,base)=>{const diff=base-k.day;return diff>=0&&diff<=2?DAYW[2-diff]:`${k.m}/${k.d}`;};
-const timeLabel=(first,asof)=>{const k=kst(first),a=kst(asof);if(!k||!a)return '';return `${relDay(k,a.day)} ${k.hh}:${k.mm}`;};
-/* 오늘이면 "오늘", 아니면 요일 ("금요일 08:00 기준", 상태화면 ④) */
-const asofLabel=asof=>{const a=kst(asof);if(!a)return '';const n=now();const d=a.day===n.day?'오늘':n.day-a.day<7?WEEK[a.wd]+'요일':`${a.m}/${a.d}`;return `${d} ${a.hh}:${a.mm} 기준`;};
-/* 주말·공휴일 띠: asof가 오늘이 아닐 때. 공휴일 목록이 아직 없어 토·일만 */
+const dateTime=k=>`${k.m}.${k.d}(${WEEK[k.wd]}) ${k.hh}:${k.mm}`;
+const timeLabel=first=>{const k=kst(first);return k?dateTime(k):'';};
+/* 00-방향 3-5-1: "어제·오늘" 대신 숫자 날짜와 요일, 한국 시간 (예 12.1(화) 17:45) */
+const asofLabel=asof=>{const a=kst(asof);return a?`${dateTime(a)} 기준`:'';};
+/* 주말·공휴일 띠: asof가 오늘이 아닐 때 (토·일 + HOLIDAYS) */
 /* 평일 휴장일 (KRX). 12/2 사용자: 우선 이번 달만. 1/1은 12/31 띠의 "다음 업데이트" 요일 계산용. 해마다 직접 고침 */
 const HOLIDAYS=new Set(['2026-12-25','2026-12-31','2027-01-01']);
 const ymd=k=>`${new Date(k.day*864e5).toISOString().slice(0,10)}`;
@@ -127,7 +126,7 @@ function card(x,s){
   const outlets=new Set(src.map(a=>a.outlet)).size;
   const kind=x.kind==='plan'?'<span class="kind fc">예정</span>':x.kind==='forecast'?'<span class="kind fc">전망</span>':'';
   const sec=x.sectorNews?`<span class="kind">${esc(s.sector)} 업종</span>`:'';
-  const tm=timeLabel(x.first,s.asof);
+  const tm=timeLabel(x.first);
   return `<div class="card">
   <div class="ctop"><span class="tag ${TC[x.tag]||'t-unk'}">${TL[x.tag]||'미지수'}</span>${kind}${sec}${tm?`<span class="time">${esc(tm)}</span>`:''}</div>
   <h4>${esc(x.title)}</h4>
