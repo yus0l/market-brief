@@ -214,13 +214,16 @@ function renderStock(s,ban){
   const noPrice=s.lastSession==null; /* 임시 (12/2 기획): 주가 없음(미국 등) → 아래 칸 통째로 숨김 */
   const ls=s.lastSession||{},dir=VERB[ls.dir]?ls.dir:'flat';
   const pct=typeof ls.flucRt==='number'?`${ls.flucRt>0?'+':''}${ls.flucRt.toFixed(2)}%`:'';
-  const fresh=sortFresh(s.fresh||[]),day=sortDay(s.day||[],dir);
+  /* 3-21: 오름이면 호재만, 내림이면 악재만, 보합이면 다 (정렬은 그대로) */
+  const want={up:'good',down:'bad'}[dir];
+  const fresh=sortFresh(s.fresh||[]),day=sortDay((s.day||[]).filter(x=>!want||x.tag===want),dir);
+  /* 3-20: 장 중 칸이 먼저, "새로운 소식"이 아래. 기준 시각은 "새로운 소식" 줄 오른쪽 그대로 */
   return `<div class="stock">
    ${ban?`<p class="banner">${esc(ban)}</p>`:''}
-   <section class="sec"><h3>새로운 소식<span class="asof">${esc(asofLabel(s.asof))}</span></h3>
-    ${fresh.length?fresh.map(x=>card(x,s)).join(''):'<p class="empty">장이 끝난 뒤 새로 나온 소식이 없어요</p>'}</section>
    ${noPrice?'':`<section class="sec"><h3>${esc(sessionLabel(ls,s.market||stockOf(mine[cur])?.market||'KR'))} 왜 ${VERB[dir]} <span class="pct ${dir==='up'?'up':dir==='down'?'down':'flat'}">${esc(pct)}</span></h3>
     ${day.length?day.map(x=>card(x,s)).join(''):`<p class="none">왜 ${VN[dir]} 이유를 말하는 소식이 없어요</p>`}</section>`}
+   <section class="sec"><h3>새로운 소식<span class="asof">${esc(asofLabel(s.asof))}</span></h3>
+    ${fresh.length?fresh.map(x=>card(x,s)).join(''):'<p class="empty">장이 끝난 뒤 새로 나온 소식이 없어요</p>'}</section>
   </div>`;
 }
 
