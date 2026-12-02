@@ -12,7 +12,7 @@
 ## 1. 순서
 1. 시작 시각을 적어 둔다: `TZ=Asia/Seoul date -Iseconds`.
 2. market-brief-data에서 `{시장}/` 아래 **가장 최근 날짜 폴더**를 찾는다. `pool.json`이 있고 `done.json`이 없어야 한다.
-   - 없으면 Bash 한 번으로 기다린다(예: `for i in $(seq 120); do git pull -q; ls {시장}/*/pool.json ...; sleep 60; done`). 최대 2시간. 그래도 없으면 아무것도 쓰지 않고 끝낸다. 늦어도 끝나는 대로 배포된다 (12/3 사용자).
+   - 없으면 기다린다. Bash 한 번에 9분까지만(예: `for i in $(seq 9); do git pull -q; [찾으면 break]; sleep 60; done`) 쓰고, 이걸 되풀이해 최대 2시간. 그래도 없으면 아무것도 쓰지 않고 끝낸다. 늦어도 끝나는 대로 배포된다 (12/3 사용자).
 3. 그 폴더의 `in/{종목코드}.txt`를 하나씩 읽고 2장 규칙대로 판단해 `judge/{종목코드}.json`을 쓴다. 한 종목이 막혀도 다음 종목으로 간다(그 종목은 화면에서 "정리하지 못했어요"로 나옴).
 4. 끝 시각을 적고 `done.json`을 쓴 뒤 commit·push 한다(메시지 `{시장} {날짜} 정리`). push가 겹치면 `git pull --rebase` 뒤 다시.
    ```json
