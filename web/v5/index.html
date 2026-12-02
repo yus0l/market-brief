@@ -121,7 +121,7 @@ const srcLabel=(src,rel)=>`출처 ${src}${src&&rel?', ':''}${rel}`;
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')for(const el of document.querySelectorAll('time.time[datetime]')){el.textContent=relTime(el.dateTime);const sm=el.closest('summary[data-src]');if(sm)sm.setAttribute('aria-label',srcLabel(sm.dataset.src,el.textContent));}});
 /* 00-방향 3-5-1: "어제·오늘" 대신 숫자 날짜와 요일, 한국 시간 (예 12.1(화) 17:45) */
 /* 00-방향 3-10-1 (12/2 사용자 정정): 아래 칸 제목 = lastSession.date(YYYY-MM-DD)의 요일만, 예 "화요일" (날짜는 안 씀) */
-const sessionLabel=ls=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(ls.date||'');return m?WEEK[new Date(Date.UTC(+m[1],+m[2]-1,+m[3])).getUTCDay()]+'요일':(ls.label||'');};
+const sessionLabel=ls=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(ls.date||'');return m?WEEK[new Date(Date.UTC(+m[1],+m[2]-1,+m[3])).getUTCDay()]+'요일에':(ls.label||'');}; /* 3-10-2: "화요일에 왜 올랐을까?" (label로 대신할 땐 "에" 안 붙임) */
 const asofLabel=asof=>{const a=kst(asof);return a?`${dateTime(a)} 기준`:'';};
 /* 주말·공휴일 띠: asof가 오늘이 아닐 때 (토·일 + HOLIDAYS) */
 /* 평일 휴장일 (KRX). 12/2 사용자: 우선 이번 달만. 1/1은 12/31 띠의 "다음 업데이트" 요일 계산용. 해마다 직접 고침 */
