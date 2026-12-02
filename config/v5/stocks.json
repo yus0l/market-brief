@@ -1,0 +1,26 @@
+{
+ "KR": [
+  {"code": "005930", "name": "삼성전자", "q": "삼성전자", "sector": "반도체", "aliases": ["삼전"]},
+  {"code": "000660", "name": "SK하이닉스", "q": "SK하이닉스", "sector": "반도체", "aliases": ["하이닉스"]},
+  {"code": "005380", "name": "현대차", "q": "현대차", "sector": "자동차", "aliases": ["현대자동차"]},
+  {"code": "009150", "name": "삼성전기", "q": "삼성전기", "sector": "전자부품", "aliases": []},
+  {"code": "034020", "name": "두산에너빌리티", "q": "두산에너빌리티", "sector": "원전·전력기기", "aliases": ["두산중공업"]},
+  {"code": "035420", "name": "NAVER", "q": "네이버", "sector": "인터넷", "aliases": ["네이버"]}
+ ],
+ "US": [
+  {"code": "NVDA", "name": "NVIDIA", "q": "NVIDIA", "sector": "Semiconductors", "aliases": ["엔비디아"], "cik": 1045810},
+  {"code": "MU", "name": "Micron Technology", "q": "\"Micron Technology\" OR Micron stock", "sector": "Semiconductors", "aliases": ["마이크론"], "cik": 723125},
+  {"code": "TSLA", "name": "Tesla", "q": "Tesla", "sector": "EV · Autos", "aliases": ["테슬라"], "cik": 1318605},
+  {"code": "GOOGL", "name": "Alphabet A", "q": "Alphabet OR Google stock", "sector": "Big tech", "aliases": ["알파벳", "구글"], "cik": 1652044}
+ ],
+ "sectors": {
+  "반도체": ["반도체"],
+  "자동차": ["자동차업계"],
+  "전자부품": ["전자부품 OR MLCC"],
+  "원전·전력기기": ["원전 수출 OR 원전업계", "전력기기"],
+  "인터넷": ["네이버 카카오"],
+  "Semiconductors": ["semiconductor stocks"],
+  "EV · Autos": ["EV stocks OR electric vehicle stocks"],
+  "Big tech": ["big tech stocks OR magnificent seven"]
+ }
+}
