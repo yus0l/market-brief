@@ -291,7 +291,7 @@ const norm=s=>String(s||'').toLowerCase().replace(/\s+/g,'');
 function showAdd(){
   document.body.classList.add('adding');
   if(history.state?.v5!=='add')history.pushState({v5:'add'},''); /* 브라우저 뒤로 = 완료 */
-  view.innerHTML=`<div class="add"><div class="nav"><button class="back" data-act="done" aria-label="뒤로"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h1>내 종목</h1></div><div class="top">
+  view.innerHTML=`<div class="add"><div class="nav"><button class="back" data-act="done" aria-label="뒤로"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h1>종목 추가</h1></div><div class="top">
    <div class="chips picked" id="picked"></div>
    <input class="search" id="q" type="search" placeholder="종목 이름" aria-label="종목 이름으로 찾기" autocomplete="off"></div>
    <div class="list${GRID?' grid-on':''}"><div class="${GRID?'grid':''}" id="items"></div><p class="note">찾는 종목이 없나요? 지금은 정해진 목록 안에서만 고를 수 있어요.</p></div>
