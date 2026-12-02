@@ -272,10 +272,12 @@ function fitCta(){
   b.style.bottom=Math.max(0,window.innerHeight-vv.height-vv.offsetTop)+'px';
 }
 if(window.visualViewport){visualViewport.addEventListener('resize',fitCta);visualViewport.addEventListener('scroll',fitCta);}
+const EMPTY_SCREEN=false; /* 00-방향 3-18 (12/2 사용자): ① 종목 없음 화면은 안 씀. true면 다시 켜짐 */
 async function show(){
   document.body.classList.remove('adding');
   document.getElementById('footPrice').hidden=false;
-  if(!mine.length){ /* ① 종목 없음 */
+  if(!mine.length&&!EMPTY_SCREEN){showAdd();return;} /* 3-18: 0개면 언제나 종목 추가 화면 */
+  if(!mine.length){ /* ① 종목 없음 (꺼 둠, EMPTY_SCREEN) */
     view.innerHTML=center('가진 종목을 추가해 보세요','매일 장이 열리기 1시간 전에<br>내 종목 소식을 호재·악재로 정리해 드려요.','<button class="btn" data-act="add">+ 종목 추가</button>');
     return;
   }
@@ -309,8 +311,9 @@ const norm=s=>String(s||'').toLowerCase().replace(/\s+/g,'');
 function showAdd(){
   document.body.classList.add('adding');
   pick=[...mine];addStart=setKey(pick); /* 임시 고름 = 열 때의 내 종목에서 시작 (저장은 "완료" 때만) */
-  if(history.state?.v5!=='add')history.pushState({v5:'add'},''); /* 브라우저 뒤로 = 완료 */
-  view.innerHTML=`<div class="add"><div class="nav"><button class="back" data-act="back" aria-label="뒤로"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h1>종목 추가</h1></div><div class="top">
+  const first=!mine.length; /* 저장된 종목 0개: 나갈 곳 없음 → 뒤로 숨김, 뒤로 가기 기록 안 넣음 (3-18) */
+  if(!first&&history.state?.v5!=='add')history.pushState({v5:'add'},''); /* 브라우저 뒤로 = 바뀐 것 버림 */
+  view.innerHTML=`<div class="add"><div class="nav">${first?'':`<button class="back" data-act="back" aria-label="뒤로"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`}<h1>종목 추가</h1></div><div class="top">
    <h2 class="pick-h">내 종목</h2>
    <div class="chips picked" id="picked"></div>
    <div class="sbox"><svg class="sicon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="5.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M13 13l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><input class="search" id="q" type="search" placeholder="종목 이름" aria-label="종목 이름으로 찾기" autocomplete="off"></div></div>
