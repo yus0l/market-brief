@@ -8,7 +8,7 @@ mk = col["market"]; asof = col["collected"][:19] + "+09:00"; idx = []; stats = {
 new = lambda L: sorted(L, key=lambda i: i["first"], reverse=True)
 def one(code, pool):
     j = json.load(open(f"{D}/judge/{code}.json", encoding="utf-8")); s = pool["stock"]; A = {a["id"]: a for a in pool["articles"]}
-    used, items, skip = set(), {"fresh": [], "day": []}, []
+    used, items, skip, mixed = set(), {"fresh": [], "day": []}, [], 0
     for n, x in enumerate(j["news"], 1):
         if x.get("kind") in ("null", "None", "", "none"): x["kind"] = None   # AI가 글자 "null"로 쓰는 실수
         bad = ("칸·태그" if not (x.get("slot") in items and x.get("tag") in ("good", "bad", "unk") and x.get("kind") in (None, "plan", "forecast")) else
@@ -16,6 +16,7 @@ def one(code, pool):
                "제목·해설" if not ((x.get("title") or "").strip() and (x.get("why") or "").strip()) else None)
         if bad: skip.append(f"{n}:{bad}"); continue   # 틀린 소식 하나만 뺌 (종목 전체 실패 X)
         arts = sorted((A[i] for i in x["ids"]), key=lambda a: a["time"]); used |= set(x["ids"])
+        if x.get("mixed"): x["tag"] = "unk"; mixed += 1   # 엇갈린 전망 = 중립·small (I-5). mixed는 공개 JSON엔 안 냄
         imp = "big" if x.get("impact") == "big" and x["tag"] != "unk" else "small"   # 영향 크기 (I-1 · 12/3 기획): 빠지면 small, 중립은 언제나 small
         it = {"id": f"{code}-{n}", "tag": x["tag"], "kind": x.get("kind"), "impact": imp, "sectorNews": all(a["src"] in ("업종", "미국") for a in arts),
               "first": arts[0]["time"], "title": x["title"].strip(), "why": x["why"].strip(),
@@ -39,7 +40,7 @@ def one(code, pool):
     if j.get("cutWhat"): out["cutWhat"] = j["cutWhat"]
     json.dump(out, open(f"{OUT}/{code}.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     us = {i for i, a in A.items() if a["src"] == "미국"}
-    r = {"articles": len(A), "cut": out["cut"], "fresh": len(fresh), "day": len(day),
+    r = {"articles": len(A), "cut": out["cut"], "fresh": len(fresh), "day": len(day), "mixed": mixed,
          "us": {"got": len(us), "cut": len(us - used), "cards": sum(any(a["src"] == "미국" for a in [A[x] for x in n["ids"] if x in A]) for n in j["news"])}}
     if skip: r["skipped"] = skip; print("  뺀 소식", code, skip)
     return r

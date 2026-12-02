@@ -11,5 +11,6 @@ row = {"market": c["market"], "date": c["window"]["date"],
        "ai_start": done.get("started"), "ai_end": done.get("finished"),
        "ai_secs": round((ai("finished") - ai("started")).total_seconds()) if ai("started") and ai("finished") else None,
        "ok": sum("error" not in v for v in b.values()), "fail": sum("error" in v for v in b.values()),
-       "news": sum(v.get("fresh", 0) + v.get("day", 0) for v in b.values()), "sealed": dt.datetime.now(K).isoformat(timespec="seconds")}
+       "news": sum(v.get("fresh", 0) + v.get("day", 0) for v in b.values()),
+       "mixed": {k: v.get("mixed", 0) for k, v in b.items() if "error" not in v}, "sealed": dt.datetime.now(K).isoformat(timespec="seconds")}
 print(json.dumps(row, ensure_ascii=False))
