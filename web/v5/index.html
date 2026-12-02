@@ -96,7 +96,8 @@ const timeLabel=(first,asof)=>{const k=kst(first),a=kst(asof);if(!k||!a)return '
 /* 오늘이면 "오늘", 아니면 요일 ("금요일 08:00 기준", 상태화면 ④) */
 const asofLabel=asof=>{const a=kst(asof);if(!a)return '';const n=now();const d=a.day===n.day?'오늘':n.day-a.day<7?WEEK[a.wd]+'요일':`${a.m}/${a.d}`;return `${d} ${a.hh}:${a.mm} 기준`;};
 /* 주말·공휴일 띠: asof가 오늘이 아닐 때. 공휴일 목록이 아직 없어 토·일만 */
-const HOLIDAYS=new Set(); /* TODO 공휴일 목록 ('YYYY-MM-DD'): 기획 결정 뒤 */
+/* 평일 휴장일 (KRX). 12/2 사용자: 우선 이번 달만. 1/1은 12/31 띠의 "다음 업데이트" 요일 계산용. 해마다 직접 고침 */
+const HOLIDAYS=new Set(['2026-12-25','2026-12-31','2027-01-01']);
 const ymd=k=>`${new Date(k.day*864e5).toISOString().slice(0,10)}`;
 const isOff=k=>k.wd===0||k.wd===6||HOLIDAYS.has(ymd(k));
 function banner(asof){
