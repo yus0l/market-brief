@@ -5,7 +5,7 @@
   {"code": "005380", "name": "현대차", "q": "현대차", "sector": "자동차", "aliases": ["현대자동차"]},
   {"code": "009150", "name": "삼성전기", "q": "삼성전기", "sector": "전자부품", "aliases": []},
   {"code": "034020", "name": "두산에너빌리티", "q": "두산에너빌리티", "sector": "원전·전력기기", "aliases": ["두산중공업"]},
-  {"code": "035420", "name": "NAVER", "q": "네이버", "sector": "인터넷", "aliases": ["네이버"]}
+  {"code": "035420", "name": "NAVER", "q": "NAVER", "q_alt": "네이버 주가 OR NAVER", "sector": "인터넷", "aliases": ["네이버"]}
  ],
  "US": [
   {"code": "NVDA", "name": "NVIDIA", "q": "NVIDIA", "sector": "Semiconductors", "aliases": ["엔비디아"], "cik": 1045810},
