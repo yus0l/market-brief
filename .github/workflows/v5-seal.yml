@@ -1,6 +1,6 @@
 # v5 결과 만들기·잠그기 → Pages 배포 (매일 운영 설계 12/2 승인 · 결정 D)
 # 비공개 저장소 market-brief-data에서 시장마다 가장 최근 done.json이 있는 날짜 폴더 → build.py(코드) → seal.py(V5_PAGE_KEY) → artifact v5-sealed → deploy-pages
-# wait_market을 주면 그 시장 오늘 done.json을 최대 20분 기다림. 끝내 없으면 실패로 끝냄 → 배포는 지난 결과 그대로 (08-정리규칙 1장)
+# wait_market을 주면 그 시장 오늘 done.json을 최대 3시간 기다렸다가 끝나는 대로 배포 (08:00에 못 맞춰도 늦게라도 업데이트 · 12/3 사용자). 끝내 없으면 실패 → 지난 결과 그대로
 # 회차 기록: 비공개 저장소 stats/runs.jsonl에 한 줄씩 (모으기 시간·기사 수·정리 시간·종목 성공 수) + 검수용 평문 결과 {시장}/{날짜}/out/
 name: v5-seal
 on:
@@ -13,7 +13,7 @@ concurrency: { group: v5-seal }
 jobs:
   seal:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 200
     env: { WM: "${{ inputs.wait_market || (github.event.schedule == '50 22 * * 0-4' && 'KR') || '' }}" }
     steps:
       - uses: actions/checkout@v4
@@ -27,8 +27,8 @@ jobs:
         env: { MK: "${{ env.WM }}" }
         run: |
           d=$(python3 -c "import sys,datetime as t;sys.path.insert(0,'pipeline/v5');import window as w;print(w.of('$MK',t.datetime.now(w.KST))['date'])")
-          for i in $(seq 40); do git -C data pull -q; [ -f "data/$MK/$d/done.json" ] && exit 0; sleep 30; done
-          echo "$MK $d 정리가 20분 안에 안 끝남 — 배포 안 함(지난 결과 그대로)"; exit 1
+          for i in $(seq 180); do git -C data pull -q; [ -f "data/$MK/$d/done.json" ] && { echo "정리 끝 확인 ($i분 기다림)"; exit 0; }; sleep 60; done
+          echo "$MK $d 정리가 3시간 안에 안 끝남 — 배포 안 함(지난 결과 그대로)"; exit 1
       - name: 결과 만들기 (시장마다 가장 최근 정리)
         run: |
           mkdir plain
