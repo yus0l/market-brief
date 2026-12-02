@@ -9,4 +9,4 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 -u pipeline/v5/check_keys.py
-        env: { SEC_USER_AGENT: "${{ secrets.SEC_USER_AGENT }}", DART_API_KEY: "${{ secrets.DART_API_KEY }}" }
+        env: { SEC_USER_AGENT: "${{ secrets.SEC_USER_AGENT }}", DART_API_KEY: "${{ secrets.DART_API_KEY }}", V5_PAGE_KEY: "${{ secrets.V5_PAGE_KEY }}" }
