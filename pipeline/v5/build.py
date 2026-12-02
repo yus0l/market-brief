@@ -14,9 +14,9 @@ def one(code, pool):
         bad = ("칸·태그" if not (x.get("slot") in items and x.get("tag") in ("good", "bad", "unk") and x.get("kind") in (None, "plan", "forecast")) else
                "기사 번호" if not (x.get("ids") and all(i in A for i in x["ids"])) else
                "제목·해설" if not ((x.get("title") or "").strip() and (x.get("why") or "").strip()) else None)
+        if x.get("mixed"): mixed += 1; continue   # 증권사 전망이 엇갈리면 카드 안 만듦, 뺀 수만 셈 (I-5 수정 · 12/3)
         if bad: skip.append(f"{n}:{bad}"); continue   # 틀린 소식 하나만 뺌 (종목 전체 실패 X)
         arts = sorted((A[i] for i in x["ids"]), key=lambda a: a["time"]); used |= set(x["ids"])
-        if x.get("mixed"): x["tag"] = "unk"; mixed += 1   # 엇갈린 전망 = 중립·small (I-5). mixed는 공개 JSON엔 안 냄
         imp = "big" if x.get("impact") == "big" and x["tag"] != "unk" else "small"   # 영향 크기 (I-1 · 12/3 기획): 빠지면 small, 중립은 언제나 small
         it = {"id": f"{code}-{n}", "tag": x["tag"], "kind": x.get("kind"), "impact": imp, "sectorNews": all(a["src"] in ("업종", "미국") for a in arts),
               "first": arts[0]["time"], "title": x["title"].strip(), "why": x["why"].strip(),
