@@ -59,6 +59,8 @@ details.arts summary,.srcline{font-size:13px;color:var(--sub);cursor:pointer;lis
 details.arts summary::-webkit-details-marker{display:none}
 /* 출처 줄 끝 꺾쇠: SVG 하나, 펼치면 90° 돌림 (09-컴포넌트 3) */
 details.arts summary{display:flex;align-items:center}
+.sl{display:inline-flex;align-items:center;min-width:0}
+.vbar{flex:none;width:1px;height:10px;margin:0 6px;background:#C6C6C8}
 .chev{flex:none;width:16px;height:16px;margin-left:2px;transition:transform .15s}
 details.arts[open] .chev{transform:rotate(90deg)}
 @media (prefers-reduced-motion:reduce){.chev{transition:none}}
@@ -199,12 +201,12 @@ function card(x,s){
   const sec=x.sectorNews?`<span class="kind">${esc(s.sector)} 업종</span>`:'';
   const srcText=src.length?`${src[0].outlet}${outlets>1?` 외 ${outlets-1}곳`:''}`:'';
   /* 출처 줄 = "{매체}・{시각} ›" 하나의 펼치기 버튼, 읽기용 "출처 매일경제 외 2곳, 10시간 전" (09-컴포넌트 3) */
-  const tt=timeTag(x.first),rel=relTime(x.first),line=`${esc(srcText)}${srcText&&tt?'・':''}${tt}`;
+  const tt=timeTag(x.first),rel=relTime(x.first),line=`${esc(srcText)}${srcText&&tt?'<span class="vbar" aria-hidden="true"></span>':''}${tt}`; /* 가운뎃점 → 세로선, 한쪽만 있으면 선 없음 (12/2 사용자) */
   return `<div class="card">
   <div class="ctop"><span class="tag ${TC[x.tag]||'t-unk'}">${TL[x.tag]||'중립'}</span>${kind}${sec}</div>
   <h4>${esc(x.title)}</h4>
   <p class="why">${esc(endDot(x.why))}</p>
-  ${src.length?`<details class="arts"><summary data-src="${esc(srcText)}" aria-label="${esc(srcLabel(srcText,rel))}"><span>${line}</span><svg class="chev" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+  ${src.length?`<details class="arts"><summary data-src="${esc(srcText)}" aria-label="${esc(srcLabel(srcText,rel))}"><span class="sl">${line}</span><svg class="chev" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
   <ul>${src.map(a=>{const u=safeUrl(a.url);return `<li>${u?`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(a.title)}</a>`:esc(a.title)} <span>· ${esc(a.outlet)}</span></li>`;}).join('')}</ul></details>`:(tt?`<p class="srcline">${tt}</p>`:'')}</div>`;
 }
 
