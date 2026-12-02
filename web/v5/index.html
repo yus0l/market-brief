@@ -49,7 +49,7 @@ html.flat-list{--bg:#FFFFFF;--chipon:#F2F2F7} /* 흰 바탕일 때만 선택된 
 .flat-list .card:last-child{border-bottom:0}
 .ctop{display:flex;gap:4px;align-items:center;margin-bottom:16px;flex-wrap:wrap} /* 배지 줄 → 제목 16px */
 .tag{font-size:13px;font-weight:500;border-radius:6px;padding:2px 8px}
-.t-bad{background:var(--badbg);color:var(--bad)}.t-good{background:var(--goodbg);color:var(--good)}.t-unk{background:var(--unkbg);color:var(--unk)} /* 미지수 = 노랑 (12/2 사용자) */
+.t-bad{background:var(--badbg);color:var(--bad)}.t-good{background:var(--goodbg);color:var(--good)}.t-unk{background:var(--unkbg);color:var(--unk)} /* 중립(unk) = 노랑 (12/2 사용자, 3-19 미지수→중립) */
 .kind{font-size:13px;font-weight:500;border-radius:6px;padding:2px 8px;background:var(--graybg);color:var(--sub)} /* 보조 배지(예정·전망·업종) = 회색 배지 하나, 크기는 .tag와 같음 (12/2 사용자) */
 .time{white-space:nowrap} /* 출처 줄 안 (09-컴포넌트 3) */
 .card h4{font-size:17px;line-height:1.55;margin:0 0 4px;font-weight:600;color:var(--ink)} /* 09-컴포넌트 3: 제목 17px·600, 해설 15px·400 */
@@ -122,7 +122,7 @@ body.adding .app{padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))} /*
 <body>
 <div class="app">
   <div id="view"></div>
-  <div class="foot" id="foot">호재·악재는 기사나 확실한 경제 규칙에서 찾은 이유로 붙여요. 이유를 못 찾으면 미지수예요.<span id="footPrice"> 주가: KRX 통계정보</span></div>
+  <div class="foot" id="foot">호재·악재는 기사나 확실한 경제 규칙에서 찾은 이유로 붙여요. 이유를 못 찾으면 중립이에요.<span id="footPrice"> 주가: KRX 통계정보</span></div>
 </div>
 <script>
 {
@@ -133,7 +133,7 @@ const MARKETS=['KR','US'];
 /* 종목 추가 순서 (12/2 사용자 "ㄱㄴㄷ순"): ① 한글로 시작 = 가나다 ② 영문·숫자로 시작 = ① 뒤에 ABC(대소문자 무시) */
 const isHan=n=>/^[\uAC00-\uD7A3\u3131-\u318E]/.test(String(n||'').trim());
 const byName=(a,b)=>{const ha=isHan(a.name),hb=isHan(b.name);if(ha!==hb)return ha?-1:1;return ha?a.name.localeCompare(b.name,'ko'):a.name.localeCompare(b.name,'en',{sensitivity:'base'});};
-const TL={bad:'악재',good:'호재',unk:'미지수'},TC={bad:'t-bad',good:'t-good',unk:'t-unk'};
+const TL={bad:'악재',good:'호재',unk:'중립'},TC={bad:'t-bad',good:'t-good',unk:'t-unk'};
 const VERB={up:'올랐을까?',down:'내렸을까?',flat:'그대로였을까?'},VN={up:'올랐는지',down:'내렸는지',flat:'그대로였는지'};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const view=document.getElementById('view');
@@ -201,7 +201,7 @@ function card(x,s){
   /* 출처 줄 = "{매체}・{시각} ›" 하나의 펼치기 버튼, 읽기용 "출처 매일경제 외 2곳, 10시간 전" (09-컴포넌트 3) */
   const tt=timeTag(x.first),rel=relTime(x.first),line=`${esc(srcText)}${srcText&&tt?'・':''}${tt}`;
   return `<div class="card">
-  <div class="ctop"><span class="tag ${TC[x.tag]||'t-unk'}">${TL[x.tag]||'미지수'}</span>${kind}${sec}</div>
+  <div class="ctop"><span class="tag ${TC[x.tag]||'t-unk'}">${TL[x.tag]||'중립'}</span>${kind}${sec}</div>
   <h4>${esc(x.title)}</h4>
   <p class="why">${esc(endDot(x.why))}</p>
   ${src.length?`<details class="arts"><summary data-src="${esc(srcText)}" aria-label="${esc(srcLabel(srcText,rel))}"><span>${line}</span><svg class="chev" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
