@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko"><!-- 시험안(흰 배경 + 구분선)은 꺼 둠 (12/2 사용자). 다시 켜려면 class="flat-list"를 붙이면 됨 -->
+<html lang="ko" class="flat-list"><!-- 00-방향 3-27 (12/3 사용자): 흰 배경, 카드 상자·구분선 없음. class를 지우면 회색 바탕 + 흰 카드로 돌아감 -->
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -63,10 +63,12 @@ body{background:var(--bg);color:var(--ink);font:16px/1.55 var(--font);overflow-x
 /* 소식 없음 문구: 상자 없이 글자만, 칸 제목 아래 8px (흰 상자는 카드에만, 12/2 기획) */
 .none,.empty{font-size:15px;color:var(--sub);margin:-2px 0 0}
 .card{background:var(--card);border-radius:14px;padding:20px 16px;margin-bottom:10px} /* 위아래 20px, 좌우 16px (09-컴포넌트 3) */
-/* 시험 (12/2 사용자): 카드 박스 없이 흰 배경 + 아래 구분선. <html class="flat-list">에서만 켜짐 */
+/* 00-방향 3-27 (12/3 사용자): 카드 상자 없이 흰 배경, 구분선 없음(칸 사이 40으로만). <html class="flat-list">에서 켜짐 */
 html.flat-list{--bg:#FFFFFF;--chipon:#F2F2F7} /* 흰 바탕일 때만 선택된 칩을 더 연하게. 회색 바탕(flat-list 끔)이면 :root의 #E5E5EA */
-.flat-list .card{background:none;border-radius:0;margin:0;padding:20px 0;border-bottom:1px solid var(--line)}
-.flat-list .card:last-child{border-bottom:0}
+.flat-list .card{background:none;border-radius:0;margin:0;padding:20px 24px}
+/* 왼쪽 시작선을 화면 가장자리에서 24로 맞춤: 종목 이름, 칸 제목, 문구, 행 글자 (리스트 행 좌우 24 기준) */
+.flat-list .stock{padding-left:0;padding-right:0}
+.flat-list .top.picker,.flat-list .sec>h3,.flat-list .sec>.none,.flat-list .sec>.empty,.flat-list .sec>.nobig,.flat-list .banner,.flat-list .foot{padding-left:24px;padding-right:24px}
 .ctop{display:flex;gap:4px;align-items:center;margin-bottom:16px;flex-wrap:wrap} /* 배지 줄 → 제목 16px */
 .tag{font-size:13px;font-weight:500;border-radius:6px;padding:2px 8px}
 .t-bad{background:var(--badbg);color:var(--bad)}.t-good{background:var(--goodbg);color:var(--good)}.t-unk{background:var(--unkbg);color:var(--unk)} /* 중립(unk) = 회색 (12/2 사용자, 노랑은 되돌림 · 3-19 이름 바꿈) */
