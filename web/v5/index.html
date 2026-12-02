@@ -90,6 +90,7 @@ body.adding .app{padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))} /*
 .item .plus{font:500 13px var(--font);color:var(--ink);background:#F2F2F7;border:0;border-radius:8px;padding:6px 10px;cursor:pointer;min-height:36px;white-space:nowrap}
 .item .added{font-size:13px;color:var(--sub);white-space:nowrap}
 .picked{margin-bottom:8px}
+.chip .x{flex:none;width:16px;height:16px;margin-left:4px} /* 고른 종목 칩 × 아이콘, 칩 전체가 빼기 버튼 (09-컴포넌트 1) */
 .picked:empty{display:none}
 .note{font-size:13px;color:var(--sub);margin:12px 0 0}
 .banner{font-size:13px;color:var(--sub);margin:0 0 14px} /* 주말 띠: 상자 없이 칩 줄 바로 아래 한 줄 */
@@ -269,6 +270,7 @@ async function show(){
 }
 
 /* ② 종목 추가 화면: index의 name·aliases로 찾기 */
+const XICON='<svg class="x" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
 const norm=s=>String(s||'').toLowerCase().replace(/\s+/g,'');
 function showAdd(){
   document.body.classList.add('adding');
@@ -288,7 +290,7 @@ function renderItems(){
   const hit=index.filter(x=>!q||[x.name,...(x.aliases||[])].some(n=>norm(n).includes(q)));
   document.getElementById('items').innerHTML=hit.map(x=>`<div class="item"><span>${esc(x.name)}<small>${esc(x.sector)}</small></span>${mine.includes(x.code)?'<span class="added">추가됨</span>':`<button class="plus" data-code="${esc(x.code)}">+ 추가</button>`}</div>`).join('');
   /* 고른 종목 칩 "이름 ×" — × 누르면 빠짐 */
-  document.getElementById('picked').innerHTML=mine.map(c=>{const n=stockOf(c)?.name||c;return `<button class="chip on${IMG_CHIP?' has-img':''}" data-rm="${esc(c)}" aria-label="${esc(n)} 빼기">${IMG_CHIP?chipFace(n):chipText(n)} ×</button>`;}).join('');
+  document.getElementById('picked').innerHTML=mine.map(c=>{const n=stockOf(c)?.name||c;return `<button class="chip on${IMG_CHIP?' has-img':''}" data-rm="${esc(c)}" aria-label="${esc(n)} 빼기">${IMG_CHIP?chipFace(n):chipText(n)}${XICON}</button>`;}).join('');
 }
 
 /* 종목 빼기: 칩 × → 바로 빠짐. 마지막 종목을 빼고 "완료"를 누르면 ① 종목 없음 */
