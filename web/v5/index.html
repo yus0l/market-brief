@@ -74,6 +74,8 @@ details.arts[open] .chev{transform:rotate(90deg)}
 .add .top{padding-top:4px}
 .cta-bar{position:fixed;left:0;right:0;bottom:0;max-width:480px;margin:0 auto;padding:8px calc(16px + env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) calc(16px + env(safe-area-inset-left,0px));background:var(--bg)}
 .cta{display:block;width:100%;height:52px;border:0;border-radius:12px;background:#000;color:#FFF;font:600 17px var(--font);cursor:pointer}
+body.adding{--bg:#FFFFFF} /* 종목 추가 화면만 흰 바탕: 네비·버튼 위 띠·안전 영역까지 (12/2 사용자) */
+body.adding .search{background:#F2F2F7} /* 흰 바탕에서 검색칸이 보이게 */
 body.adding .app{padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))} /* 목록 끝·안내 줄이 버튼에 안 가리게 */
 .center{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:10px;padding:80px 20px;min-height:50vh}
 .center b{font-size:17px}
