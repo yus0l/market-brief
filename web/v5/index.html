@@ -69,7 +69,9 @@ details.arts[open] .chev{transform:rotate(90deg)}
 .foot{font-size:13px;color:var(--sub);padding:4px 20px calc(22px + env(safe-area-inset-bottom,0px))}
 /* 상태 화면 — 02-UX-시안/상태화면-5개.html */
 /* ② 종목 추가: 네비게이션 바 + 아래 고정 "완료" (09-컴포넌트 4·5) */
-.nav{height:44px;display:flex;align-items:center;justify-content:center;background:var(--bg)}
+.nav{position:relative;height:44px;display:flex;align-items:center;justify-content:center;background:var(--bg)}
+.nav .back{position:absolute;left:8px;top:0;width:44px;height:44px;display:flex;align-items:center;justify-content:center;border:0;background:none;padding:0;color:#000;cursor:pointer} /* 뒤로 (09-컴포넌트 4) */
+.nav .back svg{width:24px;height:24px}
 .nav h1{margin:0;font:600 17px/1.2 var(--font);color:var(--ink)}
 .add .top{padding-top:4px}
 .cta-bar{position:fixed;left:0;right:0;bottom:0;max-width:480px;margin:0 auto;padding:8px calc(16px + env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) calc(16px + env(safe-area-inset-left,0px));background:var(--bg)}
@@ -276,7 +278,8 @@ const XICON='<svg class="ic" viewBox="0 0 18 18" aria-hidden="true" focusable="f
 const norm=s=>String(s||'').toLowerCase().replace(/\s+/g,'');
 function showAdd(){
   document.body.classList.add('adding');
-  view.innerHTML=`<div class="add"><div class="nav"><h1>내 종목</h1></div><div class="top">
+  if(history.state?.v5!=='add')history.pushState({v5:'add'},''); /* 브라우저 뒤로 = 완료 */
+  view.innerHTML=`<div class="add"><div class="nav"><button class="back" data-act="done" aria-label="뒤로"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h1>내 종목</h1></div><div class="top">
    <div class="chips picked" id="picked"></div>
    <input class="search" id="q" type="search" placeholder="종목 이름" aria-label="종목 이름으로 찾기" autocomplete="off"></div>
    <div class="list"><div id="items"></div><p class="note">찾는 종목이 없나요? 지금은 정해진 목록 안에서만 고를 수 있어요.</p></div>
@@ -295,6 +298,10 @@ function renderItems(){
   document.getElementById('picked').innerHTML=mine.map(c=>{const n=stockOf(c)?.name||c;return `<button class="chip on trailing${IMG_CHIP?' has-img':''}" data-rm="${esc(c)}" aria-label="${esc(n)} 빼기">${IMG_CHIP?chipFace(n):chipText(n)}${XICON}</button>`;}).join('');
 }
 
+/* 뒤로·완료·브라우저 뒤로: 고른 종목 그대로 두고 내 종목 화면(0개면 ①) */
+function leaveAdd(){if(history.state?.v5==='add')history.back();else show();}
+window.addEventListener('popstate',()=>{if(document.body.classList.contains('adding'))show();});
+
 /* 종목 빼기: 칩 × → 바로 빠짐. 마지막 종목을 빼고 "완료"를 누르면 ① 종목 없음 */
 function removeStock(code){
   const i=mine.indexOf(code);if(i<0)return;
@@ -306,7 +313,7 @@ view.addEventListener('click',e=>{
   const t=e.target.closest('[data-i],[data-act],[data-code],[data-rm]');if(!t)return;
   if(t.dataset.i!=null){cur=+t.dataset.i;show();}
   else if(t.dataset.act==='add')showAdd();
-  else if(t.dataset.act==='done')show();
+  else if(t.dataset.act==='done')leaveAdd();
   else if(t.dataset.code){mine.push(t.dataset.code);save();cur=mine.length-1;renderItems();}
   else if(t.dataset.rm)removeStock(t.dataset.rm);
 });
