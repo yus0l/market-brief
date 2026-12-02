@@ -328,7 +328,7 @@ function showAdd(){
 /* "완료": 열 때와 묶음이 같으면(순서 무관) 비활성 (09-컴포넌트 5) */
 let addStart='',pick=[];
 const setKey=a=>[...a].sort().join(',');
-function syncCta(){const b=document.getElementById('cta');if(!b)return;const off=setKey(pick)===addStart;b.disabled=off;b.setAttribute('aria-disabled',String(off));}
+function syncCta(){const b=document.getElementById('cta');if(!b)return;const off=!pick.length||setKey(pick)===addStart; /* 0개면 늘 비활성: 0개로 저장 안 함 (12/2 기획) */b.disabled=off;b.setAttribute('aria-disabled',String(off));}
 function renderItems(){
   const q=norm(document.getElementById('q')?.value);
   const hit=index.filter(x=>!q||[x.name,...(x.aliases||[])].some(n=>norm(n).includes(q)));
@@ -343,6 +343,7 @@ function renderItems(){
 /* 09-컴포넌트 4·5·7: 뒤로·브라우저 뒤로 = 바뀐 것 버림(확인 창 없음) / 완료 = 저장 + 토스트 */
 function leaveAdd(){if(history.state?.v5==='add')history.back();else show();}
 function commitAdd(){
+  if(!pick.length)return;
   const added=pick.filter(c=>!mine.includes(c)),was=mine[cur];
   mine=[...pick];save();
   cur=added.length?mine.indexOf(added[added.length-1]):Math.max(0,mine.indexOf(was)); /* 새로 넣은 게 있으면 마지막 것, 없으면 보던 종목 */
