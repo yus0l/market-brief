@@ -12,7 +12,12 @@ key = unb64u(os.environ.get("V5_PAGE_KEY", "").strip())
 if len(key) != 32: sys.exit("V5_PAGE_KEY가 없거나 32바이트가 아님")
 src, dst = sys.argv[1], sys.argv[2]; os.makedirs(dst, exist_ok=True); n = 0
 for f in sorted(glob.glob(os.path.join(src, "*.json"))):
-    plain = open(f, "rb").read(); json.loads(plain)          # 깨진 JSON은 잠그기 전에 멈춤
+    d = json.load(open(f, encoding="utf-8"))                  # 깨진 JSON은 잠그기 전에 멈춤
+    for c in d.get("fresh", []) + d.get("day", []):           # 해설(why): 앞 기호 없이, 마침표로 끝 (08-정리규칙 ⑦ · 12/2)
+        w = (c.get("why") or "").strip().lstrip("→->·• ").strip()
+        if w and not w.endswith("."): w += "."
+        if w != c.get("why"): print("해설 고침", os.path.basename(f), c.get("id")); c["why"] = w
+    plain = json.dumps(d, ensure_ascii=False).encode()
     iv = os.urandom(12)
     out = {"v": 1, "alg": "A256GCM", "iv": b64u(iv), "ct": b64u(AESGCM(key).encrypt(iv, plain, None))}
     json.dump(out, open(os.path.join(dst, os.path.basename(f)), "w")); n += 1
