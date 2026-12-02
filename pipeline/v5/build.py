@@ -36,7 +36,9 @@ def one(code, pool):
            "fresh": fresh, "day": day, "cut": len(A) - len(used & set(A))}
     if j.get("cutWhat"): out["cutWhat"] = j["cutWhat"]
     json.dump(out, open(f"{OUT}/{code}.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-    r = {"articles": len(A), "cut": out["cut"], "fresh": len(fresh), "day": len(day)}
+    us = {i for i, a in A.items() if a["src"] == "미국"}
+    r = {"articles": len(A), "cut": out["cut"], "fresh": len(fresh), "day": len(day),
+         "us": {"got": len(us), "cut": len(us - used), "cards": sum(any(a["src"] == "미국" for a in [A[x] for x in n["ids"] if x in A]) for n in j["news"])}}
     if skip: r["skipped"] = skip; print("  뺀 소식", code, skip)
     return r
 for code, pool in pools.items():
