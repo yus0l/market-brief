@@ -68,8 +68,13 @@ details.arts[open] .chev{transform:rotate(90deg)}
 .arts a{color:inherit}
 .foot{font-size:13px;color:var(--sub);padding:4px 20px calc(22px + env(safe-area-inset-bottom,0px))}
 /* 상태 화면 — 02-UX-시안/상태화면-5개.html */
-.thead{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
-.done-btn{background:none;border:0;color:var(--ink);font:700 16px var(--font);cursor:pointer;min-height:44px;padding:0 4px}
+/* ② 종목 추가: 네비게이션 바 + 아래 고정 "완료" (09-컴포넌트 4·5) */
+.nav{height:44px;display:flex;align-items:center;justify-content:center;background:var(--bg)}
+.nav h1{margin:0;font:600 17px/1.2 var(--font);color:var(--ink)}
+.add .top{padding-top:4px}
+.cta-bar{position:fixed;left:0;right:0;bottom:0;max-width:480px;margin:0 auto;padding:8px calc(16px + env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) calc(16px + env(safe-area-inset-left,0px));background:var(--bg)}
+.cta{display:block;width:100%;height:52px;border:0;border-radius:12px;background:#000;color:#FFF;font:600 17px var(--font);cursor:pointer}
+body.adding .app{padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))} /* 목록 끝·안내 줄이 버튼에 안 가리게 */
 .center{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:10px;padding:80px 20px;min-height:50vh}
 .center b{font-size:17px}
 .center .icon{color:var(--sub);margin-bottom:4px}
@@ -228,7 +233,14 @@ function badKey(){ /* ⑦: 저장된 열쇠만 지우고 내 종목은 그대로
 }
 
 /* 내 종목 화면 */
+/* 키보드가 올라오면 "완료"를 키보드 위에 붙임 (visualViewport 없는 브라우저는 키보드 뒤로 숨음) */
+function fitCta(){
+  const b=document.getElementById('ctaBar'),vv=window.visualViewport;if(!b||!vv)return;
+  b.style.bottom=Math.max(0,window.innerHeight-vv.height-vv.offsetTop)+'px';
+}
+if(window.visualViewport){visualViewport.addEventListener('resize',fitCta);visualViewport.addEventListener('scroll',fitCta);}
 async function show(){
+  document.body.classList.remove('adding');
   if(!mine.length){ /* ① 종목 없음 */
     view.innerHTML=center('가진 종목을 추가해 보세요','매일 장이 열리기 1시간 전에<br>내 종목 소식을 호재·악재로 정리해 드려요.','<button class="btn" data-act="add">+ 종목 추가</button>');
     return;
@@ -256,10 +268,13 @@ async function show(){
 /* ② 종목 추가 화면: index의 name·aliases로 찾기 */
 const norm=s=>String(s||'').toLowerCase().replace(/\s+/g,'');
 function showAdd(){
-  view.innerHTML=`<div class="top"><div class="thead"><h1>종목 추가</h1><button class="done-btn" data-act="done">완료</button></div>
+  document.body.classList.add('adding');
+  view.innerHTML=`<div class="add"><div class="nav"><h1>내 종목</h1></div><div class="top">
    <div class="chips picked" id="picked"></div>
    <input class="search" id="q" type="search" placeholder="종목 이름" aria-label="종목 이름으로 찾기" autocomplete="off"></div>
-   <div class="list"><div id="items"></div><p class="note">찾는 종목이 없나요? 지금은 정해진 목록 안에서만 고를 수 있어요.</p></div>`;
+   <div class="list"><div id="items"></div><p class="note">찾는 종목이 없나요? 지금은 정해진 목록 안에서만 고를 수 있어요.</p></div>
+   <div class="cta-bar" id="ctaBar"><button class="cta" data-act="done">완료</button></div></div>`;
+  fitCta();
   const q=document.getElementById('q');
   q.addEventListener('input',renderItems);
   renderItems();
