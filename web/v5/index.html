@@ -30,8 +30,8 @@ body{background:var(--bg);color:var(--ink);font:16px/1.55 var(--font);overflow-x
 .sec h3{font-size:18px;margin:0 0 10px;letter-spacing:-.01em;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
 .sec h3 .pct{font-size:18px;white-space:nowrap}
 .up{color:var(--good)}.down{color:var(--bad)}
-.none{font-size:15px;font-weight:700;color:var(--sub);background:var(--soft);border-radius:10px;padding:10px 12px;margin:0 0 10px}
-.empty{font-size:15px;color:var(--sub);border:1px dashed var(--line);border-radius:12px;padding:14px;margin:0}
+/* 소식 없음 문구: 상자 없이 글자만, 칸 제목 아래 8px (흰 상자는 카드에만, 12/2 기획) */
+.none,.empty{font-size:15px;color:var(--sub);margin:-2px 0 0}
 .card{background:var(--card);border-radius:14px;padding:14px;margin-bottom:10px}
 .ctop{display:flex;gap:8px;align-items:center;margin-bottom:6px;flex-wrap:wrap}
 .tag{font-size:13px;font-weight:800;border-radius:6px;padding:2px 8px}
@@ -69,7 +69,7 @@ details.arts[open] summary::after{content:" ⌄"}
 .picked:empty{display:none}
 .chip.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
 .note{font-size:13px;color:var(--sub);margin:12px 0 0}
-.banner{font-size:14px;background:var(--soft);border-radius:10px;padding:10px 12px;margin:16px 20px 0}
+.banner{font-size:13px;color:var(--sub);margin:0 0 2px} /* 주말 띠: 상자 없이 기준 시각 위 한 줄 */
 </style>
 </head>
 <body>
@@ -138,12 +138,12 @@ function card(x,s){
   <ul>${src.map(a=>{const u=safeUrl(a.url);return `<li>${u?`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(a.title)}</a>`:esc(a.title)} <span>· ${esc(a.outlet)}</span></li>`;}).join('')}</ul></details>`:''}</div>`;
 }
 
-function renderStock(s){
+function renderStock(s,ban){
   const ls=s.lastSession||{},dir=VERB[ls.dir]?ls.dir:'flat';
   const pct=typeof ls.flucRt==='number'?`${ls.flucRt>0?'+':''}${ls.flucRt.toFixed(2)}%`:'';
   const fresh=sortFresh(s.fresh||[]),day=sortDay(s.day||[],dir);
   return `<div class="stock">
-   <div class="asof">${esc(asofLabel(s.asof))}</div>
+   ${ban?`<p class="banner">${esc(ban)}</p>`:''}<div class="asof">${esc(asofLabel(s.asof))}</div>
    <section class="sec"><h3>새로운 소식</h3>
     ${fresh.length?fresh.map(x=>card(x,s)).join(''):'<p class="empty">장이 끝난 뒤 새로 나온 소식이 없어요</p>'}</section>
    <section class="sec"><h3>${esc(sessionLabel(ls))} 왜 ${VERB[dir]} <span class="pct ${dir==='up'?'up':dir==='down'?'down':''}">${esc(pct)}</span></h3>
@@ -210,7 +210,7 @@ async function show(){
     const s=await getJSON(encodeURIComponent(code)+'.json');
     if(mine[cur]!==code||!document.contains(body))return;
     const b=banner(s.asof); /* ④ 주말·공휴일 */
-    body.innerHTML=(b?`<div class="banner">${esc(b)}</div>`:'')+renderStock(s);
+    body.innerHTML=renderStock(s,b);
   }catch(e){
     if(e instanceof BadKey){badKey();return;}
     if(mine[cur]===code&&document.contains(body))body.innerHTML=FAIL;
