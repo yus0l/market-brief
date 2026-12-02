@@ -86,6 +86,9 @@ details.arts[open] .chev{transform:rotate(90deg)}
 body.adding{--bg:#FFFFFF;--chipon:#F2F2F7} /* 종목 추가 화면만 흰 바탕: 네비·버튼 위 띠·안전 영역까지. 선택된 칩 규칙: 흰 바탕이면 #F2F2F7, 회색 바탕이면 #E5E5EA (12/2 사용자) */
 body.adding .search{background:#F2F2F7} /* 흰 바탕에서 검색칸이 보이게 */
 body.adding .top{border-bottom:0} /* 종목 추가 화면: 테두리·구분선 모두 없음 (12/2 사용자) */
+/* 네비 바 위 고정 (09-컴포넌트 4): 안전 영역을 네비 안으로 옮겨, 붙었을 때도 위 여백까지 흰 바탕으로 가림 */
+body.adding .app{padding-top:0}
+body.adding .nav{position:sticky;top:0;z-index:5;box-sizing:content-box;height:44px;padding-top:env(safe-area-inset-top,0px);background:var(--bg)}
 body.adding .app{padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))} /* 목록 끝·안내 줄이 버튼에 안 가리게 */
 .center{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:10px;padding:80px 20px;min-height:50vh}
 .center b{font-size:17px}
