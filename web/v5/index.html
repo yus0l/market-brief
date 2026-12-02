@@ -105,6 +105,8 @@ details.arts[open] .chev{transform:rotate(90deg)}
 .arts li,.alist li{font-size:13px;padding:6px 0}
 .arts li span,.alist li span{color:var(--sub)}
 .arts a,.alist a{color:inherit}
+/* 09-컴포넌트 13 리스트 헤더: 20px 700 125% #000, 왼쪽 24(flat-list 규칙), 아래 0 */
+.sec h3.lhead{font-size:20px;font-weight:700;line-height:1.25;color:#000}
 /* 09-컴포넌트 12: 오늘은 어떻게 될까? 행 */
 .card.fcard{padding-left:0;padding-right:0}
 .frow>summary,.frow>.fsum{display:flex;align-items:center;gap:16px;box-sizing:border-box;min-height:64px;padding:24px 24px;list-style:none}
@@ -324,7 +326,7 @@ function renderStock(s,ban){
    ${ban?`<p class="banner">${esc(ban)}</p>`:''}
    ${noPrice?'':`<section class="sec"><h3>${esc(sessionLabel(ls,s.market||stockOf(mine[cur])?.market||'KR'))} 왜 ${VERB[dir]} <span class="pct ${dir==='up'?'up':dir==='down'?'down':'flat'}">${esc(pct)}</span></h3>
     ${day.length?dayCard(day,s,!want):`<p class="none">왜 ${VN[dir]} 이유를 말하는 소식이 없어요</p>`}</section>`}
-   <section class="sec"><h3>오늘은 어떻게 될까?<span class="asof">${esc(asofLabel(s.asof))}</span></h3>
+   <section class="sec"><h3 class="lhead">오늘은 어떻게 될까?<span class="asof">${esc(asofLabel(s.asof))}</span></h3>
     ${freshList(fresh.filter(x=>x.tag!=='unk'),'<p class="empty">장이 끝난 뒤 새로 나온 소식이 없어요</p>')}</section>
   </div>`;
 }
