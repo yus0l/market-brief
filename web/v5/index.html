@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
 <title>내 종목</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <style>
@@ -153,6 +154,35 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(mine));}catch{}};
 const stockOf=c=>index.find(x=>x.code===c);
 const center=(b,p,btn)=>`<div class="center"><b>${esc(b)}</b>${p?`<p>${p}</p>`:''}${btn||''}</div>`;
 const FAIL=center('소식을 불러오지 못했어요','잠시 뒤 다시 열어 주세요'); /* 기획 짐작 문구 */
+const full=html=>`<div class="top"><h1>내 종목</h1></div>`+html;
+const NOKEY=center('받은 링크로 열어 주세요','이 화면은 함께 쓰는 사람에게 받은<br>링크로만 열 수 있어요'); /* ⑥ */
+const BADKEY=center('링크가 바뀌었어요','링크를 보내 준 사람에게<br>새 링크를 받아 주세요'); /* ⑦ */
+
+/* 잠금 (사용자 결정 D, 12/2 서버와 확정): 링크 = 주소#열쇠 (32바이트 b64url, 43자)
+   파일 경로는 그대로, 내용 = {"v":1,"alg":"A256GCM","iv":b64url(12바이트),"ct":b64url(암호문+태그)}, AAD 없음 */
+const KEYSTORE='v5.key';
+class BadKey extends Error{}
+const b64u=t=>{const s=atob(String(t).replace(/-/g,'+').replace(/_/g,'/')+'==='.slice((String(t).length+3)%4));return Uint8Array.from(s,c=>c.charCodeAt(0));};
+let cryptoKey=null;
+async function useKey(raw){
+  let k;try{k=b64u(raw);}catch{throw new BadKey();}
+  if(k.length!==32)throw new BadKey();
+  cryptoKey=await crypto.subtle.importKey('raw',k,'AES-GCM',false,['decrypt']);
+}
+async function getJSON(path){
+  const r=await fetch(DATA+path,{cache:'no-cache'});
+  if(!r.ok)throw new Error(r.status); /* 파일 없음·네트워크 → 불러오기 실패 */
+  const env=await r.json();
+  if(env?.v!==1||env.alg!=='A256GCM')throw new BadKey();
+  let plain;
+  try{plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64u(env.iv)},cryptoKey,b64u(env.ct));}
+  catch{throw new BadKey();}
+  return JSON.parse(new TextDecoder().decode(plain));
+}
+function badKey(){ /* ⑦: 저장된 열쇠만 지우고 내 종목은 그대로 */
+  try{localStorage.removeItem(KEYSTORE);}catch{}
+  view.innerHTML=full(BADKEY);
+}
 
 /* 내 종목 화면 */
 async function show(){
@@ -171,13 +201,12 @@ async function show(){
     return;
   }
   try{
-    const r=await fetch(DATA+encodeURIComponent(code)+'.json',{cache:'no-cache'});
-    if(!r.ok)throw new Error(r.status);
-    const s=await r.json();
+    const s=await getJSON(encodeURIComponent(code)+'.json');
     if(mine[cur]!==code||!document.contains(body))return;
     const b=banner(s.asof); /* ④ 주말·공휴일 */
     body.innerHTML=(b?`<div class="banner">${esc(b)}</div>`:'')+renderStock(s);
   }catch(e){
+    if(e instanceof BadKey){badKey();return;}
     if(mine[cur]===code&&document.contains(body))body.innerHTML=FAIL;
   }
 }
@@ -219,12 +248,18 @@ view.addEventListener('click',e=>{
 });
 
 (async()=>{
+  /* 열쇠 순서: 주소 #열쇠 → 저장된 열쇠 → ⑥. 주소의 #열쇠는 저장하고 주소창에서 지움 */
+  let key=location.hash.slice(1);
+  if(location.hash)history.replaceState(null,'',location.pathname+location.search);
+  if(key){try{localStorage.setItem(KEYSTORE,key);}catch{}}
+  else{try{key=localStorage.getItem(KEYSTORE)||'';}catch{key='';}}
+  if(!key){view.innerHTML=full(NOKEY);return;}
   try{
-    const r=await fetch(DATA+'index-'+MARKET+'.json',{cache:'no-cache'});
-    if(!r.ok)throw new Error(r.status);
-    index=(await r.json()).stocks||[];
+    await useKey(key);
+    index=(await getJSON('index-'+MARKET+'.json')).stocks||[];
   }catch(e){
-    view.innerHTML=`<div class="top"><h1>내 종목</h1></div>`+FAIL; /* 목록을 못 읽으면 저장된 내 종목은 그대로 둠 */
+    if(e instanceof BadKey){badKey();return;}
+    view.innerHTML=full(FAIL); /* 목록을 못 읽으면 저장된 내 종목은 그대로 둠 */
     return;
   }
   const ok=new Set(index.map(x=>x.code));
