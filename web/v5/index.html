@@ -143,12 +143,12 @@ function card(x,s){
   const kind=x.kind==='plan'?'<span class="kind">예정</span>':x.kind==='forecast'?'<span class="kind">전망</span>':'';
   const sec=x.sectorNews?`<span class="kind">${esc(s.sector)} 업종</span>`:'';
   const tm=timeLabel(x.first);
-  const srcText=src.length?`${src[0].outlet}${outlets>1?` 외 ${outlets-1}곳`:''}`:''; /* 화면엔 "출처" 글자 없음, 읽기용 이름엔 있음 (12/2 사용자) */
+  const srcText=src.length?`${src[0].outlet}${outlets>1?` 외 ${outlets-1}곳`:''}`:''; /* 화면 "출처: 매일경제 외 2곳 ›", 읽기용 이름 "출처 매일경제 외 2곳" (12/2 사용자) */
   return `<div class="card">
   <div class="ctop"><span class="tag ${TC[x.tag]||'t-unk'}">${TL[x.tag]||'미지수'}</span>${kind}${sec}${tm?`<span class="time">${esc(tm)}</span>`:''}</div>
   <h4>${esc(x.title)}</h4>
   <p class="why">${esc(endDot(x.why))}</p>
-  ${src.length?`<details class="arts"><summary aria-label="출처 ${esc(srcText)}">${esc(srcText)}</summary>
+  ${src.length?`<details class="arts"><summary aria-label="출처 ${esc(srcText)}">출처: ${esc(srcText)}</summary>
   <ul>${src.map(a=>{const u=safeUrl(a.url);return `<li>${u?`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(a.title)}</a>`:esc(a.title)} <span>· ${esc(a.outlet)}</span></li>`;}).join('')}</ul></details>`:''}</div>`;
 }
 
