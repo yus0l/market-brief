@@ -119,7 +119,7 @@ body.adding .app{padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))} /*
 <body>
 <div class="app">
   <div id="view"></div>
-  <div class="foot" id="foot">호재·악재는 기사나 확실한 경제 규칙에서 찾은 이유로 붙여요. 이유를 못 찾으면 미지수예요. 주가: KRX 통계정보</div>
+  <div class="foot" id="foot">호재·악재는 기사나 확실한 경제 규칙에서 찾은 이유로 붙여요. 이유를 못 찾으면 미지수예요.<span id="footPrice"> 주가: KRX 통계정보</span></div>
 </div>
 <script>
 {
@@ -205,6 +205,7 @@ function card(x,s){
 }
 
 function renderStock(s,ban){
+  const noPrice=s.lastSession==null; /* 임시 (12/2 기획): 주가 없음(미국 등) → 아래 칸 통째로 숨김 */
   const ls=s.lastSession||{},dir=VERB[ls.dir]?ls.dir:'flat';
   const pct=typeof ls.flucRt==='number'?`${ls.flucRt>0?'+':''}${ls.flucRt.toFixed(2)}%`:'';
   const fresh=sortFresh(s.fresh||[]),day=sortDay(s.day||[],dir);
@@ -212,8 +213,8 @@ function renderStock(s,ban){
    ${ban?`<p class="banner">${esc(ban)}</p>`:''}
    <section class="sec"><h3>새로운 소식<span class="asof">${esc(asofLabel(s.asof))}</span></h3>
     ${fresh.length?fresh.map(x=>card(x,s)).join(''):'<p class="empty">장이 끝난 뒤 새로 나온 소식이 없어요</p>'}</section>
-   <section class="sec"><h3>${esc(sessionLabel(ls))} 왜 ${VERB[dir]} <span class="pct ${dir==='up'?'up':dir==='down'?'down':'flat'}">${esc(pct)}</span></h3>
-    ${day.length?day.map(x=>card(x,s)).join(''):`<p class="none">왜 ${VN[dir]} 이유를 말하는 소식이 없어요</p>`}</section>
+   ${noPrice?'':`<section class="sec"><h3>${esc(sessionLabel(ls))} 왜 ${VERB[dir]} <span class="pct ${dir==='up'?'up':dir==='down'?'down':'flat'}">${esc(pct)}</span></h3>
+    ${day.length?day.map(x=>card(x,s)).join(''):`<p class="none">왜 ${VN[dir]} 이유를 말하는 소식이 없어요</p>`}</section>`}
   </div>`;
 }
 
@@ -269,6 +270,7 @@ function fitCta(){
 if(window.visualViewport){visualViewport.addEventListener('resize',fitCta);visualViewport.addEventListener('scroll',fitCta);}
 async function show(){
   document.body.classList.remove('adding');
+  document.getElementById('footPrice').hidden=false;
   if(!mine.length){ /* ① 종목 없음 */
     view.innerHTML=center('가진 종목을 추가해 보세요','매일 장이 열리기 1시간 전에<br>내 종목 소식을 호재·악재로 정리해 드려요.','<button class="btn" data-act="add">+ 종목 추가</button>');
     return;
@@ -287,6 +289,7 @@ async function show(){
     if(mine[cur]!==code||!document.contains(body))return;
     const b=(st?.market||'KR')==='KR'?banner(s.asof):''; /* ④ 주말·공휴일: 한국 시장 기준이라 한국 종목만 (미국은 규칙 정해지면) */
     body.innerHTML=renderStock(s,b);
+    document.getElementById('footPrice').hidden=s.lastSession==null; /* 주가 없으면 "주가: …" 빼기 */
   }catch(e){
     if(e instanceof BadKey){badKey();return;}
     if(mine[cur]===code&&document.contains(body))body.innerHTML=FAIL;
