@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>내 종목</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* 모양·색은 02-UX-시안/아침-내종목-견본.html 그대로 (휴대폰 틀·메모·용어 밑줄 뺌) */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17191d);--ink:light-dark(#15171a,#eceef1);--sub:light-dark(#5d636c,#a3a9b2);--line:light-dark(#e6e8ec,#2a2e34);--soft:light-dark(#f5f6f8,#1f2227);--good:light-dark(#e0352b,#ff6b5f);--goodbg:light-dark(#fdecea,#3a1b19);--bad:light-dark(#1f63e0,#6fa0ff);--badbg:light-dark(#e8f0fd,#172340);--unk:light-dark(#6b7280,#a3a9b2);--unkbg:light-dark(#f0f1f3,#25282d)}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;margin:0}
+.app{max-width:480px;margin:0 auto;padding-top:env(safe-area-inset-top,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+.top{padding:14px 20px 12px;border-bottom:1px solid var(--line)}
+.top h1{font-size:24px;line-height:1.2;margin:2px 0 12px;letter-spacing:-.02em}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:7px 14px;font:500 15px "Noto Sans KR",sans-serif;cursor:pointer;min-height:40px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip.add{color:var(--sub);border-style:dashed}
+.stock{padding:16px 20px 8px}
+.shead h2{font-size:20px;margin:0}
+.sector{font-size:13px;color:var(--sub);font-weight:500;margin-left:4px}
+.asof{font-size:13px;color:var(--sub);margin:2px 0 14px}
+.sec{margin-bottom:22px}
+.sec h3{font-size:18px;margin:0 0 10px;letter-spacing:-.01em;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.sec h3 .pct{font-size:18px;white-space:nowrap}
+.up{color:var(--good)}.down{color:var(--bad)}
+.none{font-size:15px;font-weight:700;color:var(--sub);background:var(--soft);border-radius:10px;padding:10px 12px;margin:0 0 10px}
+.empty{font-size:15px;color:var(--sub);border:1px dashed var(--line);border-radius:12px;padding:14px;margin:0}
+.card{border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px}
+.ctop{display:flex;gap:8px;align-items:center;margin-bottom:6px;flex-wrap:wrap}
+.tag{font-size:13px;font-weight:800;border-radius:6px;padding:2px 8px}
+.t-bad{background:var(--badbg);color:var(--bad)}.t-good{background:var(--goodbg);color:var(--good)}.t-unk{background:var(--unkbg);color:var(--unk)}
+.kind{font-size:13px;color:var(--sub);border:1px solid var(--line);border-radius:6px;padding:1px 7px}
+.fc{border-style:dashed;font-weight:700;color:var(--ink)}
+.time{font-size:13px;color:var(--sub);margin-left:auto;white-space:nowrap}
+.card h4{font-size:16px;line-height:1.4;margin:0 0 6px;font-weight:700}
+.why{font-size:15px;margin:0 0 8px}
+.why b{font-weight:700;color:var(--sub);margin-right:6px}
+details.arts summary{font-size:13px;color:var(--sub);cursor:pointer;list-style:none;padding-top:4px}
+details.arts summary::-webkit-details-marker{display:none}
+details.arts summary::after{content:" ›"}
+details.arts[open] summary::after{content:" ⌄"}
+.arts ul{margin:8px 0 0;padding:0;list-style:none;border-top:1px dashed var(--line)}
+.arts li{font-size:13px;padding:6px 0;border-bottom:1px dashed var(--line)}
+.arts li span{color:var(--sub)}
+.arts a{color:inherit}
+.cut{margin:0 0 18px;background:var(--soft);border-radius:12px;padding:12px 14px}
+.cut summary{font-size:14px;color:var(--sub);cursor:pointer}
+.cut p{font-size:13px;color:var(--sub);margin:8px 0 0}
+.cut.plain{font-size:14px;color:var(--sub)}
+.foot{font-size:13px;color:var(--sub);padding:4px 20px calc(22px + env(safe-area-inset-bottom,0px))}
+/* 상태 화면 — 02-UX-시안/상태화면-5개.html */
+.thead{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.done-btn{background:none;border:0;color:var(--ink);font:700 16px "Noto Sans KR",sans-serif;cursor:pointer;min-height:44px;padding:0 4px}
+.center{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:10px;padding:80px 20px;min-height:50vh}
+.center b{font-size:17px}
+.center p{margin:0;color:var(--sub);font-size:15px}
+.btn{background:var(--ink);color:var(--bg);border:0;border-radius:12px;padding:11px 18px;font:700 15px "Noto Sans KR",sans-serif;cursor:pointer;min-height:44px}
+.search{width:100%;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:16px "Noto Sans KR",sans-serif;color:var(--ink);background:var(--bg)}
+.list{padding:6px 20px 16px}
+.item{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--line);padding:10px 0;font-size:15px}
+.item small{color:var(--sub);margin-left:6px;font-size:13px}
+.item .plus{font:500 13px "Noto Sans KR",sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 10px;cursor:pointer;min-height:36px;white-space:nowrap}
+.item .added{font-size:13px;color:var(--sub);white-space:nowrap}
+.note{font-size:13px;color:var(--sub);margin:12px 0 0}
+.banner{font-size:14px;background:var(--soft);border-radius:10px;padding:10px 12px;margin:16px 20px 0}
+</style>
+</head>
+<body>
+<div class="app">
+  <div id="view"></div>
+  <div class="foot">호재·악재는 기사에 나온 이유로만 붙여요. 이유를 못 찾으면 미지수예요. 주가: KRX 통계정보</div>
+</div>
+<script>
+{
+const DATA='../../data/v5/';
+const MARKET='KR';
+const KEY='v5.myStocks.'+MARKET;
+const TL={bad:'악재',good:'호재',unk:'미지수'},TC={bad:'t-bad',good:'t-good',unk:'t-unk'};
+const VERB={up:'올랐을까?',down:'내렸을까?',flat:'그대로였을까?'},VN={up:'올랐는지',down:'내렸는지',flat:'그대로였는지'};
+const DAYW=['그제','어제','오늘'];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const view=document.getElementById('view');
+const WEEK=['일','월','화','수','목','금','토'];
+
+/* 한국 시간(KST) 기준 날짜·시각 */
+const kst=iso=>{const t=Date.parse(iso);if(isNaN(t))return null;const d=new Date(t+9*3600e3);return {t,day:Math.floor((t+9*3600e3)/864e5),wd:d.getUTCDay(),hh:String(d.getUTCHours()).padStart(2,'0'),mm:String(d.getUTCMinutes()).padStart(2,'0'),m:d.getUTCMonth()+1,d:d.getUTCDate()};};
+const now=()=>kst(new Date().toISOString());
+const relDay=(k,base)=>{const diff=base-k.day;return diff>=0&&diff<=2?DAYW[2-diff]:`${k.m}/${k.d}`;};
+const timeLabel=(first,asof)=>{const k=kst(first),a=kst(asof);if(!k||!a)return '';return `${relDay(k,a.day)} ${k.hh}:${k.mm}`;};
+/* 오늘이면 "오늘", 아니면 요일 ("금요일 08:00 기준", 상태화면 ④) */
+const asofLabel=asof=>{const a=kst(asof);if(!a)return '';const n=now();const d=a.day===n.day?'오늘':n.day-a.day<7?WEEK[a.wd]+'요일':`${a.m}/${a.d}`;return `${d} ${a.hh}:${a.mm} 기준`;};
+/* 주말·공휴일 띠: asof가 오늘이 아닐 때. 공휴일 목록이 아직 없어 토·일만 */
+const HOLIDAYS=new Set(); /* TODO 공휴일 목록 ('YYYY-MM-DD'): 기획 결정 뒤 */
+const ymd=k=>`${new Date(k.day*864e5).toISOString().slice(0,10)}`;
+const isOff=k=>k.wd===0||k.wd===6||HOLIDAYS.has(ymd(k));
+function banner(asof){
+  const a=kst(asof),n=now();
+  if(!a||a.day===n.day)return '';
+  if(n.wd===0||n.wd===6)return '주말엔 장이 쉬어요. 다음 업데이트는 월요일 08:00이에요';
+  if(HOLIDAYS.has(ymd(n))){
+    let d=n.day+1;while(isOff(kst(new Date(d*864e5-9*3600e3).toISOString())))d++;
+    return `오늘은 장이 쉬어요. 다음 업데이트는 ${WEEK[new Date(d*864e5).getUTCDay()]}요일 08:00이에요`;
+  }
+  return '';
+}
+
+/* 4장 정렬. first 없는 소식은 같은 태그 안에서 맨 뒤 */
+const tv=x=>{const t=Date.parse(x.first);return isNaN(t)?-Infinity:t;};
+const byTime=(a,b)=>tv(b)-tv(a)||0;
+const sortFresh=a=>a.slice().sort((x,y)=>((x.tag==='unk')-(y.tag==='unk'))||byTime(x,y));
+function sortDay(a,dir){
+  const rk=dir==='up'?{good:1,bad:2,unk:3}:dir==='down'?{bad:1,good:2,unk:3}:{good:1,bad:1,unk:3};
+  const r=x=>x.top&&x.tag!=='unk'?0:(rk[x.tag]??3);
+  return a.slice().sort((x,y)=>(r(x)-r(y))||byTime(x,y));
+}
+
+const safeUrl=u=>/^https?:\/\//i.test(u||'')?u:null;
+function card(x,s){
+  const src=x.sources||[];
+  const outlets=new Set(src.map(a=>a.outlet)).size;
+  const kind=x.kind==='plan'?'<span class="kind fc">예정</span>':x.kind==='forecast'?'<span class="kind fc">전망</span>':'';
+  const sec=x.sectorNews?`<span class="kind">${esc(s.sector)} 업종</span>`:'';
+  const tm=timeLabel(x.first,s.asof);
+  return `<div class="card">
+  <div class="ctop"><span class="tag ${TC[x.tag]||'t-unk'}">${TL[x.tag]||'미지수'}</span>${kind}${sec}${tm?`<span class="time">${esc(tm)}</span>`:''}</div>
+  <h4>${esc(x.title)}</h4>
+  <p class="why"><b>→</b>${esc(x.why)}</p>
+  ${src.length?`<details class="arts"><summary>출처 ${esc(src[0].outlet)}${outlets>1?` 외 ${outlets-1}곳`:''}</summary>
+  <ul>${src.map(a=>{const u=safeUrl(a.url);return `<li>${u?`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(a.title)}</a>`:esc(a.title)} <span>· ${esc(a.outlet)}</span></li>`;}).join('')}</ul></details>`:''}</div>`;
+}
+
+function renderStock(s){
+  const ls=s.lastSession||{},dir=VERB[ls.dir]?ls.dir:'flat';
+  const pct=typeof ls.flucRt==='number'?`${ls.flucRt>0?'+':''}${ls.flucRt.toFixed(2)}%`:'';
+  const fresh=sortFresh(s.fresh||[]),day=sortDay(s.day||[],dir);
+  const cut=s.cut>0?(s.cutWhat?`<details class="cut"><summary>주가와 상관없어서 뺀 기사 ${s.cut}건</summary><p>${esc(s.cutWhat)}</p></details>`:`<div class="cut plain">주가와 상관없어서 뺀 기사 ${s.cut}건</div>`):'';
+  return `<div class="stock">
+   <div class="shead"><h2>${esc(s.name)}<span class="sector">${esc(s.sector)}</span></h2></div>
+   <div class="asof">${esc(asofLabel(s.asof))}</div>
+   <section class="sec"><h3>새로운 소식</h3>
+    ${fresh.length?fresh.map(x=>card(x,s)).join(''):'<p class="empty">장이 끝난 뒤 새로 나온 소식이 없어요</p>'}</section>
+   <section class="sec"><h3>${esc(ls.label||'')} 왜 ${VERB[dir]} <span class="pct ${dir==='up'?'up':dir==='down'?'down':''}">${esc(pct)}</span></h3>
+    ${day.length?day.map(x=>card(x,s)).join(''):`<p class="none">왜 ${VN[dir]} 이유를 말하는 소식이 없어요</p>`}</section>
+   ${cut}
+  </div>`;
+}
+
+/* 내 종목 = localStorage (index에 있는 코드만) */
+let index=[],mine=[],cur=0;
+const load=()=>{try{const v=JSON.parse(localStorage.getItem(KEY));return Array.isArray(v)?v:[];}catch{return [];}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(mine));}catch{}};
+
+const stockOf=c=>index.find(x=>x.code===c);
+const center=(b,p,btn)=>`<div class="center"><b>${esc(b)}</b>${p?`<p>${p}</p>`:''}${btn||''}</div>`;
+const FAIL=center('소식을 불러오지 못했어요','잠시 뒤 다시 열어 주세요'); /* 기획 짐작 문구 */
+
+/* 내 종목 화면 */
+async function show(){
+  if(!mine.length){ /* ① 종목 없음 */
+    view.innerHTML=`<div class="top"><h1>내 종목</h1></div>`
+     +center('가진 종목을 추가해 보세요','매일 장이 열리기 1시간 전에<br>내 종목 소식을 호재·악재로 정리해 드려요','<button class="btn" data-act="add">+ 종목 추가</button>');
+    return;
+  }
+  if(cur>=mine.length)cur=0;
+  const chips=mine.map((c,i)=>`<button class="chip" aria-pressed="${i===cur}" data-i="${i}">${esc(stockOf(c)?.name||c)}</button>`).join('')
+   +'<button class="chip add" data-act="add">+ 종목</button>';
+  view.innerHTML=`<div class="top"><h1>내 종목</h1><div class="chips">${chips}</div></div><div id="body"></div>`;
+  const body=document.getElementById('body'),code=mine[cur],st=stockOf(code);
+  if(st&&st.ready===false){ /* ⑤ 정리 실패: 지난 정리는 안 보여 줌 */
+    body.innerHTML=center(`오늘은 ${st.name} 소식을 정리하지 못했어요`,'내일 08:00 업데이트에서 다시 정리해요');
+    return;
+  }
+  try{
+    const r=await fetch(DATA+encodeURIComponent(code)+'.json',{cache:'no-cache'});
+    if(!r.ok)throw new Error(r.status);
+    const s=await r.json();
+    if(mine[cur]!==code||!document.contains(body))return;
+    const b=banner(s.asof); /* ④ 주말·공휴일 */
+    body.innerHTML=(b?`<div class="banner">${esc(b)}</div>`:'')+renderStock(s);
+  }catch(e){
+    if(mine[cur]===code&&document.contains(body))body.innerHTML=FAIL;
+  }
+}
+
+/* ② 종목 추가 화면: index의 name·aliases로 찾기 */
+const norm=s=>String(s||'').toLowerCase().replace(/\s+/g,'');
+function showAdd(){
+  view.innerHTML=`<div class="top"><div class="thead"><h1>종목 추가</h1><button class="done-btn" data-act="done">완료</button></div>
+   <input class="search" id="q" type="search" placeholder="종목 이름" aria-label="종목 이름으로 찾기" autocomplete="off"></div>
+   <div class="list"><div id="items"></div><p class="note">찾는 종목이 없나요? 지금은 정해진 목록 안에서만 고를 수 있어요</p></div>`;
+  const q=document.getElementById('q');
+  q.addEventListener('input',renderItems);
+  renderItems();
+  q.focus();
+}
+function renderItems(){
+  const q=norm(document.getElementById('q')?.value);
+  const hit=index.filter(x=>!q||[x.name,...(x.aliases||[])].some(n=>norm(n).includes(q)));
+  document.getElementById('items').innerHTML=hit.map(x=>`<div class="item"><span>${esc(x.name)}<small>${esc(x.sector)}</small></span>${mine.includes(x.code)?'<span class="added">추가됨</span>':`<button class="plus" data-code="${esc(x.code)}">+ 추가</button>`}</div>`).join('');
+}
+
+view.addEventListener('click',e=>{
+  const t=e.target.closest('[data-i],[data-act],[data-code]');if(!t)return;
+  if(t.dataset.i!=null){cur=+t.dataset.i;show();}
+  else if(t.dataset.act==='add')showAdd();
+  else if(t.dataset.act==='done')show();
+  else if(t.dataset.code){mine.push(t.dataset.code);save();cur=mine.length-1;renderItems();}
+});
+
+(async()=>{
+  try{
+    const r=await fetch(DATA+'index-'+MARKET+'.json',{cache:'no-cache'});
+    if(!r.ok)throw new Error(r.status);
+    index=(await r.json()).stocks||[];
+  }catch(e){
+    view.innerHTML=`<div class="top"><h1>내 종목</h1></div>`+FAIL; /* 목록을 못 읽으면 저장된 내 종목은 그대로 둠 */
+    return;
+  }
+  const ok=new Set(index.map(x=>x.code));
+  mine=load().filter(c=>ok.has(c));
+  save();
+  show();
+})();
+}
+</script>
+</body>
+</html>
