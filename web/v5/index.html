@@ -91,6 +91,8 @@ const now=()=>kst(new Date().toISOString());
 const dateTime=k=>`${k.m}.${k.d}(${WEEK[k.wd]}) ${k.hh}:${k.mm}`;
 const timeLabel=first=>{const k=kst(first);return k?dateTime(k):'';};
 /* 00-방향 3-5-1: "어제·오늘" 대신 숫자 날짜와 요일, 한국 시간 (예 12.1(화) 17:45) */
+/* 00-방향 3-10-1: 아래 칸 제목 날짜 = lastSession.date(YYYY-MM-DD) → "12월 1일 화요일" (그 거래일의 날짜 그대로) */
+const sessionLabel=ls=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(ls.date||'');if(!m)return ls.label||'';const wd=new Date(Date.UTC(+m[1],+m[2]-1,+m[3])).getUTCDay();return `${+m[2]}월 ${+m[3]}일 ${WEEK[wd]}요일`;};
 const asofLabel=asof=>{const a=kst(asof);return a?`${dateTime(a)} 기준`:'';};
 /* 주말·공휴일 띠: asof가 오늘이 아닐 때 (토·일 + HOLIDAYS) */
 /* 평일 휴장일 (KRX). 12/2 사용자: 우선 이번 달만. 1/1은 12/31 띠의 "다음 업데이트" 요일 계산용. 해마다 직접 고침 */
@@ -142,7 +144,7 @@ function renderStock(s){
    <div class="asof">${esc(asofLabel(s.asof))}</div>
    <section class="sec"><h3>새로운 소식</h3>
     ${fresh.length?fresh.map(x=>card(x,s)).join(''):'<p class="empty">장이 끝난 뒤 새로 나온 소식이 없어요</p>'}</section>
-   <section class="sec"><h3>${esc(ls.label||'')} 왜 ${VERB[dir]} <span class="pct ${dir==='up'?'up':dir==='down'?'down':''}">${esc(pct)}</span></h3>
+   <section class="sec"><h3>${esc(sessionLabel(ls))} 왜 ${VERB[dir]} <span class="pct ${dir==='up'?'up':dir==='down'?'down':''}">${esc(pct)}</span></h3>
     ${day.length?day.map(x=>card(x,s)).join(''):`<p class="none">왜 ${VN[dir]} 이유를 말하는 소식이 없어요</p>`}</section>
   </div>`;
 }
