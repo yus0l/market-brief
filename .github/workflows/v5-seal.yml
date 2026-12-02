@@ -4,6 +4,9 @@
 # 회차 기록: 비공개 저장소 stats/runs.jsonl에 한 줄씩 (모으기 시간·기사 수·정리 시간·종목 성공 수)
 name: v5-seal
 on:
+  schedule:
+    - cron: "50 22 * * 0-4"   # 한국 월~금 07:50 → 08:00 업데이트
+    - cron: "20 13 * * 2-6"   # 한국 화~토 22:20 → 22:30 업데이트 (미국 겨울)
   workflow_dispatch:
     inputs: { wait_market: { description: "기다릴 시장 KR/US (비우면 안 기다림)", required: false, default: "" } }
 permissions: { contents: read, actions: write }
@@ -12,6 +15,7 @@ jobs:
   seal:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env: { WM: "${{ inputs.wait_market || (github.event.schedule == '50 22 * * 0-4' && 'KR') || (github.event.schedule == '20 13 * * 2-6' && 'US') || '' }}" }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
@@ -20,8 +24,8 @@ jobs:
         with: { python-version: "3.12" }
       - run: pip install -q cryptography
       - name: 정리 끝 기다리기
-        if: inputs.wait_market != ''
-        env: { MK: "${{ inputs.wait_market }}" }
+        if: env.WM != ''
+        env: { MK: "${{ env.WM }}" }
         run: |
           d=$(python3 -c "import sys,datetime as t;sys.path.insert(0,'pipeline/v5');import window as w;print(w.of('$MK',t.datetime.now(w.KST))['date'])")
           for i in $(seq 40); do git -C data pull -q; [ -f "data/$MK/$d/done.json" ] && exit 0; sleep 30; done
@@ -41,8 +45,8 @@ jobs:
       - env: { GH_TOKEN: "${{ github.token }}" }
         run: gh workflow run daily.yml -R "$GITHUB_REPOSITORY"
       - name: 회차 기록
-        if: inputs.wait_market != ''
-        env: { MK: "${{ inputs.wait_market }}" }
+        if: env.WM != ''
+        env: { MK: "${{ env.WM }}" }
         run: |
           dir=$(grep "/$MK/" built.txt); mkdir -p data/stats; python3 pipeline/v5/runlog.py "$dir" >> data/stats/runs.jsonl
           tail -1 data/stats/runs.jsonl
