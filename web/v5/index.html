@@ -282,7 +282,7 @@ function card(x,s,mini,nw,bare){
 }
 /* 00-방향 3-26 / 09-컴포넌트 12: "오늘은 어떻게 될까?" = 카드 하나 안에 행. 3-25(중립·해설 안 보임) 그대로 */
 const artList=src=>`<ul class="alist">${src.map(a=>{const u=safeUrl(a.url);return `<li>${u?`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(a.title)}</a>`:esc(a.title)} <span>· ${esc(a.outlet)}</span></li>`;}).join('')}</ul>`;
-/* 00-방향 3-28 / 09-컴포넌트 14: 소식 종류 아이콘 ("오늘은 어떻게 될까?" 행만). kind가 없거나 모르는 값이면 other(신문)
+/* 00-방향 3-28 / 09-컴포넌트 14: 소식 종류 아이콘 ("오늘은 어떻게 될까?" 행만). 카드의 topic을 읽음(kind는 예정/전망). topic이 없거나 모르는 값이면 other(신문)
    아이콘: Lucide (lucide-static 1.86.0) — ISC License, Copyright (c) 2026 Lucide Icons and Contributors. https://lucide.dev */
 const KIND_ICON={
   earnings:'<path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>',
@@ -301,7 +301,7 @@ function frow(x){
   const src=x.sources||[],outlets=new Set(src.map(a=>a.outlet)).size;
   const srcText=src.length?`${src[0].outlet}${outlets>1?` 외 ${outlets-1}곳`:''}`:'';
   const tt=timeTag(x.first),tag=TL[x.tag]||'중립';
-  const inner=`${kindIcon(x.kind)}<span class="ft"><span class="fh">${esc(x.title)}</span>${srcText||tt?`<span class="fs">${esc(srcText)}${srcText&&tt?SEP:''}${tt}</span>`:''}</span><span class="tag ftag ${TC[x.tag]||'t-unk'}">${tag}</span>`;
+  const inner=`${kindIcon(x.topic)}<span class="ft"><span class="fh">${esc(x.title)}</span>${srcText||tt?`<span class="fs">${esc(srcText)}${srcText&&tt?SEP:''}${tt}</span>`:''}</span><span class="tag ftag ${TC[x.tag]||'t-unk'}">${tag}</span>`;
   /* 행을 누르면 그 아래로 기사 목록, 다시 누르면 접힘. 기사가 없으면 누를 수 없는 행 */
   return src.length?`<details class="frow"><summary>${inner}</summary>${artList(src)}</details>`:`<div class="frow"><div class="fsum">${inner}</div></div>`;
 }
