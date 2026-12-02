@@ -85,7 +85,9 @@ body.adding .app{padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))} /*
 .center .icon{color:var(--sub);margin-bottom:4px}
 .center p{margin:0;color:var(--sub);font-size:15px}
 .btn{background:var(--ink);color:var(--card);border:0;border-radius:12px;padding:11px 18px;font:700 15px var(--font);cursor:pointer;min-height:44px}
-.search{box-sizing:border-box;width:100%;height:56px;border:0;border-radius:12px;padding:0 12px;font:16px/normal var(--font);-webkit-appearance:none;appearance:none;color:var(--ink);background:var(--card)}
+.sbox{position:relative} /* 검색칸 왼쪽 돋보기: 왼쪽 12 · 아이콘 20 · 글자까지 8 (12/2 사용자) */
+.sicon{position:absolute;left:12px;top:50%;width:20px;height:20px;margin-top:-10px;color:var(--sub);pointer-events:none}
+.search{box-sizing:border-box;width:100%;height:56px;border:0;border-radius:12px;padding:0 12px 0 40px;font:16px/normal var(--font);-webkit-appearance:none;appearance:none;color:var(--ink);background:var(--card)}
 .list{padding:6px 20px 16px}
 .item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;font-size:15px}
 .item>span:first-child{font-weight:600} /* 회사 이름 600 (12/2 사용자) */
@@ -296,7 +298,7 @@ function showAdd(){
   view.innerHTML=`<div class="add"><div class="nav"><button class="back" data-act="done" aria-label="뒤로"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h1>종목 추가</h1></div><div class="top">
    <h2 class="pick-h">내 종목</h2>
    <div class="chips picked" id="picked"></div>
-   <input class="search" id="q" type="search" placeholder="종목 이름" aria-label="종목 이름으로 찾기" autocomplete="off"></div>
+   <div class="sbox"><svg class="sicon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="5.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M13 13l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><input class="search" id="q" type="search" placeholder="종목 이름" aria-label="종목 이름으로 찾기" autocomplete="off"></div></div>
    <div class="list${GRID?' grid-on':''}"><div class="${GRID?'grid':''}" id="items"></div><p class="note">찾는 종목이 없나요? 지금은 정해진 목록 안에서만 고를 수 있어요.</p></div>
    <div class="cta-bar" id="ctaBar"><button class="cta" data-act="done">완료</button></div></div>`;
   fitCta();
