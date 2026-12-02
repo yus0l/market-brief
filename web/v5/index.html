@@ -159,11 +159,11 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(mine));}catch{}};
 
 const stockOf=c=>index.find(x=>x.code===c);
 const center=(b,p,btn,icon)=>`<div class="center">${icon||''}<b>${esc(b)}</b>${p?`<p>${p}</p>`:''}${btn||''}</div>`;
-const FAIL=center('소식을 불러오지 못했어요','잠시 뒤 다시 열어 주세요'); /* 기획 짐작 문구 */
+const FAIL=center('소식을 불러오지 못했어요','잠시 뒤 다시 열어 주세요.'); /* 기획 짐작 문구 */
 const full=html=>`<div class="top"><h1>내 종목</h1></div>`+html;
 const KEYICON='<svg class="icon" width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3 20 3"/><path d="m16 7 3 3"/><path d="m18.5 4.5 2 2"/></svg>';
 const NOKEY=center('받은 링크로 열어 주세요','이 서비스는 함께 쓰는 사람에게 받은<br>링크로만 들어올 수 있어요.','',KEYICON); /* ⑥ 열쇠 아이콘 (12/2 사용자) */
-const BADKEY=center('링크가 바뀌었어요','링크를 보내 준 사람에게<br>새 링크를 받아 주세요'); /* ⑦ */
+const BADKEY=center('링크가 바뀌었어요','링크를 보내 준 사람에게<br>새 링크를 받아 주세요.'); /* ⑦ */
 
 /* 잠금 (사용자 결정 D, 12/2 서버와 확정): 링크 = 주소#열쇠 (32바이트 b64url, 43자)
    파일 경로는 그대로, 내용 = {"v":1,"alg":"A256GCM","iv":b64url(12바이트),"ct":b64url(암호문+태그)}, AAD 없음 */
@@ -195,7 +195,7 @@ function badKey(){ /* ⑦: 저장된 열쇠만 지우고 내 종목은 그대로
 async function show(){
   if(!mine.length){ /* ① 종목 없음 */
     view.innerHTML=`<div class="top"><h1>내 종목</h1></div>`
-     +center('가진 종목을 추가해 보세요','매일 장이 열리기 1시간 전에<br>내 종목 소식을 호재·악재로 정리해 드려요','<button class="btn" data-act="add">+ 종목 추가</button>');
+     +center('가진 종목을 추가해 보세요','매일 장이 열리기 1시간 전에<br>내 종목 소식을 호재·악재로 정리해 드려요.','<button class="btn" data-act="add">+ 종목 추가</button>');
     return;
   }
   if(cur>=mine.length)cur=0;
@@ -204,7 +204,7 @@ async function show(){
   view.innerHTML=`<div class="top"><h1>내 종목</h1><div class="chips">${chips}</div></div><div id="body"></div>`;
   const body=document.getElementById('body'),code=mine[cur],st=stockOf(code);
   if(st&&st.ready===false){ /* ⑤ 정리 실패: 지난 정리는 안 보여 줌 */
-    body.innerHTML=center(`오늘은 ${st.name} 소식을 정리하지 못했어요`,'내일 08:00 업데이트에서 다시 정리해요');
+    body.innerHTML=center(`오늘은 ${st.name} 소식을 정리하지 못했어요`,'내일 08:00 업데이트에서 다시 정리해요.');
     return;
   }
   try{
@@ -224,7 +224,7 @@ function showAdd(){
   view.innerHTML=`<div class="top"><div class="thead"><h1>종목 추가</h1><button class="done-btn" data-act="done">완료</button></div>
    <div class="chips picked" id="picked"></div>
    <input class="search" id="q" type="search" placeholder="종목 이름" aria-label="종목 이름으로 찾기" autocomplete="off"></div>
-   <div class="list"><div id="items"></div><p class="note">찾는 종목이 없나요? 지금은 정해진 목록 안에서만 고를 수 있어요</p></div>`;
+   <div class="list"><div id="items"></div><p class="note">찾는 종목이 없나요? 지금은 정해진 목록 안에서만 고를 수 있어요.</p></div>`;
   const q=document.getElementById('q');
   q.addEventListener('input',renderItems);
   renderItems();
