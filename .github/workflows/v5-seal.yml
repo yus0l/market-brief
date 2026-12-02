@@ -49,6 +49,8 @@ jobs:
         run: |
           dir=$(grep "/$MK/" built.txt); mkdir -p data/stats; python3 pipeline/v5/runlog.py "$dir" >> data/stats/runs.jsonl
           tail -1 data/stats/runs.jsonl
+          prev=$(ls -d data/$MK/*/out 2>/dev/null | sort | grep -v "^$dir/" | tail -1 | xargs -r dirname)
+          [ -n "$prev" ] && python3 pipeline/v5/verify_impact.py "$dir" "$prev" >> data/stats/impact.jsonl || true   # big 카드 채점 (2주, 12/3 기획)
           mkdir -p "$dir/out" && cp plain/index-$MK.json "$dir/out/" && for c in $(python3 -c "import json;print(*[s['code'] for s in json.load(open('plain/index-$MK.json'))['stocks'] if s['ready']])"); do cp "plain/$c.json" "$dir/out/"; done   # 검수용 평문 결과는 비공개 저장소에만
           cd data && git config user.name collect-bot && git config user.email collect-bot@users.noreply.github.com
           git add stats "$dir/out" && git commit -qm "회차 기록 $dir" && for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 5; done
