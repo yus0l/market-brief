@@ -219,11 +219,12 @@ function card(x,s,mini){
   const src=x.sources||[];
   const outlets=new Set(src.map(a=>a.outlet)).size;
   const kind=x.kind==='plan'?'<span class="kind">예정</span>':x.kind==='forecast'?'<span class="kind">전망</span>':'';
-  const sec=x.sectorNews?`<span class="kind">${esc(s.sector)} 업종</span>`:'';
+  const us=x.origin==='us'; /* 00-방향 I-2: 미국 소식이면 "○○ 업종" 대신 "미국", 태그 바로 뒤 */
+  const sec=!us&&x.sectorNews?`<span class="kind">${esc(s.sector)} 업종</span>`:'';
   const srcText=src.length?`${src[0].outlet}${outlets>1?` 외 ${outlets-1}곳`:''}`:'';
   /* 출처 줄 = "{매체}・{시각} ›" 하나의 펼치기 버튼, 읽기용 "출처 매일경제 외 2곳, 10시간 전" (09-컴포넌트 3) */
   const tt=timeTag(x.first),rel=relTime(x.first),line=`${esc(srcText)}${srcText&&tt?'<span class="vbar" aria-hidden="true"></span>':''}${tt}`; /* 가운뎃점 → 세로선, 한쪽만 있으면 선 없음 (12/2 사용자) */
-  const head=`<div class="ctop"><span class="tag ${TC[x.tag]||'t-unk'}">${TL[x.tag]||'중립'}</span>${kind}${sec}</div>
+  const head=`<div class="ctop"><span class="tag ${TC[x.tag]||'t-unk'}">${TL[x.tag]||'중립'}</span>${us?'<span class="kind">미국</span>':''}${kind}${sec}</div>
   <h4>${esc(x.title)}</h4>`;
   /* 작은 카드: 배지·제목만, 누르면 그 카드만 해설·출처까지 펼침 */
   return `${mini?`<details class="card mini"><summary class="mhead">${head}</summary>`:`<div class="card">${head}`}
