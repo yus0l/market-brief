@@ -8,7 +8,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
 /* 모양·색은 02-UX-시안/아침-내종목-견본.html 그대로 (휴대폰 틀·메모·용어 밑줄 뺌) */
-:root{color-scheme:light dark;--bg:light-dark(#fff,#17191d);--ink:light-dark(#15171a,#eceef1);--sub:light-dark(#5d636c,#a3a9b2);--line:light-dark(#e6e8ec,#2a2e34);--soft:light-dark(#f5f6f8,#1f2227);--good:light-dark(#e0352b,#ff6b5f);--goodbg:light-dark(#fdecea,#3a1b19);--bad:light-dark(#1f63e0,#6fa0ff);--badbg:light-dark(#e8f0fd,#172340);--unk:light-dark(#6b7280,#a3a9b2);--unkbg:light-dark(#f0f1f3,#25282d)}
+:root{color-scheme:light;--bg:#fff;--ink:#15171a;--sub:#5d636c;--line:#e6e8ec;--soft:#f5f6f8;--good:#e0352b;--goodbg:#fdecea;--bad:#1f63e0;--badbg:#e8f0fd;--unk:#6b7280;--unkbg:#f0f1f3}
 *{box-sizing:border-box;min-width:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;margin:0}
 .app{max-width:480px;margin:0 auto;padding-top:env(safe-area-inset-top,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
@@ -46,10 +46,6 @@ details.arts[open] summary::after{content:" ⌄"}
 .arts li{font-size:13px;padding:6px 0;border-bottom:1px dashed var(--line)}
 .arts li span{color:var(--sub)}
 .arts a{color:inherit}
-.cut{margin:0 0 18px;background:var(--soft);border-radius:12px;padding:12px 14px}
-.cut summary{font-size:14px;color:var(--sub);cursor:pointer}
-.cut p{font-size:13px;color:var(--sub);margin:8px 0 0}
-.cut.plain{font-size:14px;color:var(--sub)}
 .foot{font-size:13px;color:var(--sub);padding:4px 20px calc(22px + env(safe-area-inset-bottom,0px))}
 /* 상태 화면 — 02-UX-시안/상태화면-5개.html */
 .thead{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
@@ -139,7 +135,6 @@ function renderStock(s){
   const ls=s.lastSession||{},dir=VERB[ls.dir]?ls.dir:'flat';
   const pct=typeof ls.flucRt==='number'?`${ls.flucRt>0?'+':''}${ls.flucRt.toFixed(2)}%`:'';
   const fresh=sortFresh(s.fresh||[]),day=sortDay(s.day||[],dir);
-  const cut=s.cut>0?(s.cutWhat?`<details class="cut"><summary>주가와 상관없어서 뺀 기사 ${s.cut}건</summary><p>${esc(s.cutWhat)}</p></details>`:`<div class="cut plain">주가와 상관없어서 뺀 기사 ${s.cut}건</div>`):'';
   return `<div class="stock">
    <div class="shead"><h2>${esc(s.name)}<span class="sector">${esc(s.sector)}</span></h2></div>
    <div class="asof">${esc(asofLabel(s.asof))}</div>
@@ -147,7 +142,6 @@ function renderStock(s){
     ${fresh.length?fresh.map(x=>card(x,s)).join(''):'<p class="empty">장이 끝난 뒤 새로 나온 소식이 없어요</p>'}</section>
    <section class="sec"><h3>${esc(ls.label||'')} 왜 ${VERB[dir]} <span class="pct ${dir==='up'?'up':dir==='down'?'down':''}">${esc(pct)}</span></h3>
     ${day.length?day.map(x=>card(x,s)).join(''):`<p class="none">왜 ${VN[dir]} 이유를 말하는 소식이 없어요</p>`}</section>
-   ${cut}
   </div>`;
 }
 
