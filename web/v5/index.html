@@ -59,8 +59,8 @@ details.arts summary,.srcline{font-size:13px;color:var(--sub);cursor:pointer;lis
 details.arts summary::-webkit-details-marker{display:none}
 details.arts summary::after{content:" ›"}
 details.arts[open] summary::after{content:" ⌄"}
-.arts ul{margin:8px 0 0;padding:0;list-style:none;border-top:1px dashed var(--line)}
-.arts li{font-size:13px;padding:6px 0;border-bottom:1px dashed var(--line)}
+.arts ul{margin:8px 0 0;padding:0;list-style:none} /* 기사 목록: 선 없이 여백으로만 (12/2 사용자) */
+.arts li{font-size:13px;padding:6px 0}
 .arts li span{color:var(--sub)}
 .arts a{color:inherit}
 .foot{font-size:13px;color:var(--sub);padding:4px 20px calc(22px + env(safe-area-inset-bottom,0px))}
