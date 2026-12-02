@@ -91,11 +91,11 @@ body.adding .app{padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))} /*
 .sicon{position:absolute;left:12px;top:50%;width:20px;height:20px;margin-top:-10px;color:var(--sub);pointer-events:none}
 .search{box-sizing:border-box;width:100%;height:56px;border:0;border-radius:12px;padding:0 12px 0 40px;font:16px/normal var(--font);-webkit-appearance:none;appearance:none;color:var(--ink);background:var(--card)}
 .list{padding:6px 20px 16px}
-.item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;font-size:15px}
+.item{display:flex;width:100%;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;font:15px/1.55 var(--font);color:var(--ink);background:none;border:0;text-align:left;cursor:pointer} /* 줄 전체가 넣기/빼기 (12/2 사용자) */
+.item .ck{flex:none;width:20px;height:20px} /* 체크 자리 너비 늘 유지 */
+.item .ck svg{display:block;width:20px;height:20px}
 .item>span:first-child{font-weight:600} /* 회사 이름 600 (12/2 사용자) */
 .item small{color:var(--sub);margin-left:6px;font-size:13px;font-weight:400}
-.item .plus{font:500 13px var(--font);color:var(--ink);background:#F2F2F7;border:0;border-radius:8px;padding:6px 10px;cursor:pointer;min-height:36px;white-space:nowrap}
-.item .added{font-size:13px;color:var(--sub);white-space:nowrap}
 /* 꺼 둠: 종목 목록 3열 카드 그리드, 카드 전체가 넣기/빼기 (09-컴포넌트 6). JS의 GRID=true로 켬 */
 .list.grid-on{padding:6px 16px 16px}
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
@@ -291,6 +291,7 @@ async function show(){
 
 /* ② 종목 추가 화면: index의 name·aliases로 찾기 */
 const GRID=false; /* 종목 목록: false = 줄 목록(지금), true = 3열 카드 그리드 (12/2 사용자, 그리드는 꺼 둠) */
+const ROWCHECK='<svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M4.5 10.5l3.5 3.5 7.5-8" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const CHECK='<svg class="ok" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><path d="M4 9.5l3.2 3L14 5.5" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const XICON='<svg class="ic" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><path d="M5 5l8 8M13 5l-8 8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
 const norm=s=>String(s||'').toLowerCase().replace(/\s+/g,'');
@@ -319,7 +320,7 @@ function renderItems(){
   const hit=index.filter(x=>!q||[x.name,...(x.aliases||[])].some(n=>norm(n).includes(q)));
   document.getElementById('items').innerHTML=GRID
     ?hit.map(x=>{const on=mine.includes(x.code);return `<button class="tile" data-tog="${esc(x.code)}" aria-pressed="${on}" aria-label="${esc(x.name)}"><b>${esc(x.name)}</b><small>${esc(x.sector)}</small>${on?CHECK:''}</button>`;}).join('')
-    :hit.map(x=>`<div class="item"><span>${esc(x.name)}</span>${mine.includes(x.code)?'<span class="added">추가됨</span>':`<button class="plus" data-tog="${esc(x.code)}">+ 추가</button>`}</div>`).join('');
+    :hit.map(x=>{const on=mine.includes(x.code);return `<button class="item" data-tog="${esc(x.code)}" aria-pressed="${on}" aria-label="${esc(x.name)}"><span>${esc(x.name)}</span><span class="ck">${on?ROWCHECK:''}</span></button>`;}).join('');
   /* 고른 종목 칩 "이름 ×" — × 누르면 빠짐 */
   document.getElementById('picked').innerHTML=mine.map(c=>{const n=stockOf(c)?.name||c;return `<button class="chip on trailing${IMG_CHIP?' has-img':''}" data-rm="${esc(c)}" aria-label="${esc(n)} 빼기">${IMG_CHIP?chipFace(n):chipText(n)}${XICON}</button>`;}).join('')||'<p class="pick-empty">아래에서 종목을 골라 주세요</p>';
   syncCta();
