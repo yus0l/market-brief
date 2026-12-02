@@ -1,7 +1,7 @@
 # v5 결과 만들기·잠그기 → Pages 배포 (매일 운영 설계 12/2 승인 · 결정 D)
 # 비공개 저장소 market-brief-data에서 시장마다 가장 최근 done.json이 있는 날짜 폴더 → build.py(코드) → seal.py(V5_PAGE_KEY) → artifact v5-sealed → deploy-pages
 # wait_market을 주면 그 시장 오늘 done.json을 최대 20분 기다림. 끝내 없으면 실패로 끝냄 → 배포는 지난 결과 그대로 (08-정리규칙 1장)
-# 회차 기록: 비공개 저장소 stats/runs.jsonl에 한 줄씩 (모으기 시간·기사 수·정리 시간·종목 성공 수)
+# 회차 기록: 비공개 저장소 stats/runs.jsonl에 한 줄씩 (모으기 시간·기사 수·정리 시간·종목 성공 수) + 검수용 평문 결과 {시장}/{날짜}/out/
 name: v5-seal
 on:
   schedule:
@@ -50,5 +50,6 @@ jobs:
         run: |
           dir=$(grep "/$MK/" built.txt); mkdir -p data/stats; python3 pipeline/v5/runlog.py "$dir" >> data/stats/runs.jsonl
           tail -1 data/stats/runs.jsonl
+          mkdir -p "$dir/out" && cp plain/index-$MK.json "$dir/out/" && for c in $(python3 -c "import json;print(*[s['code'] for s in json.load(open('plain/index-$MK.json'))['stocks'] if s['ready']])"); do cp "plain/$c.json" "$dir/out/"; done   # 검수용 평문 결과는 비공개 저장소에만
           cd data && git config user.name collect-bot && git config user.email collect-bot@users.noreply.github.com
-          git add stats && git commit -qm "회차 기록 $dir" && for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 5; done
+          git add stats "$dir/out" && git commit -qm "회차 기록 $dir" && for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 5; done
