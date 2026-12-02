@@ -16,7 +16,7 @@ def fetch(url, headers=None, gap=GAP):
         try:
             with urllib.request.urlopen(urllib.request.Request(url, headers=headers or {"User-Agent": UA}), timeout=30) as r:
                 return r.read().decode("utf-8", "replace"), None
-        except (urllib.error.URLError, socket.timeout, ConnectionError, TimeoutError) as e:
+        except Exception as e:
             err = getattr(e, "code", None) or type(e).__name__
     return None, str(err)
 def gnews(q, ko):
@@ -31,14 +31,14 @@ def gnews(q, ko):
                     "time": parsedate_to_datetime(it.findtext("pubDate")).astimezone(KST).isoformat()})
     return out, None
 def krx(bas):
-    key = os.environ.get("KRX_API_KEY", ""); rows = []
+    key = os.environ.get("KRX_API_KEY", "").strip(); rows = []
     for api in ("stk_bydd_trd", "ksq_bydd_trd"):
         b, e = fetch(f"https://data-dbg.krx.co.kr/svc/apis/sto/{api}?basDd={bas}", {"AUTH_KEY": key}, gap=1)
         try: rows += json.loads(b).get("OutBlock_1") or []
         except Exception: pass
     return rows
 def sec(cik, since):
-    ua = os.environ.get("SEC_USER_AGENT", "")
+    ua = os.environ.get("SEC_USER_AGENT", "").strip()
     if not ua: return [], "SEC_USER_AGENT 없음"
     b, e = fetch(f"https://data.sec.gov/submissions/CIK{cik:010d}.json", {"User-Agent": ua}, gap=1)
     if not b: return [], e
