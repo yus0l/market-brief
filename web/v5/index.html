@@ -318,8 +318,8 @@ function renderItems(){
   const q=norm(document.getElementById('q')?.value);
   const hit=index.filter(x=>!q||[x.name,...(x.aliases||[])].some(n=>norm(n).includes(q)));
   document.getElementById('items').innerHTML=GRID
-    ?hit.map(x=>{const on=mine.includes(x.code);return `<button class="tile" data-tog="${esc(x.code)}" aria-pressed="${on}" aria-label="${esc(x.name)} ${esc(x.sector)}"><b>${esc(x.name)}</b><small>${esc(x.sector)}</small>${on?CHECK:''}</button>`;}).join('')
-    :hit.map(x=>`<div class="item"><span>${esc(x.name)}<small>${esc(x.sector)}</small></span>${mine.includes(x.code)?'<span class="added">추가됨</span>':`<button class="plus" data-tog="${esc(x.code)}">+ 추가</button>`}</div>`).join('');
+    ?hit.map(x=>{const on=mine.includes(x.code);return `<button class="tile" data-tog="${esc(x.code)}" aria-pressed="${on}" aria-label="${esc(x.name)}"><b>${esc(x.name)}</b><small>${esc(x.sector)}</small>${on?CHECK:''}</button>`;}).join('')
+    :hit.map(x=>`<div class="item"><span>${esc(x.name)}</span>${mine.includes(x.code)?'<span class="added">추가됨</span>':`<button class="plus" data-tog="${esc(x.code)}">+ 추가</button>`}</div>`).join('');
   /* 고른 종목 칩 "이름 ×" — × 누르면 빠짐 */
   document.getElementById('picked').innerHTML=mine.map(c=>{const n=stockOf(c)?.name||c;return `<button class="chip on trailing${IMG_CHIP?' has-img':''}" data-rm="${esc(c)}" aria-label="${esc(n)} 빼기">${IMG_CHIP?chipFace(n):chipText(n)}${XICON}</button>`;}).join('')||'<p class="pick-empty">아래에서 종목을 골라 주세요</p>';
   syncCta();
