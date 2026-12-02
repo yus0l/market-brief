@@ -25,6 +25,7 @@ body{background:var(--bg);color:var(--ink);font:16px/1.55 var(--font);overflow-x
 .chip.has-img{padding:2px 12px 2px 4px;gap:8px}
 .chip-img{width:24px;height:24px;border-radius:50%;flex:none;object-fit:cover}
 .chip-img.ph{display:inline-flex;align-items:center;justify-content:center;background:var(--unkbg);color:var(--sub);font:600 13px/1 var(--font)}
+.chip[aria-pressed=true] .chip-img.ph,.chip.on .chip-img.ph{background:#FFFFFF33;color:#FFFFFF} /* 선택됨(검정 바탕) */
 .chip.add{color:var(--ink);background:none;border:0;width:32px;height:32px;min-width:32px;min-height:32px;padding:0;align-self:center;display:inline-flex;align-items:center;justify-content:center;font-size:24px;font-weight:400;line-height:1}
 /* 누르는 영역 44px (애플 최소 터치 영역, 3-15): 보이는 높이 40px 그대로, 위아래 2px씩 보이지 않게 더함. 테두리 1px 바깥 기준이라 -3px */
 .chip.add::before{inset:-6px} /* "+" 칩: 보이는 32px, 누르는 44px (12/2 사용자) */
