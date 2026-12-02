@@ -42,7 +42,7 @@ body{background:var(--bg);color:var(--ink);font:16px/1.55 var(--font);overflow-x
 .up{color:var(--good)}.down{color:var(--bad)}.flat{color:var(--sub)} /* 보합 등락률 = sub */
 /* 소식 없음 문구: 상자 없이 글자만, 칸 제목 아래 8px (흰 상자는 카드에만, 12/2 기획) */
 .none,.empty{font-size:15px;color:var(--sub);margin:-2px 0 0}
-.card{background:var(--card);border-radius:14px;padding:20px 14px;margin-bottom:10px} /* 위아래 20px (09-컴포넌트 3) */
+.card{background:var(--card);border-radius:14px;padding:20px 16px;margin-bottom:10px} /* 위아래 20px, 좌우 16px (09-컴포넌트 3) */
 /* 시험 (12/2 사용자): 카드 박스 없이 흰 배경 + 아래 구분선. <html class="flat-list">에서만 켜짐 */
 html.flat-list{--bg:#FFFFFF;--chipon:#F2F2F7} /* 흰 바탕일 때만 선택된 칩을 더 연하게. 회색 바탕(flat-list 끔)이면 :root의 #E5E5EA */
 .flat-list .card{background:none;border-radius:0;margin:0;padding:20px 0;border-bottom:1px solid var(--line)}
