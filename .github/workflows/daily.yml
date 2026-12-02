@@ -4,7 +4,7 @@ on:
   push: { paths: ["web/**"] }
   workflow_dispatch: {}
 concurrency: { group: pages, cancel-in-progress: false }   # 배포가 겹치면 차례로
-permissions: { contents: read, pages: write, id-token: write }
+permissions: { contents: read, pages: write, id-token: write, actions: read }
 jobs:
   deploy:
     runs-on: ubuntu-latest
@@ -14,6 +14,11 @@ jobs:
       - name: 화면 스크립트 문법 검사 (깨진 화면 공개 방지)
         run: sed -n '/<script>/,/<\/script>/p' web/index.html | sed '1d;$d' > /tmp/page.js && node --check /tmp/page.js
           sed -n '/<script>/,/<\/script>/p' web/v4.html | sed '1d;$d' > /tmp/v4.js && node --check /tmp/v4.js
+      - name: v5 잠긴 결과 넣기 (가장 최근 v5-seal 실행 결과 → web/v5/data/, 없으면 건너뜀. 결과는 커밋하지 않음 · 결정 D)
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          id=$(gh run list -R "$GITHUB_REPOSITORY" --workflow v5-seal.yml --status success -L 1 --json databaseId -q '.[0].databaseId')
+          if [ -n "$id" ]; then gh run download "$id" -R "$GITHUB_REPOSITORY" -n v5-sealed -D web/v5/data && ls web/v5/data | wc -l || echo "v5 잠긴 결과 받기 실패(만료 등) — v5 데이터 없이 배포"; else echo "v5 잠긴 결과 없음"; fi
       - uses: actions/upload-pages-artifact@v3
         with: { path: web }
       - id: d1

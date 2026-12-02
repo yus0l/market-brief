@@ -1,0 +1,26 @@
+# v5 결과 잠그기 → Pages 배포 (사용자 결정 D 12/2). 수동 실행만
+# 입력: 평문 결과(artifact "v5-results": index-KR.json·index-US.json·{code}.json)를 올린 실행 번호
+# 열쇠는 Secret V5_PAGE_KEY에만. 잠근 결과는 artifact "v5-sealed"(7일)로만 두고 커밋하지 않음 → deploy-pages가 가져가 web/v5/data/에 넣음
+name: v5-seal
+on:
+  workflow_dispatch:
+    inputs: { source_run: { description: "v5-results artifact가 있는 실행 번호", required: true } }
+permissions: { contents: read, actions: write }
+concurrency: { group: v5-seal }
+jobs:
+  seal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -q cryptography
+      - env: { GH_TOKEN: "${{ github.token }}" }
+        run: gh run download "${{ inputs.source_run }}" -R "$GITHUB_REPOSITORY" -n v5-results -D plain
+      - env: { V5_PAGE_KEY: "${{ secrets.V5_PAGE_KEY }}" }
+        run: python3 pipeline/v5/seal.py plain sealed
+      - uses: actions/upload-artifact@v4
+        with: { name: v5-sealed, path: sealed, retention-days: 7 }
+      - env: { GH_TOKEN: "${{ github.token }}" }
+        run: gh workflow run daily.yml -R "$GITHUB_REPOSITORY"
