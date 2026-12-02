@@ -1,26 +1,50 @@
-# v5 결과 잠그기 → Pages 배포 (사용자 결정 D 12/2). 수동 실행만
-# 입력: 평문 결과(artifact "v5-results": index-KR.json·index-US.json·{code}.json)를 올린 실행 번호
-# 열쇠는 Secret V5_PAGE_KEY에만. 잠근 결과는 artifact "v5-sealed"(7일)로만 두고 커밋하지 않음 → deploy-pages가 가져가 web/v5/data/에 넣음
+# v5 결과 만들기·잠그기 → Pages 배포 (매일 운영 설계 12/2 승인 · 결정 D)
+# 비공개 저장소 market-brief-data에서 시장마다 가장 최근 done.json이 있는 날짜 폴더 → build.py(코드) → seal.py(V5_PAGE_KEY) → artifact v5-sealed → deploy-pages
+# wait_market을 주면 그 시장 오늘 done.json을 최대 20분 기다림. 끝내 없으면 실패로 끝냄 → 배포는 지난 결과 그대로 (08-정리규칙 1장)
+# 회차 기록: 비공개 저장소 stats/runs.jsonl에 한 줄씩 (모으기 시간·기사 수·정리 시간·종목 성공 수)
 name: v5-seal
 on:
   workflow_dispatch:
-    inputs: { source_run: { description: "v5-results artifact가 있는 실행 번호", required: true } }
+    inputs: { wait_market: { description: "기다릴 시장 KR/US (비우면 안 기다림)", required: false, default: "" } }
 permissions: { contents: read, actions: write }
 concurrency: { group: v5-seal }
 jobs:
   seal:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { repository: yus0l/market-brief-data, token: "${{ secrets.DATA_REPO_TOKEN }}", path: data }
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - run: pip install -q cryptography
-      - env: { GH_TOKEN: "${{ github.token }}" }
-        run: gh run download "${{ inputs.source_run }}" -R "$GITHUB_REPOSITORY" -n v5-results -D plain
+      - name: 정리 끝 기다리기
+        if: inputs.wait_market != ''
+        env: { MK: "${{ inputs.wait_market }}" }
+        run: |
+          d=$(python3 -c "import sys,datetime as t;sys.path.insert(0,'pipeline/v5');import window as w;print(w.of('$MK',t.datetime.now(w.KST))['date'])")
+          for i in $(seq 40); do git -C data pull -q; [ -f "data/$MK/$d/done.json" ] && exit 0; sleep 30; done
+          echo "$MK $d 정리가 20분 안에 안 끝남 — 배포 안 함(지난 결과 그대로)"; exit 1
+      - name: 결과 만들기 (시장마다 가장 최근 정리)
+        run: |
+          mkdir plain
+          for MK in KR US; do
+            dir=$(ls -d data/$MK/*/done.json 2>/dev/null | sort | tail -1 | xargs -r dirname)
+            [ -n "$dir" ] && python3 pipeline/v5/build.py "$dir" plain && echo "$dir" >> built.txt || echo "$MK 정리 결과 없음"
+          done
+          test -s built.txt
       - env: { V5_PAGE_KEY: "${{ secrets.V5_PAGE_KEY }}" }
         run: python3 pipeline/v5/seal.py plain sealed
       - uses: actions/upload-artifact@v4
-        with: { name: v5-sealed, path: sealed, retention-days: 7 }
+        with: { name: v5-sealed, path: sealed, retention-days: 30 }
       - env: { GH_TOKEN: "${{ github.token }}" }
         run: gh workflow run daily.yml -R "$GITHUB_REPOSITORY"
+      - name: 회차 기록
+        if: inputs.wait_market != ''
+        env: { MK: "${{ inputs.wait_market }}" }
+        run: |
+          dir=$(grep "/$MK/" built.txt); mkdir -p data/stats; python3 pipeline/v5/runlog.py "$dir" >> data/stats/runs.jsonl
+          tail -1 data/stats/runs.jsonl
+          cd data && git config user.name collect-bot && git config user.email collect-bot@users.noreply.github.com
+          git add stats && git commit -qm "회차 기록 $dir" && for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 5; done

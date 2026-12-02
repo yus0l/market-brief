@@ -1,0 +1,15 @@
+# 회차 기록 한 줄 (사용량 2주 기록용 · 12/2 PM): 모으기 시작·시간·기사 수 / 정리(AI) 시작·끝·시간 / 종목 성공·실패 / 잠근 시각
+# 사용: python3 pipeline/v5/runlog.py <날짜 폴더>  → 표준 출력에 JSON 한 줄
+import json, os, sys, datetime as dt
+D = sys.argv[1]; K = dt.timezone(dt.timedelta(hours=9)); j = lambda f: json.load(open(os.path.join(D, f), encoding="utf-8"))
+c, done = j("collected.json"), j("done.json"); b = j("build-stats.json") if os.path.exists(os.path.join(D, "build-stats.json")) else {}
+end = dt.datetime.fromisoformat(c["collected"]); secs = sum(c.get("secs", {}).values())
+ai = lambda k: dt.datetime.fromisoformat(done[k]) if done.get(k) else None
+row = {"market": c["market"], "date": c["window"]["date"],
+       "collect_start": (end - dt.timedelta(seconds=secs)).isoformat(timespec="seconds"), "collect_secs": secs,
+       "stocks": c.get("counts", {}).get("stocks"), "articles": c.get("counts", {}).get("articles"), "fetch_errors": c.get("counts", {}).get("errors"),
+       "ai_start": done.get("started"), "ai_end": done.get("finished"),
+       "ai_secs": round((ai("finished") - ai("started")).total_seconds()) if ai("started") and ai("finished") else None,
+       "ok": sum("error" not in v for v in b.values()), "fail": sum("error" in v for v in b.values()),
+       "news": sum(v.get("fresh", 0) + v.get("day", 0) for v in b.values()), "sealed": dt.datetime.now(K).isoformat(timespec="seconds")}
+print(json.dumps(row, ensure_ascii=False))

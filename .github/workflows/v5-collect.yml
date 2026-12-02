@@ -1,16 +1,29 @@
-# v5 모으기: 수동 실행만. 결과는 artifact(1일 보관)로만, 커밋 없음
+# v5 모으기 (매일 운영 설계 12/2 승인): 기사·주가·공시 모으기 + 정리 준비(코드만) → 비공개 저장소 market-brief-data/{시장}/{날짜}/
+# 결과는 공개 저장소에 남기지 않음 (결정 D). 예약은 사용자 확인 뒤에 켬 — 지금은 수동만
+# 다음: Claude 예약 실행이 {시장}/{날짜}/in/*.txt를 읽고 judge/·done.json을 씀 → v5-seal이 잠가 배포
 name: v5-collect
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs: { market: { description: "KR 또는 US", required: true, default: KR } }
 permissions: { contents: read }
+concurrency: { group: "v5-collect-${{ inputs.market }}" }
 jobs:
   collect:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
+    env: { MK: "${{ inputs.market }}" }
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { repository: yus0l/market-brief-data, token: "${{ secrets.DATA_REPO_TOKEN }}", path: data }
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
-      - run: python3 -u pipeline/v5/collect.py collected.json
+      - run: python3 -u pipeline/v5/collect.py "$MK" collected.json
         env: { KRX_API_KEY: "${{ secrets.KRX_API_KEY }}", SEC_USER_AGENT: "${{ secrets.SEC_USER_AGENT }}" }
-      - uses: actions/upload-artifact@v4
-        with: { name: v5-collected, path: collected.json, retention-days: 1 }
+      - name: 비공개 저장소에 넣기 (같은 날 다시 돌리면 그날 판단·완료 표시는 지움)
+        run: |
+          d=$(python3 -c "import json;print(json.load(open('collected.json'))['window']['date'])")
+          dir="data/$MK/$d"; rm -rf "$dir"; mkdir -p "$dir"
+          mv collected.json "$dir/" && python3 pipeline/v5/prep.py "$dir/collected.json" "$dir"
+          cd data && git config user.name collect-bot && git config user.email collect-bot@users.noreply.github.com
+          git add -A && git commit -qm "$MK $d 모음" && for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 5; done
