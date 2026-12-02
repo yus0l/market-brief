@@ -8,11 +8,13 @@ mk = col["market"]; asof = col["collected"][:19] + "+09:00"; idx = []; stats = {
 new = lambda L: sorted(L, key=lambda i: i["first"], reverse=True)
 def one(code, pool):
     j = json.load(open(f"{D}/judge/{code}.json", encoding="utf-8")); s = pool["stock"]; A = {a["id"]: a for a in pool["articles"]}
-    used, items = set(), {"fresh": [], "day": []}
+    used, items, skip = set(), {"fresh": [], "day": []}, []
     for n, x in enumerate(j["news"], 1):
-        assert x["slot"] in items and x["tag"] in ("good", "bad", "unk") and x.get("kind") in (None, "plan", "forecast"), f"칸·태그 틀림 {n}"
-        assert x["ids"] and all(i in A for i in x["ids"]), f"없는 기사 번호 {n}"
-        assert x["title"].strip() and x["why"].strip(), f"제목·해설 빔 {n}"
+        if x.get("kind") in ("null", "None", "", "none"): x["kind"] = None   # AI가 글자 "null"로 쓰는 실수
+        bad = ("칸·태그" if not (x.get("slot") in items and x.get("tag") in ("good", "bad", "unk") and x.get("kind") in (None, "plan", "forecast")) else
+               "기사 번호" if not (x.get("ids") and all(i in A for i in x["ids"])) else
+               "제목·해설" if not ((x.get("title") or "").strip() and (x.get("why") or "").strip()) else None)
+        if bad: skip.append(f"{n}:{bad}"); continue   # 틀린 소식 하나만 뺌 (종목 전체 실패 X)
         arts = sorted((A[i] for i in x["ids"]), key=lambda a: a["time"]); used |= set(x["ids"])
         it = {"id": f"{code}-{n}", "tag": x["tag"], "kind": x.get("kind"), "sectorNews": all(a["src"] == "업종" for a in arts),
               "first": arts[0]["time"], "title": x["title"].strip(), "why": x["why"].strip(),
@@ -34,7 +36,9 @@ def one(code, pool):
            "fresh": fresh, "day": day, "cut": len(A) - len(used & set(A))}
     if j.get("cutWhat"): out["cutWhat"] = j["cutWhat"]
     json.dump(out, open(f"{OUT}/{code}.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-    return {"articles": len(A), "cut": out["cut"], "fresh": len(fresh), "day": len(day)}
+    r = {"articles": len(A), "cut": out["cut"], "fresh": len(fresh), "day": len(day)}
+    if skip: r["skipped"] = skip; print("  뺀 소식", code, skip)
+    return r
 for code, pool in pools.items():
     s = pool["stock"]; ok = True
     try: stats[code] = one(code, pool)
