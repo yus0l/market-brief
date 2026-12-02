@@ -7,12 +7,6 @@
   {"code": "034020", "name": "두산에너빌리티", "q": "두산에너빌리티", "sector": "원전·전력기기", "aliases": ["두산중공업"]},
   {"code": "035420", "name": "NAVER", "q": "NAVER", "q_alt": "네이버 주가 OR NAVER", "sector": "인터넷", "aliases": ["네이버"]}
  ],
- "US": [
-  {"code": "NVDA", "name": "NVIDIA", "q": "NVIDIA", "sector": "Semiconductors", "aliases": ["엔비디아"], "cik": 1045810},
-  {"code": "MU", "name": "Micron Technology", "q": "\"Micron Technology\" OR Micron stock", "sector": "Semiconductors", "aliases": ["마이크론"], "cik": 723125},
-  {"code": "TSLA", "name": "Tesla", "q": "Tesla", "sector": "EV · Autos", "aliases": ["테슬라"], "cik": 1318605},
-  {"code": "GOOGL", "name": "Alphabet A", "q": "Alphabet OR Google stock", "sector": "Big tech", "aliases": ["알파벳", "구글"], "cik": 1652044}
- ],
  "sectors": {
   "반도체": ["반도체"],
   "자동차": ["자동차업계"],

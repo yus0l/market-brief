@@ -6,7 +6,6 @@ name: v5-seal
 on:
   schedule:
     - cron: "50 22 * * 0-4"   # 한국 월~금 07:50 → 08:00 업데이트
-    - cron: "20 13 * * 2-6"   # 한국 화~토 22:20 → 22:30 업데이트 (미국 겨울)
   workflow_dispatch:
     inputs: { wait_market: { description: "기다릴 시장 KR/US (비우면 안 기다림)", required: false, default: "" } }
 permissions: { contents: read, actions: write }
@@ -15,7 +14,7 @@ jobs:
   seal:
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    env: { WM: "${{ inputs.wait_market || (github.event.schedule == '50 22 * * 0-4' && 'KR') || (github.event.schedule == '20 13 * * 2-6' && 'US') || '' }}" }
+    env: { WM: "${{ inputs.wait_market || (github.event.schedule == '50 22 * * 0-4' && 'KR') || '' }}" }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
@@ -33,7 +32,7 @@ jobs:
       - name: 결과 만들기 (시장마다 가장 최근 정리)
         run: |
           mkdir plain
-          for MK in KR US; do
+          for MK in KR; do   # 미국 종목은 MVP에서 뺌 (12/2 사용자) — index-US.json은 더 안 냄
             dir=$(ls -d data/$MK/*/done.json 2>/dev/null | sort | tail -1 | xargs -r dirname)
             [ -n "$dir" ] && python3 pipeline/v5/build.py "$dir" plain && echo "$dir" >> built.txt || echo "$MK 정리 결과 없음"
           done

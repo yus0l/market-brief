@@ -90,7 +90,7 @@ for s in CFG[MK]:
     print(MK, s["name"], q, len(arts), "뺀 매체글", d["blocked"], err, "100건 찬 칸:" if full else "", *full, flush=True)
 for sec_name in dict.fromkeys(s["sector"] for s in CFG[MK]):
     for q in CFG["sectors"][sec_name]:
-        arts, err, full = gnews(q, MK == "KR", parts)
+        arts, err, full = gnews(q, bool(re.search(r"[가-힣]", q)), parts)   # 한글 없는 검색어 = 영어 구글 뉴스(미국 소식 → 한국 종목, 12/2 사용자)
         res["sectors"].setdefault(sec_name, []).append({"query": q, "articles": arts, "err": err, "full": full})
         print("업종", sec_name, q, len(arts), err, "100건 찬 칸:" if full else "", *full, flush=True)
 t1 = time.time()

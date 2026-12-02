@@ -1,11 +1,10 @@
 # v5 모으기 (매일 운영 설계 12/2 승인): 기사·주가·공시 모으기 + 정리 준비(코드만) → 비공개 저장소 market-brief-data/{시장}/{날짜}/
-# 결과는 공개 저장소에 남기지 않음 (결정 D). 예약 12/2 사용자 승인: 한국 월~금 06:30 · 미국 화~토 21:00 (한국 시간, 미국 서머타임 땐 한 시간 당겨야 함)
+# 결과는 공개 저장소에 남기지 않음 (결정 D). 예약 12/2 사용자 승인: 한국 월~금 06:30. 미국 종목은 MVP에서 뺌(12/2 사용자) — 미국 뉴스는 한국 업종 검색어(영어)로 받음
 # 다음: Claude 예약 실행이 {시장}/{날짜}/in/*.txt를 읽고 judge/·done.json을 씀 → v5-seal이 잠가 배포
 name: v5-collect
 on:
   schedule:
     - cron: "30 21 * * 0-4"   # 한국 월~금 06:30
-    - cron: "0 12 * * 2-6"    # 한국 화~토 21:00 (미국 겨울)
   workflow_dispatch:
     inputs: { market: { description: "KR 또는 US", required: true, default: KR } }
 permissions: { contents: read }
@@ -14,7 +13,7 @@ jobs:
   collect:
     runs-on: ubuntu-latest
     timeout-minutes: 40
-    env: { MK: "${{ inputs.market || (github.event.schedule == '30 21 * * 0-4' && 'KR' || 'US') }}" }
+    env: { MK: "${{ inputs.market || 'KR' }}" }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
