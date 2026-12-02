@@ -94,10 +94,10 @@ details.arts[open] .chev{transform:rotate(90deg)}
 .card h4.nw,.mini[open] h4.nw{margin-bottom:16px} /* 3-22: 장 중 칸은 해설 없이 제목 → 출처 16 */
 .mini:not([open]) h4.nw,.card>h4.nw:last-child{margin-bottom:0}
 .blist{list-style:none;margin:0;padding:0} /* 3-24 장 중 카드 목록 (불렛 크기·간격은 기획 초안) */
-.blist li{display:flex;align-items:flex-start;font:500 16px/1.5 var(--font);color:#000}
-.blist li+li{margin-top:8px}
-.blist .dot{flex:none;color:var(--sub);margin-right:8px}
-.blist.flat .tag{flex:none;margin-right:6px;margin-top:2px}
+.card.day1{padding-left:0;padding-right:0} /* 09-컴포넌트 11: 목록 행·출처 줄이 좌우 24를 직접 가짐 */
+.blist li{display:flex;align-items:center;box-sizing:border-box;min-height:44px;padding:8px 24px;font:500 17px/1.35 var(--font);color:#000}
+.blist.flat .tag{flex:none;margin-right:6px}
+.day1>.arts,.day1>.srcline{padding:0 24px}
 .blist .bt{min-width:0}
 .day1 .blist+*{margin-top:16px}
 .arts ul{margin:8px 0 0;padding:0;list-style:none} /* 기사 목록: 선 없이 여백으로만 (12/2 사용자) */
@@ -276,7 +276,7 @@ function dayCard(items,s,flat){
   const outlets=new Set(all.map(a=>a.outlet)).size; /* 서로 다른 매체 수 (보통 카드와 같은 셈) */
   const srcText=lead?`${lead}${outlets>1?` 외 ${outlets-1}곳`:''}`:'';
   const firsts=items.map(tv).filter(t=>t>-Infinity),first=firsts.length?new Date(Math.max(...firsts)).toISOString():null;
-  return `<div class="card day1"><ul class="blist${flat?' flat':''}">${items.map(x=>`<li>${flat?`<span class="tag ${TC[x.tag]||'t-unk'}">${TL[x.tag]||'중립'}</span>`:'<span class="dot" aria-hidden="true">•</span>'}<span class="bt">${esc(x.title)}</span></li>`).join('')}</ul>
+  return `<div class="card day1"><ul class="blist${flat?' flat':''}">${items.map(x=>`<li>${flat?`<span class="tag ${TC[x.tag]||'t-unk'}">${TL[x.tag]||'중립'}</span>`:''}<span class="bt">${esc(x.title)}</span></li>`).join('')}</ul>
   ${srcBlock(all,srcText,first)}</div>`;
 }
 
