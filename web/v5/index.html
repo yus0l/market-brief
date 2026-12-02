@@ -57,8 +57,11 @@ html.flat-list{--bg:#FFFFFF;--chipon:#F2F2F7} /* 흰 바탕일 때만 선택된 
 .card>:last-child{margin-bottom:0}
 details.arts summary,.srcline{font-size:13px;color:var(--sub);cursor:pointer;list-style:none;margin:0;padding:0}
 details.arts summary::-webkit-details-marker{display:none}
-details.arts summary::after{content:" ›"}
-details.arts[open] summary::after{content:" ⌄"}
+/* 출처 줄 끝 꺾쇠: SVG 하나, 펼치면 90° 돌림 (09-컴포넌트 3) */
+details.arts summary{display:flex;align-items:center}
+.chev{flex:none;width:16px;height:16px;margin-left:2px;transition:transform .15s}
+details.arts[open] .chev{transform:rotate(90deg)}
+@media (prefers-reduced-motion:reduce){.chev{transition:none}}
 .arts ul{margin:8px 0 0;padding:0;list-style:none} /* 기사 목록: 선 없이 여백으로만 (12/2 사용자) */
 .arts li{font-size:13px;padding:6px 0}
 .arts li span{color:var(--sub)}
@@ -164,7 +167,7 @@ function card(x,s){
   <div class="ctop"><span class="tag ${TC[x.tag]||'t-unk'}">${TL[x.tag]||'미지수'}</span>${kind}${sec}</div>
   <h4>${esc(x.title)}</h4>
   <p class="why">${esc(endDot(x.why))}</p>
-  ${src.length?`<details class="arts"><summary data-src="${esc(srcText)}" aria-label="${esc(srcLabel(srcText,rel))}">${line}</summary>
+  ${src.length?`<details class="arts"><summary data-src="${esc(srcText)}" aria-label="${esc(srcLabel(srcText,rel))}"><span>${line}</span><svg class="chev" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
   <ul>${src.map(a=>{const u=safeUrl(a.url);return `<li>${u?`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(a.title)}</a>`:esc(a.title)} <span>· ${esc(a.outlet)}</span></li>`;}).join('')}</ul></details>`:(tt?`<p class="srcline">${tt}</p>`:'')}</div>`;
 }
 
