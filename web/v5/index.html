@@ -108,6 +108,8 @@ details.arts[open] .chev{transform:rotate(90deg)}
 /* 09-컴포넌트 13 리스트 헤더: 20px 700 125% #000, 왼쪽 24(flat-list 규칙), 아래 0 */
 .sec h3.lhead{font-size:20px;font-weight:700;line-height:1.25;color:#000;padding:24px 24px 8px} /* 패딩 좌우 24·위 24·아래 8, 기준 시각도 오른쪽 24 안 */
 /* 09-컴포넌트 12: 오늘은 어떻게 될까? 행 */
+.kicon{flex:none;align-self:flex-start;width:36px;height:36px;border-radius:12px;background:#8E8E931F;color:#3C3C4399;display:flex;align-items:center;justify-content:center;margin-right:-4px} /* 14: 36×36, 글자 묶음과 12(행 gap 16 − 4), 위쪽을 제목 위쪽에 맞춤 */
+.kicon+.ft{align-self:flex-start}
 .card.fcard{padding-left:0;padding-right:0}
 /* 리스트 헤더 바로 아래: 헤더 아래 8만 남김(카드 위 0, 빈 문구 위 0). 카드 아래 20 그대로 — 두 칸 모두 */
 .sec>h3.lhead+.card{padding-top:0}
@@ -280,11 +282,26 @@ function card(x,s,mini,nw,bare){
 }
 /* 00-방향 3-26 / 09-컴포넌트 12: "오늘은 어떻게 될까?" = 카드 하나 안에 행. 3-25(중립·해설 안 보임) 그대로 */
 const artList=src=>`<ul class="alist">${src.map(a=>{const u=safeUrl(a.url);return `<li>${u?`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(a.title)}</a>`:esc(a.title)} <span>· ${esc(a.outlet)}</span></li>`;}).join('')}</ul>`;
+/* 00-방향 3-28 / 09-컴포넌트 14: 소식 종류 아이콘 ("오늘은 어떻게 될까?" 행만). kind가 없거나 모르는 값이면 other(신문)
+   아이콘: Lucide (lucide-static 1.86.0) — ISC License, Copyright (c) 2026 Lucide Icons and Contributors. https://lucide.dev */
+const KIND_ICON={
+  earnings:'<path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>',
+  contract:'<path d="m11 17 2 2a1 1 0 1 0 3-3"/><path d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4"/><path d="m21 3 1 11h-2"/><path d="M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3"/><path d="M3 4h8"/>',
+  mna:'<path d="m8 6 4-4 4 4"/><path d="M12 2v10.3a4 4 0 0 1-1.172 2.872L4 22"/><path d="m20 22-5-5"/>',
+  policy:'<path d="M10 18v-7"/><path d="M11.119 2.205a2 2 0 0 1 1.762 0l7.84 3.846A.5.5 0 0 1 20.5 7h-17a.5.5 0 0 1-.22-.949z"/><path d="M14 18v-7"/><path d="M18 18v-7"/><path d="M3 22h18"/><path d="M6 18v-7"/>',
+  lawsuit:'<path d="M12 3v18"/><path d="m19 8 3 8a5 5 0 0 1-6 0zV7"/><path d="M3 7h1a17 17 0 0 0 8-2 17 17 0 0 0 8 2h1"/><path d="m5 8 3 8a5 5 0 0 1-6 0zV7"/><path d="M7 21h10"/>',
+  analyst:'<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+  product:'<path d="M12 20v2"/><path d="M12 2v2"/><path d="M17 20v2"/><path d="M17 2v2"/><path d="M2 12h2"/><path d="M2 17h2"/><path d="M2 7h2"/><path d="M20 12h2"/><path d="M20 17h2"/><path d="M20 7h2"/><path d="M7 20v2"/><path d="M7 2v2"/><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="8" y="8" width="8" height="8" rx="1"/>',
+  industry:'<path d="M12 16h.01"/><path d="M16 16h.01"/><path d="M3 19a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8.5a.5.5 0 0 0-.769-.422l-4.462 2.844A.5.5 0 0 1 15 10.5v-2a.5.5 0 0 0-.769-.422L9.77 10.922A.5.5 0 0 1 9 10.5V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2z"/><path d="M8 16h.01"/>',
+  overseas:'<circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/>',
+  other:'<path d="M15 18h-5"/><path d="M18 14h-8"/><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-4 0v-9a2 2 0 0 1 2-2h2"/><rect width="8" height="4" x="10" y="6" rx="1"/>'
+};
+const kindIcon=k=>`<span class="kicon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${KIND_ICON[Object.hasOwn(KIND_ICON,k)?k:'other']}</svg></span>`;
 function frow(x){
   const src=x.sources||[],outlets=new Set(src.map(a=>a.outlet)).size;
   const srcText=src.length?`${src[0].outlet}${outlets>1?` 외 ${outlets-1}곳`:''}`:'';
   const tt=timeTag(x.first),tag=TL[x.tag]||'중립';
-  const inner=`<span class="ft"><span class="fh">${esc(x.title)}</span>${srcText||tt?`<span class="fs">${esc(srcText)}${srcText&&tt?SEP:''}${tt}</span>`:''}</span><span class="tag ftag ${TC[x.tag]||'t-unk'}">${tag}</span>`;
+  const inner=`${kindIcon(x.kind)}<span class="ft"><span class="fh">${esc(x.title)}</span>${srcText||tt?`<span class="fs">${esc(srcText)}${srcText&&tt?SEP:''}${tt}</span>`:''}</span><span class="tag ftag ${TC[x.tag]||'t-unk'}">${tag}</span>`;
   /* 행을 누르면 그 아래로 기사 목록, 다시 누르면 접힘. 기사가 없으면 누를 수 없는 행 */
   return src.length?`<details class="frow"><summary>${inner}</summary>${artList(src)}</details>`:`<div class="frow"><div class="fsum">${inner}</div></div>`;
 }
