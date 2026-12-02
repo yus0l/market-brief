@@ -8,11 +8,11 @@
   {"code": "035420", "name": "NAVER", "q": "NAVER", "q_alt": "네이버 주가 OR NAVER", "sector": "인터넷", "aliases": ["네이버"]}
  ],
  "sectors": {
-  "반도체": ["반도체"],
-  "자동차": ["자동차업계"],
-  "전자부품": ["전자부품 OR MLCC"],
-  "원전·전력기기": ["원전 수출 OR 원전업계", "전력기기"],
-  "인터넷": ["네이버 카카오"],
+  "반도체": ["반도체", "Nvidia OR Micron OR \"chip stocks\"", "semiconductor export controls OR HBM"],
+  "자동차": ["자동차업계", "auto tariffs OR \"US auto sales\""],
+  "전자부품": ["전자부품 OR MLCC", "Nvidia OR Micron OR \"chip stocks\"", "semiconductor export controls OR HBM"],
+  "원전·전력기기": ["원전 수출 OR 원전업계", "전력기기", "nuclear power stocks OR SMR", "power grid transformer OR \"data center power\""],
+  "인터넷": ["네이버 카카오", "AI stocks OR \"big tech\""],
   "Semiconductors": ["semiconductor stocks"],
   "EV · Autos": ["EV stocks OR electric vehicle stocks"],
   "Big tech": ["big tech stocks OR magnificent seven"]

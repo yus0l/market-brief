@@ -16,7 +16,7 @@ def one(code, pool):
                "제목·해설" if not ((x.get("title") or "").strip() and (x.get("why") or "").strip()) else None)
         if bad: skip.append(f"{n}:{bad}"); continue   # 틀린 소식 하나만 뺌 (종목 전체 실패 X)
         arts = sorted((A[i] for i in x["ids"]), key=lambda a: a["time"]); used |= set(x["ids"])
-        it = {"id": f"{code}-{n}", "tag": x["tag"], "kind": x.get("kind"), "sectorNews": all(a["src"] == "업종" for a in arts),
+        it = {"id": f"{code}-{n}", "tag": x["tag"], "kind": x.get("kind"), "sectorNews": all(a["src"] in ("업종", "미국") for a in arts),
               "first": arts[0]["time"], "title": x["title"].strip(), "why": x["why"].strip(),
               "sources": [{"outlet": a["outlet"], "title": a["title"], "url": a["url"], "time": a["time"]} for a in arts] + x.get("rule_sources", [])}
         if x["slot"] == "day": it["top"] = bool(x.get("top"))
