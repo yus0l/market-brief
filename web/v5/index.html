@@ -241,7 +241,7 @@ function renderItems(){
   const hit=index.filter(x=>!q||[x.name,...(x.aliases||[])].some(n=>norm(n).includes(q)));
   document.getElementById('items').innerHTML=hit.map(x=>`<div class="item"><span>${esc(x.name)}<small>${esc(x.sector)}</small></span>${mine.includes(x.code)?'<span class="added">추가됨</span>':`<button class="plus" data-code="${esc(x.code)}">+ 추가</button>`}</div>`).join('');
   /* 고른 종목 칩 "이름 ×" — × 누르면 빠짐 */
-  document.getElementById('picked').innerHTML=mine.map(c=>{const n=stockOf(c)?.name||c;return `<button class="chip on" data-rm="${esc(c)}" aria-label="${esc(n)} 빼기">${esc(n)} ×</button>`;}).join('');
+  document.getElementById('picked').innerHTML=mine.map(c=>{const n=stockOf(c)?.name||c;return `<button class="chip on${IMG_CHIP?' has-img':''}" data-rm="${esc(c)}" aria-label="${esc(n)} 빼기">${IMG_CHIP?chipFace(n):esc(n)} ×</button>`;}).join('');
 }
 
 /* 종목 빼기: 칩 × → 바로 빠짐. 마지막 종목을 빼고 "완료"를 누르면 ① 종목 없음 */
