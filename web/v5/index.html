@@ -4,19 +4,18 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>내 종목</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
 /* 모양·색은 02-UX-시안/아침-내종목-견본.html 그대로 (휴대폰 틀·메모·용어 밑줄 뺌) */
-:root{color-scheme:light;--bg:#fff;--ink:#15171a;--sub:#5d636c;--line:#e6e8ec;--soft:#f5f6f8;--good:#e0352b;--goodbg:#fdecea;--bad:#1f63e0;--badbg:#e8f0fd;--unk:#6b7280;--unkbg:#f0f1f3}
+/* 00-방향 3-15: 애플 시스템 색·글꼴, 라이트 고정 */
+:root{color-scheme:light;--bg:#F2F2F7;--card:#FFFFFF;--ink:#000000;--sub:#3C3C4399;--line:#C6C6C8;--soft:#FFFFFF;--good:#FF3B30;--goodbg:#FF3B301F;--bad:#007AFF;--badbg:#007AFF1F;--unk:#8E8E93;--unkbg:#8E8E931F;--font:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif}
 *{box-sizing:border-box;min-width:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 var(--font);overflow-x:clip;margin:0}
 .app{max-width:480px;margin:0 auto;padding-top:env(safe-area-inset-top,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
 .top{padding:14px 20px 12px;border-bottom:1px solid var(--line)}
 .top h1{font-size:24px;line-height:1.2;margin:2px 0 12px;letter-spacing:-.02em}
 .chips{display:flex;gap:8px;flex-wrap:wrap}
-.chip{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:7px 14px;font:500 15px "Noto Sans KR",sans-serif;cursor:pointer;min-height:40px}
-.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:7px 14px;font:500 15px var(--font);cursor:pointer;min-height:40px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
 .chip.add{color:var(--sub);border-style:dashed}
 .stock{padding:16px 20px 8px}
 .shead h2{font-size:20px;margin:0}
@@ -28,7 +27,7 @@ body{background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-
 .up{color:var(--good)}.down{color:var(--bad)}
 .none{font-size:15px;font-weight:700;color:var(--sub);background:var(--soft);border-radius:10px;padding:10px 12px;margin:0 0 10px}
 .empty{font-size:15px;color:var(--sub);border:1px dashed var(--line);border-radius:12px;padding:14px;margin:0}
-.card{border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px}
 .ctop{display:flex;gap:8px;align-items:center;margin-bottom:6px;flex-wrap:wrap}
 .tag{font-size:13px;font-weight:800;border-radius:6px;padding:2px 8px}
 .t-bad{background:var(--badbg);color:var(--bad)}.t-good{background:var(--goodbg);color:var(--good)}.t-unk{background:var(--unkbg);color:var(--unk)}
@@ -49,20 +48,20 @@ details.arts[open] summary::after{content:" ⌄"}
 .foot{font-size:13px;color:var(--sub);padding:4px 20px calc(22px + env(safe-area-inset-bottom,0px))}
 /* 상태 화면 — 02-UX-시안/상태화면-5개.html */
 .thead{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
-.done-btn{background:none;border:0;color:var(--ink);font:700 16px "Noto Sans KR",sans-serif;cursor:pointer;min-height:44px;padding:0 4px}
+.done-btn{background:none;border:0;color:var(--ink);font:700 16px var(--font);cursor:pointer;min-height:44px;padding:0 4px}
 .center{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:10px;padding:80px 20px;min-height:50vh}
 .center b{font-size:17px}
 .center p{margin:0;color:var(--sub);font-size:15px}
-.btn{background:var(--ink);color:var(--bg);border:0;border-radius:12px;padding:11px 18px;font:700 15px "Noto Sans KR",sans-serif;cursor:pointer;min-height:44px}
-.search{width:100%;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:16px "Noto Sans KR",sans-serif;color:var(--ink);background:var(--bg)}
+.btn{background:var(--ink);color:var(--card);border:0;border-radius:12px;padding:11px 18px;font:700 15px var(--font);cursor:pointer;min-height:44px}
+.search{width:100%;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:16px var(--font);color:var(--ink);background:var(--card)}
 .list{padding:6px 20px 16px}
 .item{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--line);padding:10px 0;font-size:15px}
 .item small{color:var(--sub);margin-left:6px;font-size:13px}
-.item .plus{font:500 13px "Noto Sans KR",sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 10px;cursor:pointer;min-height:36px;white-space:nowrap}
+.item .plus{font:500 13px var(--font);color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 10px;cursor:pointer;min-height:36px;white-space:nowrap}
 .item .added{font-size:13px;color:var(--sub);white-space:nowrap}
 .picked{margin-bottom:8px}
 .picked:empty{display:none}
-.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
 .note{font-size:13px;color:var(--sub);margin:12px 0 0}
 .banner{font-size:14px;background:var(--soft);border-radius:10px;padding:10px 12px;margin:16px 20px 0}
 </style>
