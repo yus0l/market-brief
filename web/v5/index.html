@@ -134,7 +134,7 @@ body.adding .app{padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))} /*
 const DATA='data/'; /* 사이트엔 web/만 올라감 → 배포 때 잠긴 파일을 web/v5/data/에 넣음 (12/2 서버) */
 const MARKET='KR';
 const KEY='v5.myStocks.'+MARKET; /* 저장 키는 그대로 (한국·미국 종목을 한 목록에 같이 저장, 코드가 겹치지 않음) */
-const MARKETS=['KR','US'];
+const MARKETS=['KR']; /* 00-방향 4-6-4 (12/2 사용자): MVP는 한국만. 미국을 다시 넣으려면 ['KR','US'] (미국 처리 코드는 남겨 둠) */
 /* 종목 추가 순서 (12/2 사용자 "ㄱㄴㄷ순"): ① 한글로 시작 = 가나다 ② 영문·숫자로 시작 = ① 뒤에 ABC(대소문자 무시) */
 const isHan=n=>/^[\uAC00-\uD7A3\u3131-\u318E]/.test(String(n||'').trim());
 const byName=(a,b)=>{const ha=isHan(a.name),hb=isHan(b.name);if(ha!==hb)return ha?-1:1;return ha?a.name.localeCompare(b.name,'ko'):a.name.localeCompare(b.name,'en',{sensitivity:'base'});};
