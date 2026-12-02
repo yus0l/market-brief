@@ -80,7 +80,6 @@ details.arts summary::-webkit-details-marker{display:none}
 /* 출처 줄 끝 꺾쇠: SVG 하나, 펼치면 90° 돌림 (09-컴포넌트 3) */
 details.arts summary{display:flex;align-items:center}
 .sl{display:inline-flex;align-items:center;min-width:0}
-.vbar{flex:none;width:1px;height:10px;margin:0 6px;background:#C6C6C8}
 .chev{flex:none;width:16px;height:16px;margin-left:2px;transition:transform .15s}
 details.arts[open] .chev{transform:rotate(90deg)}
 @media (prefers-reduced-motion:reduce){.chev{transition:none}}
@@ -277,7 +276,7 @@ function frow(x){
   const src=x.sources||[],outlets=new Set(src.map(a=>a.outlet)).size;
   const srcText=src.length?`${src[0].outlet}${outlets>1?` 외 ${outlets-1}곳`:''}`:'';
   const tt=timeTag(x.first),tag=TL[x.tag]||'중립';
-  const inner=`<span class="ft"><span class="fh">${esc(x.title)}</span>${srcText||tt?`<span class="fs">${esc(srcText)}${srcText&&tt?'<span class="vbar" aria-hidden="true"></span>':''}${tt}</span>`:''}</span><span class="tag ftag ${TC[x.tag]||'t-unk'}">${tag}</span>`;
+  const inner=`<span class="ft"><span class="fh">${esc(x.title)}</span>${srcText||tt?`<span class="fs">${esc(srcText)}${srcText&&tt?SEP:''}${tt}</span>`:''}</span><span class="tag ftag ${TC[x.tag]||'t-unk'}">${tag}</span>`;
   /* 행을 누르면 그 아래로 기사 목록, 다시 누르면 접힘. 기사가 없으면 누를 수 없는 행 */
   return src.length?`<details class="frow"><summary>${inner}</summary>${artList(src)}</details>`:`<div class="frow"><div class="fsum">${inner}</div></div>`;
 }
@@ -289,9 +288,11 @@ function freshList(items,emptyHtml){
   const more=rest.length?`<details class="more fmore"><summary>그 밖의 소식 ${rest.length}개${CHEV}</summary>${rest.map(frow).join('')}</details>`:'';
   return (big.length?'':'<p class="nobig">크게 움직일 만한 소식은 없어요</p>')+(big.length||more?`<div class="card fcard">${big.map(frow).join('')}${more}</div>`:'');
 }
+/* 매체와 시각 사이 구분: 가운뎃점 "・"(U+30FB), 앞뒤 띄움 없음, 글자색 그대로 — 앱 전체 하나 (12/3 사용자, 세로선은 되돌림) */
+const SEP='<span aria-hidden="true">・</span>';
 /* 출처 줄 + 펼치는 기사 목록 (카드·장 중 카드 같이 씀) */
 function srcBlock(src,srcText,first){
-  const tt=timeTag(first),rel=relTime(first),line=`${esc(srcText)}${srcText&&tt?'<span class="vbar" aria-hidden="true"></span>':''}${tt}`;
+  const tt=timeTag(first),rel=relTime(first),line=`${esc(srcText)}${srcText&&tt?SEP:''}${tt}`;
   return src.length?`<details class="arts"><summary data-src="${esc(srcText)}" aria-label="${esc(srcLabel(srcText,rel))}"><span class="sl">${line}</span>${CHEV}</summary>
   <ul>${src.map(a=>{const u=safeUrl(a.url);return `<li>${u?`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(a.title)}</a>`:esc(a.title)} <span>· ${esc(a.outlet)}</span></li>`;}).join('')}</ul></details>`:(tt?`<p class="srcline">${tt}</p>`:'');
 }
