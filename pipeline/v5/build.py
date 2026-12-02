@@ -20,6 +20,7 @@ def one(code, pool):
         it = {"id": f"{code}-{n}", "tag": x["tag"], "kind": x.get("kind"), "impact": imp, "sectorNews": all(a["src"] in ("업종", "미국") for a in arts),
               "first": arts[0]["time"], "title": x["title"].strip(), "why": x["why"].strip(),
               "sources": [{"outlet": a["outlet"], "title": a["title"], "url": a["url"], "time": a["time"]} for a in arts] + x.get("rule_sources", [])}
+        if any(a["src"] == "미국" for a in arts): it["origin"] = "us"   # 미국 배지 (I-2 · 12/3): 영어 기사가 하나라도 근거면
         if x["slot"] == "day": it["top"] = bool(x.get("top"))
         items[x["slot"]].append(it)
     ls = None
