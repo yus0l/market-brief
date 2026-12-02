@@ -94,7 +94,7 @@ body.adding .app{padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))} /*
 .sicon{position:absolute;left:12px;top:50%;width:20px;height:20px;margin-top:-10px;color:var(--sub);pointer-events:none}
 .search{box-sizing:border-box;width:100%;height:56px;border:0;border-radius:12px;padding:0 12px 0 40px;font:16px/normal var(--font);-webkit-appearance:none;appearance:none;color:var(--ink);background:var(--card)}
 .list{padding:6px 20px 16px}
-.item{display:flex;width:100%;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;font:15px/1.55 var(--font);color:var(--ink);background:none;border:0;text-align:left;cursor:pointer} /* 줄 전체가 넣기/빼기 (12/2 사용자) */
+.item{display:flex;width:100%;box-sizing:border-box;height:40px;justify-content:space-between;align-items:center;gap:12px;padding:0;margin:0;font:15px/1.55 var(--font);color:var(--ink);background:none;border:0;text-align:left;cursor:pointer} /* 줄 전체가 넣기/빼기 (12/2 사용자) */
 .item .ck{flex:none;width:20px;height:20px} /* 체크 자리 너비 늘 유지 */
 .item .ck svg{display:block;width:20px;height:20px}
 .item>span:first-child{font-weight:600} /* 회사 이름 600 (12/2 사용자) */
