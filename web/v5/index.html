@@ -53,6 +53,7 @@ details.arts[open] summary::after{content:" ⌄"}
 .done-btn{background:none;border:0;color:var(--ink);font:700 16px var(--font);cursor:pointer;min-height:44px;padding:0 4px}
 .center{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:10px;padding:80px 20px;min-height:50vh}
 .center b{font-size:17px}
+.center .icon{color:var(--sub);margin-bottom:4px}
 .center p{margin:0;color:var(--sub);font-size:15px}
 .btn{background:var(--ink);color:var(--card);border:0;border-radius:12px;padding:11px 18px;font:700 15px var(--font);cursor:pointer;min-height:44px}
 .search{width:100%;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:16px var(--font);color:var(--ink);background:var(--card)}
@@ -152,10 +153,11 @@ const load=()=>{try{const v=JSON.parse(localStorage.getItem(KEY));return Array.i
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(mine));}catch{}};
 
 const stockOf=c=>index.find(x=>x.code===c);
-const center=(b,p,btn)=>`<div class="center"><b>${esc(b)}</b>${p?`<p>${p}</p>`:''}${btn||''}</div>`;
+const center=(b,p,btn,icon)=>`<div class="center">${icon||''}<b>${esc(b)}</b>${p?`<p>${p}</p>`:''}${btn||''}</div>`;
 const FAIL=center('소식을 불러오지 못했어요','잠시 뒤 다시 열어 주세요'); /* 기획 짐작 문구 */
 const full=html=>`<div class="top"><h1>내 종목</h1></div>`+html;
-const NOKEY=center('받은 링크로 열어 주세요','이 화면은 함께 쓰는 사람에게 받은<br>링크로만 열 수 있어요'); /* ⑥ */
+const KEYICON='<svg class="icon" width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3 20 3"/><path d="m16 7 3 3"/><path d="m18.5 4.5 2 2"/></svg>';
+const NOKEY=center('받은 링크로 열어 주세요','이 화면은 함께 쓰는 사람에게 받은<br>링크로만 열 수 있어요','',KEYICON); /* ⑥ 열쇠 아이콘 (12/2 사용자) */
 const BADKEY=center('링크가 바뀌었어요','링크를 보내 준 사람에게<br>새 링크를 받아 주세요'); /* ⑦ */
 
 /* 잠금 (사용자 결정 D, 12/2 서버와 확정): 링크 = 주소#열쇠 (32바이트 b64url, 43자)
