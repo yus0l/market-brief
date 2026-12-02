@@ -104,6 +104,19 @@ const kst=iso=>{const t=Date.parse(iso);if(isNaN(t))return null;const d=new Date
 const now=()=>kst(new Date().toISOString());
 const dateTime=k=>`${k.m}.${k.d}(${WEEK[k.wd]}) ${k.hh}:${k.mm}`;
 const timeLabel=first=>{const k=kst(first);return k?dateTime(k):'';};
+/* 00-방향 3-5-2: 카드 시각 = 화면을 연 시각 기준 상대 시간. 미래 시각은 날짜 형태 그대로 */
+const relTime=first=>{
+  const t=Date.parse(first);if(isNaN(t))return '';
+  const m=Math.floor((Date.now()-t)/6e4);
+  if(m<0)return timeLabel(first);
+  if(m<1)return '방금';
+  if(m<60)return `${m}분 전`;
+  if(m<1440)return `${Math.floor(m/60)}시간 전`;
+  return `${Math.floor(m/1440)}일 전`;
+};
+const timeTag=first=>{const t=Date.parse(first);return isNaN(t)?'':`<time class="time" datetime="${esc(new Date(t).toISOString())}" title="${esc(timeLabel(first))}">${esc(relTime(first))}</time>`;};
+/* 다시 보일 때만 다시 계산 (켜 둔 동안엔 안 바꿈) */
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')for(const el of document.querySelectorAll('time.time[datetime]'))el.textContent=relTime(el.dateTime);});
 /* 00-방향 3-5-1: "어제·오늘" 대신 숫자 날짜와 요일, 한국 시간 (예 12.1(화) 17:45) */
 /* 00-방향 3-10-1 (12/2 사용자 정정): 아래 칸 제목 = lastSession.date(YYYY-MM-DD)의 요일만, 예 "화요일" (날짜는 안 씀) */
 const sessionLabel=ls=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(ls.date||'');return m?WEEK[new Date(Date.UTC(+m[1],+m[2]-1,+m[3])).getUTCDay()]+'요일':(ls.label||'');};
@@ -142,10 +155,9 @@ function card(x,s){
   const outlets=new Set(src.map(a=>a.outlet)).size;
   const kind=x.kind==='plan'?'<span class="kind">예정</span>':x.kind==='forecast'?'<span class="kind">전망</span>':'';
   const sec=x.sectorNews?`<span class="kind">${esc(s.sector)} 업종</span>`:'';
-  const tm=timeLabel(x.first);
   const srcText=src.length?`${src[0].outlet}${outlets>1?` 외 ${outlets-1}곳`:''}`:''; /* 화면 "출처: 매일경제 외 2곳 ›", 읽기용 이름 "출처 매일경제 외 2곳" (12/2 사용자) */
   return `<div class="card">
-  <div class="ctop"><span class="tag ${TC[x.tag]||'t-unk'}">${TL[x.tag]||'미지수'}</span>${kind}${sec}${tm?`<span class="time">${esc(tm)}</span>`:''}</div>
+  <div class="ctop"><span class="tag ${TC[x.tag]||'t-unk'}">${TL[x.tag]||'미지수'}</span>${kind}${sec}${timeTag(x.first)}</div>
   <h4>${esc(x.title)}</h4>
   <p class="why">${esc(endDot(x.why))}</p>
   ${src.length?`<details class="arts"><summary aria-label="출처 ${esc(srcText)}">출처: ${esc(srcText)}</summary>
