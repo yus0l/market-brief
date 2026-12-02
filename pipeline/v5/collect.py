@@ -1,8 +1,9 @@
 # v5 모으기 (코드만): 구글 뉴스 RSS(종목·업종) + KRX 일별매매 + SEC 공시 → 한 파일. AI 안 씀
 # 사용: python3 pipeline/v5/collect.py KR|US out.json  (env: KRX_API_KEY, SEC_USER_AGENT)
-# 받는 범위: 지난 업데이트 마감(window.py)부터 지금까지 — 구글 when:Nd의 N을 그만큼(월요일 3일)
+# 받는 범위: 지난 업데이트 마감(window.py)부터 지금까지 — 구글 날짜 칸(after:/before:, 한국 17:00 경계)으로 나눠 받아 합침
 import json, math, os, sys, time, re, socket, urllib.request, urllib.parse, urllib.error, datetime as dt
 import xml.etree.ElementTree as ET
+from zoneinfo import ZoneInfo
 sys.path.insert(0, os.path.dirname(__file__)); import window
 from email.utils import parsedate_to_datetime
 KST = dt.timezone(dt.timedelta(hours=9))
@@ -10,8 +11,8 @@ CFG = json.load(open(os.path.join(os.path.dirname(__file__), "../../config/v5/st
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
 GAP, RETRY = 15, (30, 60, 120)
 last = [0.0]
-def fetch(url, headers=None, gap=GAP):
-    for i, w in enumerate((0,) + RETRY):
+def fetch(url, headers=None, gap=GAP, retry=RETRY):
+    for i, w in enumerate((0,) + retry):
         wait = max(w, gap - (time.time() - last[0]))
         if wait > 0: time.sleep(wait)
         last[0] = time.time()
@@ -21,9 +22,15 @@ def fetch(url, headers=None, gap=GAP):
         except Exception as e:
             err = getattr(e, "code", None) or type(e).__name__
     return None, str(err)
-def gnews(q, ko, days=1):
+PT = ZoneInfo("America/Los_Angeles")   # 구글 뉴스 after:/before: 날짜는 미국 서부 날짜 (= 한국 17:00 경계, 여름 16:00) · 12/2 시험
+def chunks(start, now):
+    """받는 범위를 구글 날짜 칸으로 나눔: 검색어당 100건 상한에 장 중 기사가 잘리지 않게 (12/2 사용자)"""
+    d, last, out = start.astimezone(PT).date(), now.astimezone(PT).date(), []
+    while d < last: out.append(f"after:{d} before:{d + dt.timedelta(days=1)}"); d += dt.timedelta(days=1)
+    return out + [f"after:{last}"]
+def gnews1(q, ko):
     loc = "hl=ko&gl=KR&ceid=KR:ko" if ko else "hl=en-US&gl=US&ceid=US:en"
-    body, err = fetch(f"https://news.google.com/rss/search?q={urllib.parse.quote_plus(q)}+when:{days}d&{loc}")
+    body, err = fetch(f"https://news.google.com/rss/search?q={urllib.parse.quote_plus(q)}&{loc}")
     if body is None or "<rss" not in body[:500]: return [], err or "차단 페이지"
     out = []
     for it in ET.fromstring(body).iter("item"):
@@ -32,10 +39,21 @@ def gnews(q, ko, days=1):
         out.append({"title": t, "outlet": outlet, "url": it.findtext("link"),
                     "time": parsedate_to_datetime(it.findtext("pubDate")).astimezone(KST).isoformat()})
     return out, None
+def gnews(q, ko, parts):
+    """날짜 칸마다 받아 합침. 같은 링크는 한 번. 칸이 100건이면 잘렸다고 표시(full)"""
+    arts, seen, errs, full = [], set(), [], []
+    for c in parts:
+        a, e = gnews1(f"{q} {c}", ko)
+        if e: errs.append(f"{c}: {e}")
+        if len(a) >= 100: full.append(c)
+        for x in a:
+            if x["url"] not in seen: seen.add(x["url"]); arts.append(x)
+    return arts, ("; ".join(errs) or None), full
 def krx(bas):
     key = os.environ.get("KRX_API_KEY", "").strip(); rows = []
-    for api in ("stk_bydd_trd", "ksq_bydd_trd"):
-        b, e = fetch(f"https://data-dbg.krx.co.kr/svc/apis/sto/{api}?basDd={bas}", {"AUTH_KEY": key}, gap=1)
+    if not key: return rows
+    for api in ("stk_bydd_trd", "ksq_bydd_trd"):   # 재시도 짧게: 날짜를 거슬러 여러 번 부르니 07:00 마감을 넘기지 않게
+        b, e = fetch(f"https://data-dbg.krx.co.kr/svc/apis/sto/{api}?basDd={bas}", {"AUTH_KEY": key}, gap=1, retry=(5,))
         try: rows += json.loads(b).get("OutBlock_1") or []
         except Exception: pass
     return rows
@@ -55,20 +73,20 @@ def sec(cik, since):
     return out, None
 MK, OUT = sys.argv[1], sys.argv[2]
 t0 = time.time(); now = dt.datetime.now(KST); W = window.of(MK, now)
-days = max(1, math.ceil((now - W["start"]).total_seconds() / 86400))
-res = {"market": MK, "collected": now.isoformat(), "window": {k: v.isoformat() for k, v in W.items()}, "days": days,
+parts = chunks(W["start"], now)
+res = {"market": MK, "collected": now.isoformat(), "window": {k: v.isoformat() for k, v in W.items()}, "parts": parts,
        "stocks": {}, "sectors": {}, "prices": {}, "log": []}
 for s in CFG[MK]:
-    arts, err = gnews(s["q"], MK == "KR", days)
-    d = {"query": s["q"], "articles": arts, "err": err}
+    arts, err, full = gnews(s["q"], MK == "KR", parts)
+    d = {"query": s["q"], "articles": arts, "err": err, "full": full}
     if MK == "US": d["filings"], d["sec_err"] = sec(s["cik"], W["start"])
     res["stocks"][s["code"]] = d
-    print(MK, s["name"], len(arts), err, flush=True)
+    print(MK, s["name"], len(arts), err, "100건 찬 칸:" if full else "", *full, flush=True)
 for sec_name in dict.fromkeys(s["sector"] for s in CFG[MK]):
     for q in CFG["sectors"][sec_name]:
-        arts, err = gnews(q, MK == "KR", days)
-        res["sectors"].setdefault(sec_name, []).append({"query": q, "articles": arts, "err": err})
-        print("업종", sec_name, q, len(arts), err, flush=True)
+        arts, err, full = gnews(q, MK == "KR", parts)
+        res["sectors"].setdefault(sec_name, []).append({"query": q, "articles": arts, "err": err, "full": full})
+        print("업종", sec_name, q, len(arts), err, "100건 찬 칸:" if full else "", *full, flush=True)
 t1 = time.time()
 if MK == "KR":   # 오늘 값이 없으면 하루씩 뒤로 (월요일 → 금요일, 쉬는 날 건너뜀)
     want = {s["code"] for s in CFG["KR"]} | {s["name"] for s in CFG["KR"]}; code = {s["name"]: s["code"] for s in CFG["KR"]}
@@ -81,6 +99,6 @@ if MK == "KR":   # 오늘 값이 없으면 하루씩 뒤로 (월요일 → 금�
             break
     print("KRX", res["prices"].get("basDd"), len(res["prices"].get("rows", {})), flush=True)
 res["secs"] = {"rss": round(t1 - t0), "price": round(time.time() - t1)}
-res["counts"] = {"stocks": len(res["stocks"]), "articles": sum(len(v["articles"]) for v in res["stocks"].values()) + sum(len(x["articles"]) for L in res["sectors"].values() for x in L),
+res["counts"] = {"stocks": len(res["stocks"]), "full": sum(len(v["full"]) for v in res["stocks"].values()), "articles": sum(len(v["articles"]) for v in res["stocks"].values()) + sum(len(x["articles"]) for L in res["sectors"].values() for x in L),
                  "errors": sum(bool(v["err"]) for v in res["stocks"].values()) + sum(bool(x["err"]) for L in res["sectors"].values() for x in L)}
 json.dump(res, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
