@@ -35,6 +35,26 @@ body{background:var(--bg);color:var(--ink);font:16px/1.55 var(--font);overflow-x
 /* 누르는 영역 44px (애플 최소 터치 영역, 3-15): 보이는 높이 40px 그대로, 위아래 2px씩 보이지 않게 더함. 테두리 1px 바깥 기준이라 -3px */
 .chip.icon::before{inset:-3px 0} /* 누르는 높이 44px (테두리 없음 → -3px) */
 .stock{padding:16px 20px 8px}
+/* 09-컴포넌트 9: 맨 위 종목 이름 + 아래 화살표 (위 24, 첫 칸 제목까지 24, 고정 아님) */
+.top.picker{padding:24px 20px 0}
+.top.picker+#body>.stock{padding-top:24px}
+.pname{display:inline-flex;align-items:center;gap:4px;max-width:100%;height:44px;border:0;background:none;padding:0;font:700 28px/1.2 var(--font);color:#000;cursor:pointer}
+.pname span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pname svg{flex:none;width:20px;height:20px;color:var(--sub)}
+/* 09-컴포넌트 10: 내 종목 시트 */
+.sheet-bg{position:fixed;inset:0;background:#00000066;opacity:0;transition:opacity .3s;z-index:20}
+.sheet-bg.on{opacity:1}
+.sheet{position:fixed;left:0;right:0;bottom:0;max-width:480px;margin:0 auto;max-height:70vh;display:flex;flex-direction:column;background:#FFF;border-radius:12px 12px 0 0;padding-bottom:env(safe-area-inset-bottom,0px);transform:translateY(100%);transition:transform .3s cubic-bezier(.32,.72,0,1);z-index:21}
+.sheet.on{transform:none}
+.sheet-head{flex:none;touch-action:none;cursor:grab}
+.grab{width:36px;height:5px;border-radius:3px;background:#C6C6C8;margin:6px auto 0}
+.sheet h2{margin:0;height:44px;display:flex;align-items:center;justify-content:center;font:600 17px var(--font);color:#000}
+.sheet-list{overflow-y:auto;overscroll-behavior:contain}
+.srow{display:flex;width:100%;box-sizing:border-box;height:52px;align-items:center;justify-content:space-between;gap:12px;padding:0 16px;border:0;background:none;font:500 17px var(--font);color:#000;text-align:left;cursor:pointer}
+.srow span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.srow svg{flex:none;width:20px;height:20px}
+.srow.edit{color:var(--sub)}
+@media (prefers-reduced-motion:reduce){.sheet,.sheet-bg{transition:none}}
 .asof{font-size:13px;font-weight:400;color:var(--sub);margin-left:auto;align-self:center;white-space:nowrap} /* "새로운 소식" 줄 오른쪽 끝 (12/2 사용자) */
 .sec{margin-bottom:40px} /* 칸 사이 40px (09-컴포넌트 2) */
 .sec h3{font-size:18px;font-weight:700;color:var(--ink);margin:0 0 10px;letter-spacing:-.01em;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
@@ -300,6 +320,46 @@ function fitCta(){
   b.style.bottom=Math.max(0,window.innerHeight-vv.height-vv.offsetTop)+'px';
 }
 if(window.visualViewport){visualViewport.addEventListener('resize',fitCta);visualViewport.addEventListener('scroll',fitCta);}
+/* 00-방향 I-4 / 09-컴포넌트 9·10: 종목 고르기 방식. 'sheet' = 맨 위 이름 + 내 종목 시트 / 'chips' = 예전 칩 줄 */
+const PICKER='sheet';
+const LASTKEY='v5.cur.'+MARKET;
+function setCur(i){cur=i;try{localStorage.setItem(LASTKEY,mine[i]||'');}catch{}}
+/* 내 종목 시트: 아래에서 올라옴, 바깥 누르기·아래로 끌기·Esc로 닫힘 */
+let sheetEl=null,sheetBg=null;
+function openSheet(){
+  if(sheetEl)return;
+  sheetBg=document.createElement('div');sheetBg.className='sheet-bg';
+  sheetEl=document.createElement('div');sheetEl.className='sheet';
+  sheetEl.setAttribute('role','dialog');sheetEl.setAttribute('aria-modal','true');sheetEl.setAttribute('aria-labelledby','sheetT');
+  sheetEl.innerHTML=`<div class="sheet-head"><div class="grab" aria-hidden="true"></div><h2 id="sheetT">내 종목</h2></div><div class="sheet-list">${mine.map((c,i)=>`<button class="srow" data-pick="${i}"${i===cur?' aria-current="true"':''}><span>${esc(stockOf(c)?.name||c)}</span>${i===cur?ROWCHECK:''}</button>`).join('')}<button class="srow edit" data-act="edit">종목 편집</button></div>`;
+  document.body.append(sheetBg,sheetEl);document.body.style.overflow='hidden';
+  document.getElementById('pname')?.setAttribute('aria-expanded','true');
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{sheetBg.classList.add('on');sheetEl.classList.add('on');}));
+  sheetBg.addEventListener('click',()=>closeSheet());
+  sheetEl.addEventListener('click',e=>{
+    const r=e.target.closest('[data-pick],[data-act]');if(!r)return;
+    if(r.dataset.act==='edit'){closeSheet(true);showAdd();}
+    else{setCur(+r.dataset.pick);closeSheet(true);show();}
+  });
+  /* 손잡이·제목 쪽을 아래로 끌면 닫힘 */
+  const head=sheetEl.querySelector('.sheet-head');let y0=null,dy=0;
+  head.addEventListener('pointerdown',e=>{y0=e.clientY;dy=0;sheetEl.style.transition='none';head.setPointerCapture(e.pointerId);});
+  head.addEventListener('pointermove',e=>{if(y0==null)return;dy=Math.max(0,e.clientY-y0);sheetEl.style.transform=`translateY(${dy}px)`;});
+  const end=()=>{if(y0==null)return;y0=null;sheetEl.style.transition='';sheetEl.style.transform='';if(dy>80)closeSheet();};
+  head.addEventListener('pointerup',end);head.addEventListener('pointercancel',end);
+  (sheetEl.querySelector('[aria-current]')||sheetEl.querySelector('.srow')).focus({preventScroll:true});
+}
+function closeSheet(now){
+  if(!sheetEl)return;
+  const a=sheetEl,b=sheetBg;sheetEl=sheetBg=null;
+  document.body.style.overflow='';
+  const btn=document.getElementById('pname');btn?.setAttribute('aria-expanded','false');
+  const gone=()=>{a.remove();b.remove();};
+  if(now||matchMedia('(prefers-reduced-motion:reduce)').matches)gone();
+  else{a.classList.remove('on');b.classList.remove('on');setTimeout(gone,300);}
+  if(!now)btn?.focus({preventScroll:true});
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sheetEl)closeSheet();});
 const EMPTY_SCREEN=false; /* 00-방향 3-18 (12/2 사용자): ① 종목 없음 화면은 안 씀. true면 다시 켜짐 */
 async function show(){
   document.body.classList.remove('adding');
@@ -312,7 +372,9 @@ async function show(){
   if(cur>=mine.length)cur=0;
   const chips=mine.map((c,i)=>`<button class="chip${IMG_CHIP?' has-img':''}" aria-pressed="${i===cur}" data-i="${i}">${IMG_CHIP?chipFace(stockOf(c)?.name||c):chipText(stockOf(c)?.name||c)}</button>`).join('')
    +'<button class="chip icon" data-act="add" aria-label="종목 추가"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10 3v14M3 10h14"/></svg></button>';
-  view.innerHTML=`<div class="top mine"><div class="chips">${chips}</div></div><div id="body"></div>`;
+  view.innerHTML=PICKER==='sheet'
+    ?`<div class="top mine picker"><button class="pname" id="pname" data-act="sheet" aria-haspopup="dialog" aria-expanded="false"><span>${esc(stockOf(mine[cur])?.name||mine[cur])}</span><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M5.5 8l4.5 4.5L14.5 8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><div id="body"></div>`
+    :`<div class="top mine"><div class="chips">${chips}</div></div><div id="body"></div>`;
   const body=document.getElementById('body'),code=mine[cur],st=stockOf(code);
   if(st&&st.ready===false){ /* ⑤ 정리 실패: 지난 정리는 안 보여 줌 */
     body.innerHTML=center(`오늘은 ${st.name} 소식을 정리하지 못했어요`,'내일 아침 8시 업데이트에서 다시 정리해요.');
@@ -341,7 +403,7 @@ function showAdd(){
   pick=[...mine];addStart=setKey(pick); /* 임시 고름 = 열 때의 내 종목에서 시작 (저장은 "완료" 때만) */
   const first=!mine.length; /* 저장된 종목 0개: 나갈 곳 없음 → 뒤로 숨김, 뒤로 가기 기록 안 넣음 (3-18) */
   if(!first&&history.state?.v5!=='add')history.pushState({v5:'add'},''); /* 브라우저 뒤로 = 바뀐 것 버림 */
-  view.innerHTML=`<div class="add"><div class="nav">${first?'':`<button class="back" data-act="back" aria-label="뒤로"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`}<h1>종목 추가</h1></div><div class="top">
+  view.innerHTML=`<div class="add"><div class="nav">${first?'':`<button class="back" data-act="back" aria-label="뒤로"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`}<h1>${PICKER==='sheet'?'종목 편집':'종목 추가'}</h1></div><div class="top">
    <h2 class="pick-h">내 종목</h2>
    <div class="chips picked" id="picked"></div>
    <div class="sbox"><svg class="sicon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="5.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M13 13l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><input class="search" id="q" type="search" placeholder="종목 이름" aria-label="종목 이름으로 찾기" autocomplete="off"></div></div>
@@ -372,8 +434,10 @@ function renderItems(){
 function leaveAdd(){if(history.state?.v5==='add')history.back();else show();}
 function commitAdd(){
   if(!pick.length)return;
+  const was=mine[cur];
   mine=[...pick];save();
-  cur=0; /* 완료 뒤엔 늘 맨 왼쪽 종목 (12/2 사용자) */
+  if(PICKER==='sheet'){const i=mine.indexOf(was);setCur(i<0?0:i);} /* I-4: 보던 종목이 남으면 그대로, 빠졌으면 첫 종목 */
+  else cur=0; /* 칩 방식: 완료 뒤엔 늘 맨 왼쪽 종목 (12/2 사용자) */
   leaveAdd();toast('내 종목이 바뀌었어요');
 }
 let toastT=0;
@@ -394,6 +458,7 @@ function removeStock(code){
 view.addEventListener('click',e=>{
   const t=e.target.closest('[data-i],[data-act],[data-rm],[data-tog]');if(!t)return;
   if(t.dataset.i!=null){cur=+t.dataset.i;show();}
+  else if(t.dataset.act==='sheet')openSheet();
   else if(t.dataset.act==='add')showAdd();
   else if(t.dataset.act==='back')leaveAdd();
   else if(t.dataset.act==='done')commitAdd();
@@ -423,6 +488,7 @@ view.addEventListener('click',e=>{
   const ok=new Set(index.map(x=>x.code));
   mine=load().filter(c=>ok.has(c));
   save();
+  if(PICKER==='sheet'){let l='';try{l=localStorage.getItem(LASTKEY)||'';}catch{}cur=Math.max(0,mine.indexOf(l));} /* I-4: 마지막에 본 종목 */
   show();
 })();
 }
