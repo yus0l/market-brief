@@ -75,7 +75,9 @@ details.arts[open] .chev{transform:rotate(90deg)}
 .nav h1{margin:0;font:600 17px/1.2 var(--font);color:var(--ink)}
 .add .top{padding-top:24px} /* 네비 바 아래 → "내 종목" 헤더 24px (09-컴포넌트 4) */
 .cta-bar{position:fixed;left:0;right:0;bottom:0;max-width:480px;margin:0 auto;padding:8px calc(16px + env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) calc(16px + env(safe-area-inset-left,0px));background:var(--bg)}
-.cta{display:block;width:100%;height:52px;border:0;border-radius:12px;background:#000;color:#FFF;font:600 17px var(--font);cursor:pointer}
+.cta{display:block;width:100%;height:52px;border:0;border-radius:12px;background:#000;color:#FFF;font:600 17px var(--font);cursor:pointer;transition:background-color .15s}
+.cta:disabled{background:#D1D1D6;color:#FFF;cursor:default} /* 변경 없음 = 비활성 (09-컴포넌트 5) */
+@media (prefers-reduced-motion:reduce){.cta{transition:none}}
 body.adding{--bg:#FFFFFF;--chipon:#F2F2F7} /* 종목 추가 화면만 흰 바탕: 네비·버튼 위 띠·안전 영역까지. 선택된 칩 규칙: 흰 바탕이면 #F2F2F7, 회색 바탕이면 #E5E5EA (12/2 사용자) */
 body.adding .search{background:#F2F2F7} /* 흰 바탕에서 검색칸이 보이게 */
 body.adding .top{border-bottom:0} /* 종목 추가 화면: 테두리·구분선 모두 없음 (12/2 사용자) */
@@ -294,19 +296,24 @@ const XICON='<svg class="ic" viewBox="0 0 18 18" aria-hidden="true" focusable="f
 const norm=s=>String(s||'').toLowerCase().replace(/\s+/g,'');
 function showAdd(){
   document.body.classList.add('adding');
+  addStart=setKey(mine); /* 열 때의 고른 종목 묶음 */
   if(history.state?.v5!=='add')history.pushState({v5:'add'},''); /* 브라우저 뒤로 = 완료 */
   view.innerHTML=`<div class="add"><div class="nav"><button class="back" data-act="done" aria-label="뒤로"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h1>종목 추가</h1></div><div class="top">
    <h2 class="pick-h">내 종목</h2>
    <div class="chips picked" id="picked"></div>
    <div class="sbox"><svg class="sicon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="5.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M13 13l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><input class="search" id="q" type="search" placeholder="종목 이름" aria-label="종목 이름으로 찾기" autocomplete="off"></div></div>
    <div class="list${GRID?' grid-on':''}"><div class="${GRID?'grid':''}" id="items"></div><p class="note">찾는 종목이 없나요? 지금은 정해진 목록 안에서만 고를 수 있어요.</p></div>
-   <div class="cta-bar" id="ctaBar"><button class="cta" data-act="done">완료</button></div></div>`;
+   <div class="cta-bar" id="ctaBar"><button class="cta" id="cta" data-act="done">완료</button></div></div>`;
   fitCta();
   const q=document.getElementById('q');
   q.addEventListener('input',renderItems);
   renderItems();
   q.focus();
 }
+/* "완료": 열 때와 묶음이 같으면(순서 무관) 비활성 (09-컴포넌트 5) */
+let addStart='';
+const setKey=a=>[...a].sort().join(',');
+function syncCta(){const b=document.getElementById('cta');if(!b)return;const off=setKey(mine)===addStart;b.disabled=off;b.setAttribute('aria-disabled',String(off));}
 function renderItems(){
   const q=norm(document.getElementById('q')?.value);
   const hit=index.filter(x=>!q||[x.name,...(x.aliases||[])].some(n=>norm(n).includes(q)));
@@ -315,6 +322,7 @@ function renderItems(){
     :hit.map(x=>`<div class="item"><span>${esc(x.name)}<small>${esc(x.sector)}</small></span>${mine.includes(x.code)?'<span class="added">추가됨</span>':`<button class="plus" data-tog="${esc(x.code)}">+ 추가</button>`}</div>`).join('');
   /* 고른 종목 칩 "이름 ×" — × 누르면 빠짐 */
   document.getElementById('picked').innerHTML=mine.map(c=>{const n=stockOf(c)?.name||c;return `<button class="chip on trailing${IMG_CHIP?' has-img':''}" data-rm="${esc(c)}" aria-label="${esc(n)} 빼기">${IMG_CHIP?chipFace(n):chipText(n)}${XICON}</button>`;}).join('')||'<p class="pick-empty">아래에서 종목을 골라 주세요</p>';
+  syncCta();
 }
 
 /* 뒤로·완료·브라우저 뒤로: 고른 종목 그대로 두고 내 종목 화면(0개면 ①) */
