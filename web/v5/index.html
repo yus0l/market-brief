@@ -203,7 +203,8 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 /* 00-방향 3-10-1 (12/2 사용자 정정): 아래 칸 제목 = lastSession.date(YYYY-MM-DD)의 요일만, 예 "화요일" (날짜는 안 씀) */
 /* 00-방향 3-10-4: 한국 오늘 − 1일이면 한국 "어제" / 미국 "오늘 새벽엔", 그 밖엔 "○요일엔" (3-10-3은 버림) */
 const sessionLabel=(ls,market)=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(ls.date||'');if(!m)return ls.label||'';const d=Date.UTC(+m[1],+m[2]-1,+m[3]);if(d/864e5===now().day-1)return market==='US'?'오늘 새벽엔':'어제';return WEEK[new Date(d).getUTCDay()]+'요일엔';};
-const asofLabel=asof=>{const a=kst(asof);return a?`${dateTime(a)} 기준`:'';};
+/* 00-방향 3-5-3: 연 날(KST)과 같으면 "오늘 08:00", 하루 전이면 "어제 08:00", 그 앞은 날짜 */
+const asofLabel=asof=>{const a=kst(asof);if(!a)return '';const d=now().day-a.day;return `${d===0?`오늘 ${a.hh}:${a.mm}`:d===1?`어제 ${a.hh}:${a.mm}`:dateTime(a)} 기준`;};
 /* 주말·공휴일 띠: asof가 오늘이 아닐 때 (토·일 + HOLIDAYS) */
 /* 평일 휴장일 (KRX). 12/2 사용자: 우선 이번 달만. 1/1은 12/31 띠의 "다음 업데이트" 요일 계산용. 해마다 직접 고침 */
 const HOLIDAYS=new Set(['2026-12-25','2026-12-31','2027-01-01']);
