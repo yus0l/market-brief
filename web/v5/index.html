@@ -18,7 +18,7 @@ body{background:var(--bg);color:var(--ink);font:16px/1.55 var(--font);overflow-x
 .chips{display:flex;gap:8px;flex-wrap:wrap}
 .chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:7px 14px;font:500 15px var(--font);cursor:pointer;min-height:40px}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
-.chip.add{color:var(--sub);border-style:dashed}
+.chip.add{color:var(--sub);border-style:dashed;min-width:44px;padding-inline:12px}
 .stock{padding:16px 20px 8px}
 .shead h2{font-size:20px;margin:0}
 .sector{font-size:13px;color:var(--sub);font-weight:500;margin-left:4px}
@@ -197,7 +197,7 @@ async function show(){
   }
   if(cur>=mine.length)cur=0;
   const chips=mine.map((c,i)=>`<button class="chip" aria-pressed="${i===cur}" data-i="${i}">${esc(stockOf(c)?.name||c)}</button>`).join('')
-   +'<button class="chip add" data-act="add">+ 종목</button>';
+   +'<button class="chip add" data-act="add" aria-label="종목 추가">+</button>';
   view.innerHTML=`<div class="top"><h1>내 종목</h1><div class="chips">${chips}</div></div><div id="body"></div>`;
   const body=document.getElementById('body'),code=mine[cur],st=stockOf(code);
   if(st&&st.ready===false){ /* ⑤ 정리 실패: 지난 정리는 안 보여 줌 */
