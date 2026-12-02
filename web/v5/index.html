@@ -14,7 +14,7 @@
 body{background:var(--bg);color:var(--ink);font:16px/1.55 var(--font);overflow-x:clip;margin:0}
 .app{max-width:480px;margin:0 auto;padding-top:env(safe-area-inset-top,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
 .top{padding:14px 20px 12px;border-bottom:1px solid var(--line)}
-.top.mine{border-bottom-color:transparent} /* 내 종목 화면: 칩 줄 아래 구분선 없음, 여백은 그대로 (12/2 사용자) */
+.top.mine{border-bottom-color:transparent;padding-top:12px} /* 칩 줄이 맨 위: 안전 영역(.app) + 12px */ /* 내 종목 화면: 칩 줄 아래 구분선 없음, 여백은 그대로 (12/2 사용자) */
 .top h1{font-size:24px;line-height:1.2;margin:2px 0 12px;letter-spacing:-.02em}
 .chips{display:flex;gap:8px;flex-wrap:wrap}
 .chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:7px 14px;font:500 15px var(--font);cursor:pointer;min-height:40px}
@@ -159,7 +159,7 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(mine));}catch{}};
 const stockOf=c=>index.find(x=>x.code===c);
 const center=(b,p,btn,icon)=>`<div class="center">${icon||''}<b>${esc(b)}</b>${p?`<p>${p}</p>`:''}${btn||''}</div>`;
 const FAIL=center('소식을 불러오지 못했어요','잠시 뒤 다시 열어 주세요.'); /* 기획 짐작 문구 */
-const full=html=>`<div class="top"><h1>내 종목</h1></div>`+html;
+const full=html=>html; /* "내 종목" 제목 없음 → 상태 화면은 머리 없이 (12/2 사용자) */
 const KEYICON='<svg class="icon" width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3 20 3"/><path d="m16 7 3 3"/><path d="m18.5 4.5 2 2"/></svg>';
 const NOKEY=center('받은 링크로 열어 주세요','이 서비스는 함께 쓰는 사람에게 받은<br>링크로만 들어올 수 있어요.','',KEYICON); /* ⑥ 열쇠 아이콘 (12/2 사용자) */
 const BADKEY=center('링크가 바뀌었어요','링크를 보내 준 사람에게<br>새 링크를 받아 주세요.'); /* ⑦ */
@@ -193,14 +193,13 @@ function badKey(){ /* ⑦: 저장된 열쇠만 지우고 내 종목은 그대로
 /* 내 종목 화면 */
 async function show(){
   if(!mine.length){ /* ① 종목 없음 */
-    view.innerHTML=`<div class="top"><h1>내 종목</h1></div>`
-     +center('가진 종목을 추가해 보세요','매일 장이 열리기 1시간 전에<br>내 종목 소식을 호재·악재로 정리해 드려요.','<button class="btn" data-act="add">+ 종목 추가</button>');
+    view.innerHTML=center('가진 종목을 추가해 보세요','매일 장이 열리기 1시간 전에<br>내 종목 소식을 호재·악재로 정리해 드려요.','<button class="btn" data-act="add">+ 종목 추가</button>');
     return;
   }
   if(cur>=mine.length)cur=0;
   const chips=mine.map((c,i)=>`<button class="chip" aria-pressed="${i===cur}" data-i="${i}">${esc(stockOf(c)?.name||c)}</button>`).join('')
    +'<button class="chip add" data-act="add" aria-label="종목 추가">+</button>';
-  view.innerHTML=`<div class="top mine"><h1>내 종목</h1><div class="chips">${chips}</div></div><div id="body"></div>`;
+  view.innerHTML=`<div class="top mine"><div class="chips">${chips}</div></div><div id="body"></div>`;
   const body=document.getElementById('body'),code=mine[cur],st=stockOf(code);
   if(st&&st.ready===false){ /* ⑤ 정리 실패: 지난 정리는 안 보여 줌 */
     body.innerHTML=center(`오늘은 ${st.name} 소식을 정리하지 못했어요`,'내일 08:00 업데이트에서 다시 정리해요.');
