@@ -55,7 +55,7 @@ body{background:var(--bg);color:var(--ink);font:16px/1.55 var(--font);overflow-x
 .srow svg{flex:none;width:20px;height:20px}
 .srow.edit{color:var(--sub)}
 @media (prefers-reduced-motion:reduce){.sheet,.sheet-bg{transition:none}}
-.asof{font-size:13px;font-weight:400;color:var(--sub);margin-left:auto;align-self:center;white-space:nowrap} /* "새로운 소식" 줄 오른쪽 끝 (12/2 사용자) */
+.asof{font-size:13px;font-weight:400;color:var(--sub);margin-left:auto;align-self:center;white-space:nowrap} /* "오늘은 어떻게 될까?" 줄 오른쪽 끝 (12/2 사용자) */
 .sec{margin-bottom:40px} /* 칸 사이 40px (09-컴포넌트 2) */
 .sec h3{font-size:18px;font-weight:700;color:var(--ink);margin:0 0 10px;letter-spacing:-.01em;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
 .sec h3 .pct{font-size:18px;white-space:nowrap}
@@ -91,6 +91,8 @@ details.arts[open] .chev{transform:rotate(90deg)}
 .mini>summary{list-style:none;cursor:pointer}
 .mini h4{font-size:15px;margin:0}
 .mini[open] h4{margin-bottom:4px}
+.card h4.nw,.mini[open] h4.nw{margin-bottom:16px} /* 3-22: 장 중 칸은 해설 없이 제목 → 출처 16 */
+.mini:not([open]) h4.nw,.card>h4.nw:last-child{margin-bottom:0}
 .arts ul{margin:8px 0 0;padding:0;list-style:none} /* 기사 목록: 선 없이 여백으로만 (12/2 사용자) */
 .arts li{font-size:13px;padding:6px 0}
 .arts li span{color:var(--sub)}
@@ -227,15 +229,15 @@ const safeUrl=u=>/^https?:\/\//i.test(u||'')?u:null;
 /* 00-방향 I-1 / 09-컴포넌트 8: 큰 카드(impact big 호재·악재, 칸마다 최대 2) + 접힌 "그 밖의 소식 N개". 서버 반영 확인되면 true */
 const IMPACT=false;
 const CHEV='<svg class="chev" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-function list(items,s,emptyHtml){
+function list(items,s,emptyHtml,nw){ /* nw: 해설 숨김 (3-22, 장 중 칸) */
   if(!items.length)return emptyHtml;
-  if(!IMPACT)return items.map(x=>card(x,s)).join('');
+  if(!IMPACT)return items.map(x=>card(x,s,false,nw)).join('');
   const big=items.filter(x=>x.impact==='big'&&(x.tag==='good'||x.tag==='bad')).slice(0,2);
   const rest=items.filter(x=>!big.includes(x));
-  return (big.length?big.map(x=>card(x,s)).join(''):'<p class="nobig">크게 움직일 만한 소식은 없어요</p>')
-   +(rest.length?`<details class="more"><summary>그 밖의 소식 ${rest.length}개${CHEV}</summary>${rest.map(x=>card(x,s,true)).join('')}</details>`:'');
+  return (big.length?big.map(x=>card(x,s,false,nw)).join(''):'<p class="nobig">크게 움직일 만한 소식은 없어요</p>')
+   +(rest.length?`<details class="more"><summary>그 밖의 소식 ${rest.length}개${CHEV}</summary>${rest.map(x=>card(x,s,true,nw)).join('')}</details>`:'');
 }
-function card(x,s,mini){
+function card(x,s,mini,nw){
   const src=x.sources||[];
   const outlets=new Set(src.map(a=>a.outlet)).size;
   const kind=x.kind==='plan'?'<span class="kind">예정</span>':x.kind==='forecast'?'<span class="kind">전망</span>':'';
@@ -245,10 +247,10 @@ function card(x,s,mini){
   /* 출처 줄 = "{매체}・{시각} ›" 하나의 펼치기 버튼, 읽기용 "출처 매일경제 외 2곳, 10시간 전" (09-컴포넌트 3) */
   const tt=timeTag(x.first),rel=relTime(x.first),line=`${esc(srcText)}${srcText&&tt?'<span class="vbar" aria-hidden="true"></span>':''}${tt}`; /* 가운뎃점 → 세로선, 한쪽만 있으면 선 없음 (12/2 사용자) */
   const head=`<div class="ctop"><span class="tag ${TC[x.tag]||'t-unk'}">${TL[x.tag]||'중립'}</span>${us?'<span class="kind">미국</span>':''}${kind}${sec}</div>
-  <h4>${esc(x.title)}</h4>`;
+  <h4${nw?' class="nw"':''}>${esc(x.title)}</h4>`;
   /* 작은 카드: 배지·제목만, 누르면 그 카드만 해설·출처까지 펼침 */
   return `${mini?`<details class="card mini"><summary class="mhead">${head}</summary>`:`<div class="card">${head}`}
-  <p class="why">${esc(endDot(x.why))}</p>
+  ${nw?'':`<p class="why">${esc(endDot(x.why))}</p>`}
   ${src.length?`<details class="arts"><summary data-src="${esc(srcText)}" aria-label="${esc(srcLabel(srcText,rel))}"><span class="sl">${line}</span><svg class="chev" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
   <ul>${src.map(a=>{const u=safeUrl(a.url);return `<li>${u?`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(a.title)}</a>`:esc(a.title)} <span>· ${esc(a.outlet)}</span></li>`;}).join('')}</ul></details>`:(tt?`<p class="srcline">${tt}</p>`:'')}${mini?'</details>':'</div>'}`;
 }
@@ -260,12 +262,12 @@ function renderStock(s,ban){
   /* 3-21: 오름이면 호재만, 내림이면 악재만, 보합이면 다 (정렬은 그대로) */
   const want={up:'good',down:'bad'}[dir];
   const fresh=sortFresh(s.fresh||[]),day=sortDay((s.day||[]).filter(x=>!want||x.tag===want),dir);
-  /* 3-20: 장 중 칸이 먼저, "새로운 소식"이 아래. 기준 시각은 "새로운 소식" 줄 오른쪽 그대로 */
+  /* 3-20: 장 중 칸이 먼저, "오늘은 어떻게 될까?"(3-23, 옛 "새로운 소식")가 아래. 기준 시각은 그 줄 오른쪽 그대로 */
   return `<div class="stock">
    ${ban?`<p class="banner">${esc(ban)}</p>`:''}
    ${noPrice?'':`<section class="sec"><h3>${esc(sessionLabel(ls,s.market||stockOf(mine[cur])?.market||'KR'))} 왜 ${VERB[dir]} <span class="pct ${dir==='up'?'up':dir==='down'?'down':'flat'}">${esc(pct)}</span></h3>
-    ${list(day,s,`<p class="none">왜 ${VN[dir]} 이유를 말하는 소식이 없어요</p>`)}</section>`}
-   <section class="sec"><h3>새로운 소식<span class="asof">${esc(asofLabel(s.asof))}</span></h3>
+    ${list(day,s,`<p class="none">왜 ${VN[dir]} 이유를 말하는 소식이 없어요</p>`,true)}</section>`}
+   <section class="sec"><h3>오늘은 어떻게 될까?<span class="asof">${esc(asofLabel(s.asof))}</span></h3>
     ${list(fresh,s,'<p class="empty">장이 끝난 뒤 새로 나온 소식이 없어요</p>')}</section>
   </div>`;
 }
