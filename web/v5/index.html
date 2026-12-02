@@ -63,7 +63,8 @@ details.arts[open] summary::after{content:" ⌄"}
 .item{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--line);padding:10px 0;font-size:15px}
 .item small{color:var(--sub);margin-left:6px;font-size:13px}
 .item .plus{font:500 13px "Noto Sans KR",sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 10px;cursor:pointer;min-height:36px;white-space:nowrap}
-.item .added{font-size:13px;color:var(--sub);white-space:nowrap}
+.item .added{font:500 13px "Noto Sans KR",sans-serif;color:var(--sub);background:none;border:1px solid transparent;border-radius:8px;padding:6px 10px;cursor:pointer;min-height:36px;white-space:nowrap}
+.item .rm{font:700 13px "Noto Sans KR",sans-serif;color:var(--bg);background:var(--ink);border:1px solid var(--ink);border-radius:8px;padding:6px 10px;cursor:pointer;min-height:36px;white-space:nowrap}
 .note{font-size:13px;color:var(--sub);margin:12px 0 0}
 .banner{font-size:14px;background:var(--soft);border-radius:10px;padding:10px 12px;margin:16px 20px 0}
 </style>
@@ -199,15 +200,31 @@ function showAdd(){
 function renderItems(){
   const q=norm(document.getElementById('q')?.value);
   const hit=index.filter(x=>!q||[x.name,...(x.aliases||[])].some(n=>norm(n).includes(q)));
-  document.getElementById('items').innerHTML=hit.map(x=>`<div class="item"><span>${esc(x.name)}<small>${esc(x.sector)}</small></span>${mine.includes(x.code)?'<span class="added">추가됨</span>':`<button class="plus" data-code="${esc(x.code)}">+ 추가</button>`}</div>`).join('');
+  document.getElementById('items').innerHTML=hit.map(x=>`<div class="item"><span>${esc(x.name)}<small>${esc(x.sector)}</small></span>${!mine.includes(x.code)?`<button class="plus" data-code="${esc(x.code)}">+ 추가</button>`
+    :armed===x.code?`<button class="rm" data-rm="${esc(x.code)}">빼기</button>`
+    :`<button class="added" data-arm="${esc(x.code)}" aria-label="${esc(x.name)} 추가됨, 누르면 빼기">추가됨</button>`}</div>`).join('');
 }
 
+/* 종목 빼기: "추가됨" → "빼기" → 한 번 더 누르면 빠짐. 다른 곳을 누르면 "추가됨"으로 돌아감 */
+let armed=null;
+function removeStock(code){
+  const i=mine.indexOf(code);if(i<0)return;
+  mine.splice(i,1);save();armed=null;
+  if(i<cur||cur>=mine.length)cur=Math.max(0,cur-1);
+  if(!mine.length){show();return;} /* 마지막 종목을 빼면 ① 종목 없음 */
+  renderItems();
+}
 view.addEventListener('click',e=>{
-  const t=e.target.closest('[data-i],[data-act],[data-code]');if(!t)return;
+  const t=e.target.closest('[data-i],[data-act],[data-code],[data-arm],[data-rm]');if(!t)return;
   if(t.dataset.i!=null){cur=+t.dataset.i;show();}
-  else if(t.dataset.act==='add')showAdd();
-  else if(t.dataset.act==='done')show();
-  else if(t.dataset.code){mine.push(t.dataset.code);save();cur=mine.length-1;renderItems();}
+  else if(t.dataset.act==='add'){armed=null;showAdd();}
+  else if(t.dataset.act==='done'){armed=null;show();}
+  else if(t.dataset.code){armed=null;mine.push(t.dataset.code);save();cur=mine.length-1;renderItems();}
+  else if(t.dataset.arm){armed=t.dataset.arm;renderItems();}
+  else if(t.dataset.rm)removeStock(t.dataset.rm);
+});
+document.addEventListener('click',e=>{
+  if(armed&&!e.target.closest('[data-arm],[data-rm]')&&document.getElementById('items')){armed=null;renderItems();}
 });
 
 (async()=>{
