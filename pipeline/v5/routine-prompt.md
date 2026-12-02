@@ -52,6 +52,11 @@
 - 계약은 기사에 있는 금액·비율로 크기를 본다.
 - `unk`(중립)는 언제나 `small`.
 
+**④-3 소식 종류** (`topic`, 00-방향 3-28 · 12/3) — 아래 중 하나. 화면 아이콘에 쓴다. ④의 `kind`(예정/전망)와 다른 칸이니 둘 다 쓴다.
+- `earnings` 실적·실적 예고 / `contract` 계약·수주 / `mna` 인수합병·지분 / `policy` 규제·정책·승인 / `lawsuit` 소송·분쟁 / `analyst` 증권사 전망·목표가 / `product` 신제품·기술·투자 / `industry` 업계 동향 / `overseas` 해외·미국 소식 / `other` 그 밖
+- **미국** 기사가 근거인 소식은 내용이 실적이어도 `overseas`(코드도 그렇게 맞춤). 빠지거나 목록에 없는 값이면 코드가 `other`로 바꾼다.
+- ④-2 big 목록과 같은 갈래다(실적→earnings, 수주·계약→contract, 인수합병→mna, 규제·승인→policy, 소송→lawsuit).
+
 **⑤ 주가 이유** (`top`, `day`만) — 기사가 "○○ 때문에 올랐다/내렸다"(비슷한 뜻 포함)라고 쓴 소식이면 `true`.
 
 **⑥ 문장** — AI가 쓰는 건 제목(`title`)과 해설(`why`)뿐. 카드 = 배지 · 제목 · 해설 · 출처 · 시각 (00-용어 0장).
@@ -66,9 +71,9 @@
 ## 3. judge/{코드}.json 모양
 ```json
 {"news": [
-  {"ids": [3, 7, 12], "slot": "day", "tag": "good", "kind": null, "impact": "big", "top": true,
+  {"ids": [3, 7, 12], "slot": "day", "tag": "good", "kind": null, "impact": "big", "topic": "other", "top": true,
    "title": "삼성전자, 12거래일 만에 장중 20만원 회복", "why": "미국 반도체 주가가 크게 오르자 삼성전자도 같이 올랐어요."},
-  {"ids": [40], "slot": "fresh", "tag": "unk", "kind": "plan", "impact": "small", "title": "…", "why": "…요.", "rule_sources": []}
+  {"ids": [40], "slot": "fresh", "tag": "unk", "kind": "plan", "impact": "small", "topic": "earnings", "title": "…", "why": "…요.", "rule_sources": []}
  ],
  "cutWhat": "행사·수상·포토 기사 등"}
 ```

@@ -2,6 +2,8 @@
 # 판단 파일이 없거나 틀리면 그 종목은 ready:false, 종목 파일 안 만듦 (지난 정리 안 보여 줌)
 # 사용: python3 pipeline/v5/build.py <날짜 폴더(collected.json·pool.json·judge/)> <출력 폴더>
 import json, os, sys
+from collections import Counter
+TOPICS = ("earnings", "contract", "mna", "policy", "lawsuit", "analyst", "product", "industry", "overseas", "other")   # 소식 종류 아이콘 (3-28 · 09-컴포넌트 14 · 12/3)
 D, OUT = sys.argv[1], sys.argv[2]; os.makedirs(OUT, exist_ok=True)
 col = json.load(open(f"{D}/collected.json", encoding="utf-8")); pools = json.load(open(f"{D}/pool.json", encoding="utf-8"))
 mk = col["market"]; asof = col["collected"][:19] + "+09:00"; idx = []; stats = {}
@@ -22,6 +24,7 @@ def one(code, pool):
               "first": arts[0]["time"], "title": x["title"].strip(), "why": x["why"].strip(),
               "sources": [{"outlet": a["outlet"], "title": a["title"], "url": a["url"], "time": a["time"]} for a in arts] + x.get("rule_sources", [])}
         if any(a["src"] == "미국" for a in arts): it["origin"] = "us"   # 미국 배지 (I-2 · 12/3): 영어 기사가 하나라도 근거면
+        it["topic"] = "overseas" if it.get("origin") == "us" else x.get("topic") if x.get("topic") in TOPICS else "other"   # 빠지거나 틀리면 other, 미국 근거면 overseas
         if x["slot"] == "day": it["top"] = bool(x.get("top"))
         items[x["slot"]].append(it)
     ls = None
@@ -41,7 +44,7 @@ def one(code, pool):
     json.dump(out, open(f"{OUT}/{code}.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     us = {i for i, a in A.items() if a["src"] == "미국"}
     r = {"articles": len(A), "cut": out["cut"], "fresh": len(fresh), "day": len(day), "mixed": mixed,
-         "us": {"got": len(us), "cut": len(us - used), "cards": sum(any(a["src"] == "미국" for a in [A[x] for x in n["ids"] if x in A]) for n in j["news"] if not n.get("mixed"))}}
+         "topic": dict(Counter(i["topic"] for i in fresh + day)), "us": {"got": len(us), "cut": len(us - used), "cards": sum(any(a["src"] == "미국" for a in [A[x] for x in n["ids"] if x in A]) for n in j["news"] if not n.get("mixed"))}}
     if skip: r["skipped"] = skip; print("  뺀 소식", code, skip)
     return r
 for code, pool in pools.items():
