@@ -8,8 +8,8 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <style>
 /* 모양·색은 02-UX-시안/아침-내종목-견본.html 그대로 (휴대폰 틀·메모·용어 밑줄 뺌) */
-/* 00-방향 3-15: 애플 시스템 색, 라이트 고정 · 글꼴 Pretendard (12/2 사용자) */
-:root{color-scheme:light;--bg:#F2F2F7;--card:#FFFFFF;--ink:#000000;--sub:#3C3C4399;--line:#C6C6C8;--soft:#FFFFFF;--good:#FF3B30;--goodbg:#FF3B301F;--bad:#007AFF;--badbg:#007AFF1F;--unk:#8E8E93;--unkbg:#8E8E931F;--font:"Pretendard",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif}
+/* 00-방향 3-17: 토스 TDS 색 값 (09-컴포넌트 0장), 라이트 고정 · 글꼴 Pretendard (12/2 사용자) */
+:root{color-scheme:light;--bg:#F2F4F6;--card:#FFFFFF;--ink:#191F28;--body:#333D4B;--head:#4E5968;--sub:#6B7684;--line:#E5E8EB;--good:#F04452;--goodbg:#F044521F;--bad:#3182F6;--badbg:#3182F61F;--unk:#8B95A1;--unkbg:#8B95A11F;--font:"Pretendard",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif}
 *{box-sizing:border-box;min-width:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.55 var(--font);overflow-x:clip;margin:0}
 .app{max-width:480px;margin:0 auto;padding-top:env(safe-area-inset-top,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
@@ -37,7 +37,7 @@ body{background:var(--bg);color:var(--ink);font:16px/1.55 var(--font);overflow-x
 .stock{padding:16px 20px 8px}
 .asof{font-size:13px;font-weight:400;color:var(--sub);margin-left:auto;align-self:center;white-space:nowrap} /* "새로운 소식" 줄 오른쪽 끝 (12/2 사용자) */
 .sec{margin-bottom:22px}
-.sec h3{font-size:18px;font-weight:600;color:var(--sub);margin:0 0 10px;letter-spacing:-.01em;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.sec h3{font-size:18px;font-weight:600;color:var(--head);margin:0 0 10px;letter-spacing:-.01em;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
 .sec h3 .pct{font-size:18px;white-space:nowrap}
 .up{color:var(--good)}.down{color:var(--bad)}
 /* 소식 없음 문구: 상자 없이 글자만, 칸 제목 아래 8px (흰 상자는 카드에만, 12/2 기획) */
@@ -49,7 +49,7 @@ body{background:var(--bg);color:var(--ink);font:16px/1.55 var(--font);overflow-x
 .kind{font-size:13px;font-weight:500;border-radius:6px;padding:2px 8px;background:var(--unkbg);color:var(--sub)} /* 보조 배지(예정·전망·업종) = 회색 배지 하나, 크기는 .tag와 같음 (12/2 사용자) */
 .time{font-size:13px;color:var(--sub);margin-left:auto;white-space:nowrap}
 .card h4{font-size:16px;line-height:1.4;margin:0 0 6px;font-weight:700}
-.why{font-size:15px;margin:0 0 8px}
+.why{font-size:15px;color:var(--body);margin:0 0 8px}
 details.arts summary{font-size:13px;color:var(--sub);cursor:pointer;list-style:none;padding-top:4px}
 details.arts summary::-webkit-details-marker{display:none}
 details.arts summary::after{content:" ›"}
@@ -272,7 +272,7 @@ view.addEventListener('click',e=>{
   if(location.hash)history.replaceState(null,'',location.pathname+location.search);
   if(key){try{localStorage.setItem(KEYSTORE,key);}catch{}}
   else{try{key=localStorage.getItem(KEYSTORE)||'';}catch{key='';}}
-  if(!key){view.innerHTML=NOKEY;document.getElementById('foot').hidden=true;document.body.style.background='#fff';return;} /* ⑥은 머리·구분선·아래 안내 줄 없이, 흰 배경 (12/2 사용자) */
+  if(!key){view.innerHTML=NOKEY;document.getElementById('foot').hidden=true;document.body.style.background='var(--card)';return;} /* ⑥은 머리·구분선·아래 안내 줄 없이, 흰 배경 (12/2 사용자) */
   try{
     await useKey(key);
     index=(await getJSON('index-'+MARKET+'.json')).stocks||[];
