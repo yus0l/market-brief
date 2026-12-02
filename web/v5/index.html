@@ -85,7 +85,7 @@ body.adding .app{padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))} /*
 .center .icon{color:var(--sub);margin-bottom:4px}
 .center p{margin:0;color:var(--sub);font-size:15px}
 .btn{background:var(--ink);color:var(--card);border:0;border-radius:12px;padding:11px 18px;font:700 15px var(--font);cursor:pointer;min-height:44px}
-.search{width:100%;border:0;border-radius:12px;padding:10px 12px;font:16px var(--font);color:var(--ink);background:var(--card)}
+.search{box-sizing:border-box;width:100%;height:56px;border:0;border-radius:12px;padding:0 12px;font:16px/normal var(--font);-webkit-appearance:none;appearance:none;color:var(--ink);background:var(--card)}
 .list{padding:6px 20px 16px}
 .item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;font-size:15px}
 .item>span:first-child{font-weight:600} /* 회사 이름 600 (12/2 사용자) */
