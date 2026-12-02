@@ -12,8 +12,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: 화면 스크립트 문법 검사 (깨진 화면 공개 방지)
-        run: sed -n '/<script>/,/<\/script>/p' web/index.html | sed '1d;$d' > /tmp/page.js && node --check /tmp/page.js
-          sed -n '/<script>/,/<\/script>/p' web/v4.html | sed '1d;$d' > /tmp/v4.js && node --check /tmp/v4.js
+        run: |
+          for f in web/index.html web/v4.html web/v5/index.html; do
+            sed -n '/<script>/,/<\/script>/p' "$f" | sed '1d;$d' > /tmp/page.js && node --check /tmp/page.js || { echo "문법 오류: $f"; exit 1; }
+          done
       - name: v5 잠긴 결과 넣기 (가장 최근 v5-seal 실행 결과 → web/v5/data/, 없으면 건너뜀. 결과는 커밋하지 않음 · 결정 D)
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
