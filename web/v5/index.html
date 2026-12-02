@@ -253,7 +253,7 @@ view.addEventListener('click',e=>{
   if(location.hash)history.replaceState(null,'',location.pathname+location.search);
   if(key){try{localStorage.setItem(KEYSTORE,key);}catch{}}
   else{try{key=localStorage.getItem(KEYSTORE)||'';}catch{key='';}}
-  if(!key){view.innerHTML=full(NOKEY);return;}
+  if(!key){view.innerHTML=NOKEY;return;} /* ⑥은 "내 종목" 머리·구분선 없이 (12/2 사용자) */
   try{
     await useKey(key);
     index=(await getJSON('index-'+MARKET+'.json')).stocks||[];
