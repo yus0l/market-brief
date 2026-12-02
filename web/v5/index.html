@@ -25,7 +25,7 @@ body{background:var(--bg);color:var(--ink);font:16px/1.55 var(--font);overflow-x
 .chip::before{content:"";position:absolute;inset:-3px -1px}
 .chip.add::before{inset:-6px} /* "+" 칩: 보이는 32px, 누르는 44px (12/2 사용자) */
 .stock{padding:16px 20px 8px}
-.asof{font-size:13px;color:var(--sub);margin:0 0 14px} /* 종목 머리 없이 칩 줄 바로 아래 (12/2 사용자) */
+.asof{font-size:13px;font-weight:400;color:var(--sub);margin-left:auto;align-self:center;white-space:nowrap} /* "새로운 소식" 줄 오른쪽 끝 (12/2 사용자) */
 .sec{margin-bottom:22px}
 .sec h3{font-size:18px;margin:0 0 10px;letter-spacing:-.01em;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
 .sec h3 .pct{font-size:18px;white-space:nowrap}
@@ -69,7 +69,7 @@ details.arts[open] summary::after{content:" ⌄"}
 .picked:empty{display:none}
 .chip.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
 .note{font-size:13px;color:var(--sub);margin:12px 0 0}
-.banner{font-size:13px;color:var(--sub);margin:0 0 2px} /* 주말 띠: 상자 없이 기준 시각 위 한 줄 */
+.banner{font-size:13px;color:var(--sub);margin:0 0 14px} /* 주말 띠: 상자 없이 칩 줄 바로 아래 한 줄 */
 </style>
 </head>
 <body>
@@ -143,8 +143,8 @@ function renderStock(s,ban){
   const pct=typeof ls.flucRt==='number'?`${ls.flucRt>0?'+':''}${ls.flucRt.toFixed(2)}%`:'';
   const fresh=sortFresh(s.fresh||[]),day=sortDay(s.day||[],dir);
   return `<div class="stock">
-   ${ban?`<p class="banner">${esc(ban)}</p>`:''}<div class="asof">${esc(asofLabel(s.asof))}</div>
-   <section class="sec"><h3>새로운 소식</h3>
+   ${ban?`<p class="banner">${esc(ban)}</p>`:''}
+   <section class="sec"><h3>새로운 소식<span class="asof">${esc(asofLabel(s.asof))}</span></h3>
     ${fresh.length?fresh.map(x=>card(x,s)).join(''):'<p class="empty">장이 끝난 뒤 새로 나온 소식이 없어요</p>'}</section>
    <section class="sec"><h3>${esc(sessionLabel(ls))} 왜 ${VERB[dir]} <span class="pct ${dir==='up'?'up':dir==='down'?'down':''}">${esc(pct)}</span></h3>
     ${day.length?day.map(x=>card(x,s)).join(''):`<p class="none">왜 ${VN[dir]} 이유를 말하는 소식이 없어요</p>`}</section>
