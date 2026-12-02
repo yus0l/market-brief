@@ -71,7 +71,7 @@ details.arts[open] summary::after{content:" ⌄"}
 <body>
 <div class="app">
   <div id="view"></div>
-  <div class="foot">호재·악재는 기사나 확실한 경제 규칙에서 찾은 이유로 붙여요. 이유를 못 찾으면 미지수예요. 주가: KRX 통계정보</div>
+  <div class="foot" id="foot">호재·악재는 기사나 확실한 경제 규칙에서 찾은 이유로 붙여요. 이유를 못 찾으면 미지수예요. 주가: KRX 통계정보</div>
 </div>
 <script>
 {
@@ -253,7 +253,7 @@ view.addEventListener('click',e=>{
   if(location.hash)history.replaceState(null,'',location.pathname+location.search);
   if(key){try{localStorage.setItem(KEYSTORE,key);}catch{}}
   else{try{key=localStorage.getItem(KEYSTORE)||'';}catch{key='';}}
-  if(!key){view.innerHTML=NOKEY;return;} /* ⑥은 "내 종목" 머리·구분선 없이 (12/2 사용자) */
+  if(!key){view.innerHTML=NOKEY;document.getElementById('foot').hidden=true;document.body.style.background='#fff';return;} /* ⑥은 머리·구분선·아래 안내 줄 없이, 흰 배경 (12/2 사용자) */
   try{
     await useKey(key);
     index=(await getJSON('index-'+MARKET+'.json')).stocks||[];
