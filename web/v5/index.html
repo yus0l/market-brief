@@ -41,7 +41,6 @@ body{background:var(--bg);color:var(--ink);font:16px/1.55 var(--font);overflow-x
 .time{font-size:13px;color:var(--sub);margin-left:auto;white-space:nowrap}
 .card h4{font-size:16px;line-height:1.4;margin:0 0 6px;font-weight:700}
 .why{font-size:15px;margin:0 0 8px}
-.why b{font-weight:700;color:var(--sub);margin-right:6px}
 details.arts summary{font-size:13px;color:var(--sub);cursor:pointer;list-style:none;padding-top:4px}
 details.arts summary::-webkit-details-marker{display:none}
 details.arts summary::after{content:" ›"}
@@ -123,6 +122,8 @@ function sortDay(a,dir){
   return a.slice().sort((x,y)=>(r(x)-r(y))||byTime(x,y));
 }
 
+/* 해설은 언제나 마침표로 끝남 (12/2 사용자): 끝이 . ? ! 가 아니면 . 붙임 */
+const endDot=t=>{const v=String(t??'').trim();return !v||/[.?!]$/.test(v)?v:v+'.';};
 const safeUrl=u=>/^https?:\/\//i.test(u||'')?u:null;
 function card(x,s){
   const src=x.sources||[];
@@ -133,7 +134,7 @@ function card(x,s){
   return `<div class="card">
   <div class="ctop"><span class="tag ${TC[x.tag]||'t-unk'}">${TL[x.tag]||'미지수'}</span>${kind}${sec}${tm?`<span class="time">${esc(tm)}</span>`:''}</div>
   <h4>${esc(x.title)}</h4>
-  <p class="why"><b>→</b>${esc(x.why)}</p>
+  <p class="why">${esc(endDot(x.why))}</p>
   ${src.length?`<details class="arts"><summary>출처 ${esc(src[0].outlet)}${outlets>1?` 외 ${outlets-1}곳`:''}</summary>
   <ul>${src.map(a=>{const u=safeUrl(a.url);return `<li>${u?`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(a.title)}</a>`:esc(a.title)} <span>· ${esc(a.outlet)}</span></li>`;}).join('')}</ul></details>`:''}</div>`;
 }
