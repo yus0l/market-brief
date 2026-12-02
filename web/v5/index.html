@@ -36,8 +36,7 @@ body{background:var(--bg);color:var(--ink);font:16px/1.55 var(--font);overflow-x
 .ctop{display:flex;gap:8px;align-items:center;margin-bottom:6px;flex-wrap:wrap}
 .tag{font-size:13px;font-weight:500;border-radius:6px;padding:2px 8px}
 .t-bad{background:var(--badbg);color:var(--bad)}.t-good{background:var(--goodbg);color:var(--good)}.t-unk{background:var(--unkbg);color:var(--unk)}
-.kind{font-size:13px;font-weight:500;color:var(--sub);border:1px solid var(--line);border-radius:6px;padding:1px 7px}
-.fc{border-style:dashed;color:var(--ink)}
+.kind{font-size:13px;font-weight:500;border-radius:6px;padding:2px 8px;background:var(--unkbg);color:var(--sub)} /* 보조 배지(예정·전망·업종) = 회색 배지 하나, 크기는 .tag와 같음 (12/2 사용자) */
 .time{font-size:13px;color:var(--sub);margin-left:auto;white-space:nowrap}
 .card h4{font-size:16px;line-height:1.4;margin:0 0 6px;font-weight:700}
 .why{font-size:15px;margin:0 0 8px}
@@ -128,7 +127,7 @@ const safeUrl=u=>/^https?:\/\//i.test(u||'')?u:null;
 function card(x,s){
   const src=x.sources||[];
   const outlets=new Set(src.map(a=>a.outlet)).size;
-  const kind=x.kind==='plan'?'<span class="kind fc">예정</span>':x.kind==='forecast'?'<span class="kind fc">전망</span>':'';
+  const kind=x.kind==='plan'?'<span class="kind">예정</span>':x.kind==='forecast'?'<span class="kind">전망</span>':'';
   const sec=x.sectorNews?`<span class="kind">${esc(s.sector)} 업종</span>`:'';
   const tm=timeLabel(x.first);
   const srcText=src.length?`${src[0].outlet}${outlets>1?` 외 ${outlets-1}곳`:''}`:''; /* 화면엔 "출처" 글자 없음, 읽기용 이름엔 있음 (12/2 사용자) */
