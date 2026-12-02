@@ -223,7 +223,7 @@ function renderStock(s,ban){
 }
 
 /* 내 종목 = localStorage (index에 있는 코드만) */
-let index=[],mine=[],cur=0;
+let index=[],mine=[],cur=0; /* cur는 저장 안 함 → 새로 열면 늘 맨 왼쪽 종목 */
 const load=()=>{try{const v=JSON.parse(localStorage.getItem(KEY));return Array.isArray(v)?v:[];}catch{return [];}};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(mine));}catch{}};
 
@@ -344,9 +344,8 @@ function renderItems(){
 function leaveAdd(){if(history.state?.v5==='add')history.back();else show();}
 function commitAdd(){
   if(!pick.length)return;
-  const added=pick.filter(c=>!mine.includes(c)),was=mine[cur];
   mine=[...pick];save();
-  cur=added.length?mine.indexOf(added[added.length-1]):Math.max(0,mine.indexOf(was)); /* 새로 넣은 게 있으면 마지막 것, 없으면 보던 종목 */
+  cur=0; /* 완료 뒤엔 늘 맨 왼쪽 종목 (12/2 사용자) */
   leaveAdd();toast('내 종목이 바뀌었어요');
 }
 let toastT=0;
