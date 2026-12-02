@@ -76,17 +76,18 @@ details.arts[open] .chev{transform:rotate(90deg)}
 .cta{display:block;width:100%;height:52px;border:0;border-radius:12px;background:#000;color:#FFF;font:600 17px var(--font);cursor:pointer}
 body.adding{--bg:#FFFFFF} /* 종목 추가 화면만 흰 바탕: 네비·버튼 위 띠·안전 영역까지 (12/2 사용자) */
 body.adding .search{background:#F2F2F7} /* 흰 바탕에서 검색칸이 보이게 */
+body.adding .top{border-bottom:0} /* 종목 추가 화면: 테두리·구분선 모두 없음 (12/2 사용자) */
 body.adding .app{padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))} /* 목록 끝·안내 줄이 버튼에 안 가리게 */
 .center{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:10px;padding:80px 20px;min-height:50vh}
 .center b{font-size:17px}
 .center .icon{color:var(--sub);margin-bottom:4px}
 .center p{margin:0;color:var(--sub);font-size:15px}
 .btn{background:var(--ink);color:var(--card);border:0;border-radius:12px;padding:11px 18px;font:700 15px var(--font);cursor:pointer;min-height:44px}
-.search{width:100%;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:16px var(--font);color:var(--ink);background:var(--card)}
+.search{width:100%;border:0;border-radius:12px;padding:10px 12px;font:16px var(--font);color:var(--ink);background:var(--card)}
 .list{padding:6px 20px 16px}
-.item{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--line);padding:10px 0;font-size:15px}
+.item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;font-size:15px}
 .item small{color:var(--sub);margin-left:6px;font-size:13px}
-.item .plus{font:500 13px var(--font);color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 10px;cursor:pointer;min-height:36px;white-space:nowrap}
+.item .plus{font:500 13px var(--font);color:var(--ink);background:#F2F2F7;border:0;border-radius:8px;padding:6px 10px;cursor:pointer;min-height:36px;white-space:nowrap}
 .item .added{font-size:13px;color:var(--sub);white-space:nowrap}
 .picked{margin-bottom:8px}
 .picked:empty{display:none}
