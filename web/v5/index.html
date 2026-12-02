@@ -125,7 +125,11 @@ body.adding .app{padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))} /*
 {
 const DATA='data/'; /* 사이트엔 web/만 올라감 → 배포 때 잠긴 파일을 web/v5/data/에 넣음 (12/2 서버) */
 const MARKET='KR';
-const KEY='v5.myStocks.'+MARKET;
+const KEY='v5.myStocks.'+MARKET; /* 저장 키는 그대로 (한국·미국 종목을 한 목록에 같이 저장, 코드가 겹치지 않음) */
+const MARKETS=['KR','US'];
+/* 종목 추가 순서 (12/2 사용자 "ㄱㄴㄷ순"): ① 한글로 시작 = 가나다 ② 영문·숫자로 시작 = ① 뒤에 ABC(대소문자 무시) */
+const isHan=n=>/^[\uAC00-\uD7A3\u3131-\u318E]/.test(String(n||'').trim());
+const byName=(a,b)=>{const ha=isHan(a.name),hb=isHan(b.name);if(ha!==hb)return ha?-1:1;return ha?a.name.localeCompare(b.name,'ko'):a.name.localeCompare(b.name,'en',{sensitivity:'base'});};
 const TL={bad:'악재',good:'호재',unk:'미지수'},TC={bad:'t-bad',good:'t-good',unk:'t-unk'};
 const VERB={up:'올랐을까?',down:'내렸을까?',flat:'그대로였을까?'},VN={up:'올랐는지',down:'내렸는지',flat:'그대로였는지'};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -281,7 +285,7 @@ async function show(){
   try{
     const s=await getJSON(encodeURIComponent(code)+'.json');
     if(mine[cur]!==code||!document.contains(body))return;
-    const b=banner(s.asof); /* ④ 주말·공휴일 */
+    const b=(st?.market||'KR')==='KR'?banner(s.asof):''; /* ④ 주말·공휴일: 한국 시장 기준이라 한국 종목만 (미국은 규칙 정해지면) */
     body.innerHTML=renderStock(s,b);
   }catch(e){
     if(e instanceof BadKey){badKey();return;}
@@ -355,7 +359,11 @@ view.addEventListener('click',e=>{
   if(!key){view.innerHTML=NOKEY;document.getElementById('foot').hidden=true;document.body.style.background='var(--card)';return;} /* ⑥은 머리·구분선·아래 안내 줄 없이, 흰 배경 (12/2 사용자) */
   try{
     await useKey(key);
-    index=(await getJSON('index-'+MARKET+'.json')).stocks||[];
+    /* 4-6-2: 한국·미국 목록을 합쳐 한 목록. 한쪽만 읽히면 그쪽만, 둘 다 실패면 FAIL */
+    const rs=await Promise.allSettled(MARKETS.map(m=>getJSON('index-'+m+'.json')));
+    if(rs.some(r=>r.status==='rejected'&&r.reason instanceof BadKey))throw new BadKey();
+    if(!rs.some(r=>r.status==='fulfilled'))throw new Error('index');
+    index=rs.flatMap((r,i)=>r.status==='fulfilled'?(r.value.stocks||[]).map(x=>({...x,market:x.market||r.value.market||MARKETS[i]})):[]).sort(byName);
   }catch(e){
     if(e instanceof BadKey){badKey();return;}
     view.innerHTML=full(FAIL); /* 목록을 못 읽으면 저장된 내 종목은 그대로 둠 */
