@@ -272,7 +272,8 @@ function dayCard(items,s,flat){
   const seen=new Set(),all=[];
   for(const x of items)for(const a of x.sources||[]){const k=a.url||a.outlet+'|'+a.title;if(!seen.has(k)){seen.add(k);all.push(a);}}
   const lead=latest.sources?.[0]?.outlet||all[0]?.outlet||'';
-  const srcText=lead?`${lead}${all.length>1?` 외 ${all.length-1}곳`:''}`:'';
+  const outlets=new Set(all.map(a=>a.outlet)).size; /* 서로 다른 매체 수 (보통 카드와 같은 셈) */
+  const srcText=lead?`${lead}${outlets>1?` 외 ${outlets-1}곳`:''}`:'';
   const firsts=items.map(tv).filter(t=>t>-Infinity),first=firsts.length?new Date(Math.max(...firsts)).toISOString():null;
   return `<div class="card day1"><ul class="blist${flat?' flat':''}">${items.map(x=>`<li>${flat?`<span class="tag ${TC[x.tag]||'t-unk'}">${TL[x.tag]||'중립'}</span>`:'<span class="dot" aria-hidden="true">•</span>'}<span class="bt">${esc(x.title)}</span></li>`).join('')}</ul>
   ${srcBlock(all,srcText,first)}</div>`;
