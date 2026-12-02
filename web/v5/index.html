@@ -162,9 +162,9 @@ const load=()=>{try{const v=JSON.parse(localStorage.getItem(KEY));return Array.i
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(mine));}catch{}};
 
 const stockOf=c=>index.find(x=>x.code===c);
-/* 이미지 칩 (1-2): 아직 기본 아님 — 사용자 확인 뒤 IMG_CHIP=true. img는 나중에 index의 로고 주소 */
-const IMG_CHIP=false;
-const chipFace=(name,img)=>(img?`<img class="chip-img" src="${esc(img)}" alt="">`:`<span class="chip-img ph" aria-hidden="true">${esc([...String(name)][0]||'')}</span>`)+esc(name);
+/* 이미지 칩 (1-2, 3-16): 모든 종목 첫 글자 동그라미 (로고 이미지 안 씀). 한글 = 첫 글자, 영문 = 첫 글자 대문자 */
+const IMG_CHIP=true;
+const chipFace=name=>`<span class="chip-img ph" aria-hidden="true">${esc(([...String(name).trim()][0]||'').toUpperCase())}</span>`+esc(name);
 const center=(b,p,btn,icon)=>`<div class="center">${icon||''}<b>${esc(b)}</b>${p?`<p>${p}</p>`:''}${btn||''}</div>`;
 const FAIL=center('소식을 불러오지 못했어요','잠시 뒤 다시 열어 주세요.'); /* 기획 짐작 문구 */
 const full=html=>html; /* "내 종목" 제목 없음 → 상태 화면은 머리 없이 (12/2 사용자) */
