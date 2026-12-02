@@ -106,13 +106,14 @@ details.arts[open] .chev{transform:rotate(90deg)}
 .arts a,.alist a{color:inherit}
 /* 09-컴포넌트 12: 오늘은 어떻게 될까? 행 */
 .card.fcard{padding-left:0;padding-right:0}
-.frow>summary,.frow>.fsum{display:flex;align-items:center;gap:12px;box-sizing:border-box;min-height:64px;padding:8px 24px;list-style:none}
+.frow>summary,.frow>.fsum{display:flex;align-items:center;gap:0;box-sizing:border-box;min-height:64px;padding:8px 24px;list-style:none}
 .frow>summary{cursor:pointer}
 .frow>summary::-webkit-details-marker{display:none}
 .ft{flex:1;min-width:0;display:flex;flex-direction:column;gap:0}
 .fh{font:500 17px/1.35 var(--font);color:#000}
 .fs{display:flex;align-items:center;font:400 15px/1.35 var(--font);color:var(--ter)} /* 2번째 줄: tertiaryLabel (12/3 사용자) */
-.frow .tag{flex:none}
+.fbadge{flex:none;width:51px;height:26px;display:flex;align-items:center;justify-content:flex-end} /* 배지 영역 51×26, 오른쪽 정렬 (09-컴포넌트 12) */
+.fbadge .tag{box-sizing:border-box;height:26px;display:inline-flex;align-items:center;padding:2px 7px;font-size:13px;line-height:125.2%;font-weight:600}
 .alist{margin:0;padding:0 24px 8px;list-style:none}
 .fmore>summary{padding:0 24px}
 .foot{font-size:13px;color:var(--sub);padding:4px 20px calc(22px + env(safe-area-inset-bottom,0px))}
@@ -277,7 +278,7 @@ function frow(x){
   const src=x.sources||[],outlets=new Set(src.map(a=>a.outlet)).size;
   const srcText=src.length?`${src[0].outlet}${outlets>1?` 외 ${outlets-1}곳`:''}`:'';
   const tt=timeTag(x.first),tag=TL[x.tag]||'중립';
-  const inner=`<span class="ft"><span class="fh">${esc(x.title)}</span>${srcText||tt?`<span class="fs">${esc(srcText)}${srcText&&tt?'<span class="vbar" aria-hidden="true"></span>':''}${tt}</span>`:''}</span><span class="tag ${TC[x.tag]||'t-unk'}">${tag}</span>`;
+  const inner=`<span class="ft"><span class="fh">${esc(x.title)}</span>${srcText||tt?`<span class="fs">${esc(srcText)}${srcText&&tt?'<span class="vbar" aria-hidden="true"></span>':''}${tt}</span>`:''}</span><span class="fbadge"><span class="tag ${TC[x.tag]||'t-unk'}">${tag}</span></span>`;
   /* 행을 누르면 그 아래로 기사 목록, 다시 누르면 접힘. 기사가 없으면 누를 수 없는 행 */
   return src.length?`<details class="frow"><summary>${inner}</summary>${artList(src)}</details>`:`<div class="frow"><div class="fsum">${inner}</div></div>`;
 }
