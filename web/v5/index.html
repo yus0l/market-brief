@@ -88,7 +88,8 @@ body.adding .app{padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))} /*
 .search{width:100%;border:0;border-radius:12px;padding:10px 12px;font:16px var(--font);color:var(--ink);background:var(--card)}
 .list{padding:6px 20px 16px}
 .item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;font-size:15px}
-.item small{color:var(--sub);margin-left:6px;font-size:13px}
+.item>span:first-child{font-weight:600} /* 회사 이름 600 (12/2 사용자) */
+.item small{color:var(--sub);margin-left:6px;font-size:13px;font-weight:400}
 .item .plus{font:500 13px var(--font);color:var(--ink);background:#F2F2F7;border:0;border-radius:8px;padding:6px 10px;cursor:pointer;min-height:36px;white-space:nowrap}
 .item .added{font-size:13px;color:var(--sub);white-space:nowrap}
 /* 꺼 둠: 종목 목록 3열 카드 그리드, 카드 전체가 넣기/빼기 (09-컴포넌트 6). JS의 GRID=true로 켬 */
