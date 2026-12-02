@@ -64,6 +64,13 @@ details.arts summary{display:flex;align-items:center}
 .chev{flex:none;width:16px;height:16px;margin-left:2px;transition:transform .15s}
 details.arts[open] .chev{transform:rotate(90deg)}
 @media (prefers-reduced-motion:reduce){.chev{transition:none}}
+.nobig{font-size:15px;color:var(--sub);margin:-2px 0 0}
+.more>summary{display:flex;align-items:center;height:44px;list-style:none;cursor:pointer;font:500 15px var(--font);color:var(--sub)}
+.more>summary::-webkit-details-marker,.mini>summary::-webkit-details-marker{display:none}
+.more[open]>summary>.chev{transform:rotate(90deg)}
+.mini>summary{list-style:none;cursor:pointer}
+.mini h4{font-size:15px;margin:0}
+.mini[open] h4{margin-bottom:4px}
 .arts ul{margin:8px 0 0;padding:0;list-style:none} /* 기사 목록: 선 없이 여백으로만 (12/2 사용자) */
 .arts li{font-size:13px;padding:6px 0}
 .arts li span{color:var(--sub)}
@@ -197,7 +204,18 @@ function sortDay(a,dir){
 /* 해설은 언제나 마침표로 끝남 (12/2 사용자): 끝이 . ? ! 가 아니면 . 붙임 */
 const endDot=t=>{const v=String(t??'').trim();return !v||/[.?!]$/.test(v)?v:v+'.';};
 const safeUrl=u=>/^https?:\/\//i.test(u||'')?u:null;
-function card(x,s){
+/* 00-방향 I-1 / 09-컴포넌트 8: 큰 카드(impact big 호재·악재, 칸마다 최대 2) + 접힌 "그 밖의 소식 N개". 서버 반영 확인되면 true */
+const IMPACT=false;
+const CHEV='<svg class="chev" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function list(items,s,emptyHtml){
+  if(!items.length)return emptyHtml;
+  if(!IMPACT)return items.map(x=>card(x,s)).join('');
+  const big=items.filter(x=>x.impact==='big'&&(x.tag==='good'||x.tag==='bad')).slice(0,2);
+  const rest=items.filter(x=>!big.includes(x));
+  return (big.length?big.map(x=>card(x,s)).join(''):'<p class="nobig">크게 움직일 만한 소식은 없어요</p>')
+   +(rest.length?`<details class="more"><summary>그 밖의 소식 ${rest.length}개${CHEV}</summary>${rest.map(x=>card(x,s,true)).join('')}</details>`:'');
+}
+function card(x,s,mini){
   const src=x.sources||[];
   const outlets=new Set(src.map(a=>a.outlet)).size;
   const kind=x.kind==='plan'?'<span class="kind">예정</span>':x.kind==='forecast'?'<span class="kind">전망</span>':'';
@@ -205,12 +223,13 @@ function card(x,s){
   const srcText=src.length?`${src[0].outlet}${outlets>1?` 외 ${outlets-1}곳`:''}`:'';
   /* 출처 줄 = "{매체}・{시각} ›" 하나의 펼치기 버튼, 읽기용 "출처 매일경제 외 2곳, 10시간 전" (09-컴포넌트 3) */
   const tt=timeTag(x.first),rel=relTime(x.first),line=`${esc(srcText)}${srcText&&tt?'<span class="vbar" aria-hidden="true"></span>':''}${tt}`; /* 가운뎃점 → 세로선, 한쪽만 있으면 선 없음 (12/2 사용자) */
-  return `<div class="card">
-  <div class="ctop"><span class="tag ${TC[x.tag]||'t-unk'}">${TL[x.tag]||'중립'}</span>${kind}${sec}</div>
-  <h4>${esc(x.title)}</h4>
+  const head=`<div class="ctop"><span class="tag ${TC[x.tag]||'t-unk'}">${TL[x.tag]||'중립'}</span>${kind}${sec}</div>
+  <h4>${esc(x.title)}</h4>`;
+  /* 작은 카드: 배지·제목만, 누르면 그 카드만 해설·출처까지 펼침 */
+  return `${mini?`<details class="card mini"><summary class="mhead">${head}</summary>`:`<div class="card">${head}`}
   <p class="why">${esc(endDot(x.why))}</p>
   ${src.length?`<details class="arts"><summary data-src="${esc(srcText)}" aria-label="${esc(srcLabel(srcText,rel))}"><span class="sl">${line}</span><svg class="chev" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
-  <ul>${src.map(a=>{const u=safeUrl(a.url);return `<li>${u?`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(a.title)}</a>`:esc(a.title)} <span>· ${esc(a.outlet)}</span></li>`;}).join('')}</ul></details>`:(tt?`<p class="srcline">${tt}</p>`:'')}</div>`;
+  <ul>${src.map(a=>{const u=safeUrl(a.url);return `<li>${u?`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(a.title)}</a>`:esc(a.title)} <span>· ${esc(a.outlet)}</span></li>`;}).join('')}</ul></details>`:(tt?`<p class="srcline">${tt}</p>`:'')}${mini?'</details>':'</div>'}`;
 }
 
 function renderStock(s,ban){
@@ -224,9 +243,9 @@ function renderStock(s,ban){
   return `<div class="stock">
    ${ban?`<p class="banner">${esc(ban)}</p>`:''}
    ${noPrice?'':`<section class="sec"><h3>${esc(sessionLabel(ls,s.market||stockOf(mine[cur])?.market||'KR'))} 왜 ${VERB[dir]} <span class="pct ${dir==='up'?'up':dir==='down'?'down':'flat'}">${esc(pct)}</span></h3>
-    ${day.length?day.map(x=>card(x,s)).join(''):`<p class="none">왜 ${VN[dir]} 이유를 말하는 소식이 없어요</p>`}</section>`}
+    ${list(day,s,`<p class="none">왜 ${VN[dir]} 이유를 말하는 소식이 없어요</p>`)}</section>`}
    <section class="sec"><h3>새로운 소식<span class="asof">${esc(asofLabel(s.asof))}</span></h3>
-    ${fresh.length?fresh.map(x=>card(x,s)).join(''):'<p class="empty">장이 끝난 뒤 새로 나온 소식이 없어요</p>'}</section>
+    ${list(fresh,s,'<p class="empty">장이 끝난 뒤 새로 나온 소식이 없어요</p>')}</section>
   </div>`;
 }
 
