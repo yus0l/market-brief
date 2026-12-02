@@ -39,6 +39,8 @@ def gnews1(q, ko):
         out.append({"title": t, "outlet": outlet, "url": it.findtext("link"),
                     "time": parsedate_to_datetime(it.findtext("pubDate")).astimezone(KST).isoformat()})
     return out, None
+BLOCK = set(CFG.get("block_outlets", []))   # 개인 의견 글 매체(네이버 블로그·프리미엄콘텐츠·머니스토리) — AI에 넘기기 전에 뺌 (08-정리규칙 ⓪ · 12/2 기획)
+blocked = [0]
 def gnews(q, ko, parts):
     """날짜 칸마다 받아 합침. 같은 링크는 한 번. 칸이 100건이면 잘렸다고 표시(full)"""
     arts, seen, errs, full = [], set(), [], []
@@ -47,6 +49,7 @@ def gnews(q, ko, parts):
         if e: errs.append(f"{c}: {e}")
         if len(a) >= 100: full.append(c)
         for x in a:
+            if x["outlet"] in BLOCK: blocked[0] += 1; continue
             if x["url"] not in seen: seen.add(x["url"]); arts.append(x)
     return arts, ("; ".join(errs) or None), full
 def krx(bas):
@@ -77,11 +80,14 @@ parts = chunks(W["start"], now)
 res = {"market": MK, "collected": now.isoformat(), "window": {k: v.isoformat() for k, v in W.items()}, "parts": parts,
        "stocks": {}, "sectors": {}, "prices": {}, "log": []}
 for s in CFG[MK]:
-    arts, err, full = gnews(s["q"], MK == "KR", parts)
-    d = {"query": s["q"], "articles": arts, "err": err, "full": full}
+    b0 = blocked[0]; arts, err, full = gnews(s["q"], MK == "KR", parts); q = s["q"]
+    if len(arts) < 3 and s.get("q_alt"):   # 남은 기사가 3건 미만이면 대체 검색어로 넓힘 (12/2 기획)
+        q = s["q_alt"]; a2, err, full = gnews(q, MK == "KR", parts)
+        have = {x["url"] for x in arts}; arts += [x for x in a2 if x["url"] not in have]
+    d = {"query": q, "articles": arts, "err": err, "full": full, "blocked": blocked[0] - b0}
     if MK == "US": d["filings"], d["sec_err"] = sec(s["cik"], W["start"])
     res["stocks"][s["code"]] = d
-    print(MK, s["name"], len(arts), err, "100건 찬 칸:" if full else "", *full, flush=True)
+    print(MK, s["name"], q, len(arts), "뺀 매체글", d["blocked"], err, "100건 찬 칸:" if full else "", *full, flush=True)
 for sec_name in dict.fromkeys(s["sector"] for s in CFG[MK]):
     for q in CFG["sectors"][sec_name]:
         arts, err, full = gnews(q, MK == "KR", parts)
@@ -99,6 +105,6 @@ if MK == "KR":   # 오늘 값이 없으면 하루씩 뒤로 (월요일 → 금�
             break
     print("KRX", res["prices"].get("basDd"), len(res["prices"].get("rows", {})), flush=True)
 res["secs"] = {"rss": round(t1 - t0), "price": round(time.time() - t1)}
-res["counts"] = {"stocks": len(res["stocks"]), "full": sum(len(v["full"]) for v in res["stocks"].values()), "articles": sum(len(v["articles"]) for v in res["stocks"].values()) + sum(len(x["articles"]) for L in res["sectors"].values() for x in L),
+res["counts"] = {"blocked": blocked[0], "stocks": len(res["stocks"]), "full": sum(len(v["full"]) for v in res["stocks"].values()), "articles": sum(len(v["articles"]) for v in res["stocks"].values()) + sum(len(x["articles"]) for L in res["sectors"].values() for x in L),
                  "errors": sum(bool(v["err"]) for v in res["stocks"].values()) + sum(bool(x["err"]) for L in res["sectors"].values() for x in L)}
 json.dump(res, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=1)

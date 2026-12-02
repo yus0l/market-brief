@@ -22,5 +22,6 @@
   "Semiconductors": ["semiconductor stocks"],
   "EV · Autos": ["EV stocks OR electric vehicle stocks"],
   "Big tech": ["big tech stocks OR magnificent seven"]
- }
+ },
+ "block_outlets": ["네이버 프리미엄콘텐츠", "Naver Blog", "네이버 블로그", "네이버페이 머니스토리"]
 }
