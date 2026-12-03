@@ -17,7 +17,7 @@ def one(code, pool):
         if x.get("kind") in ("null", "None", "", "none"): x["kind"] = None   # AI가 글자 "null"로 쓰는 실수
         bad = ("태그" if not (x.get("tag") in ("good", "bad", "unk") and x.get("kind") in (None, "plan", "forecast")) else
                "기사 번호" if not (x.get("ids") and all(i in A for i in x["ids"])) else
-               "제목·해설" if not ((x.get("title") or "").strip() and (x.get("why") or "").strip()) else None)
+               "제목·해설" if not ((x.get("title") or "").strip() and ((x.get("why") or "").strip() or (x.get("impact") == "big" and x.get("tag") in ("good", "bad")))) else None)   # 큰 소식은 쓸 사실이 없으면 해설 비움 (3-30)
         if x.get("mixed"): mixed += 1; continue   # 증권사 전망이 엇갈리면 카드 안 만듦, 뺀 수만 셈 (I-5 수정 · 12/3)
         if bad: skip.append(f"{n}:{bad}"); continue   # 틀린 소식 하나만 뺌 (종목 전체 실패 X)
         arts = sorted((A[i] for i in x["ids"]), key=lambda a: a["time"]); used |= set(x["ids"])
