@@ -3,6 +3,8 @@
 # 사용: python3 pipeline/v5/build.py <날짜 폴더(collected.json·pool.json·judge/)> <출력 폴더>
 import glob, json, os, sys
 from datetime import datetime, timedelta
+import re
+CAUSAL = re.compile(r"때문|덕분|영향으로|영향에|영향을 받|[해어아워]서 (\S+ ){0,2}(올랐|내렸)")
 from collections import Counter
 TOPICS = ("earnings", "contract", "mna", "policy", "lawsuit", "analyst", "product", "industry", "overseas", "other")   # 소식 종류 아이콘 (3-28 · 09-컴포넌트 14 · 12/3)
 D, OUT = sys.argv[1], sys.argv[2]; os.makedirs(OUT, exist_ok=True)
@@ -74,6 +76,7 @@ def one(code, pool):
         t = (x.get("text") or "").strip(); cause = bool(x.get("cause"))
         if not ids or not t: rskip.append(f"근거:{t[:15]}"); continue
         if cause and word and word not in t: rskip.append(f"방향:{t[:15]}"); continue   # 원인 문장 방향이 그날 등락과 다르면 뺌
+        if not cause and CAUSAL.search(t): rskip.append(f"인과:{t[:15]}"); continue   # 원인이 아닌 문장에 원인 말 (3-32-3)
         rs.append({"text": t, "cause": cause, "cards": ids})
     rs = ([x for x in rs if x["cause"]] + [x for x in rs if not x["cause"]])[:5]
     out["reasons"] = [dict(n=k, **x) for k, x in enumerate(rs, 1)]
