@@ -2,7 +2,7 @@
 # 08-정리규칙 3장 ②: 첫 보도가 지난 마감(window start) 이전이면 이번 업데이트 아님 → 여기서 뺌. 같은 제목은 한 번만
 # 사용: python3 pipeline/v5/prep.py collected.json <출력 폴더>
 import json, os, re, sys, datetime as dt
-sys.path.insert(0, os.path.dirname(__file__)); import window
+sys.path.insert(0, os.path.dirname(__file__)); import window, alias
 CFG = json.load(open(os.path.join(os.path.dirname(__file__), "../../config/v5/stocks.json"), encoding="utf-8"))
 col = json.load(open(sys.argv[1], encoding="utf-8")); out = sys.argv[2]; os.makedirs(f"{out}/in", exist_ok=True)
 mk = col["market"]; W = {k: dt.datetime.fromisoformat(v) for k, v in col["window"].items() if k != "date"}
@@ -14,6 +14,7 @@ pool = {}
 for s in CFG[mk]:
     st = col["stocks"][s["code"]]; arts, seen = [], set()
     lists = [("종목", st["articles"])] + [("업종" if re.search(r"[가-힣]", x["query"]) else "미국", x["articles"]) for x in col["sectors"].get(s["sector"], [])]
+    lists.insert(1, ("종목", alias.hits(s, col)))   # 제목에 이름·줄임말이 있는 다른 검색분 기사 (4-1-6), 같은 제목은 아래에서 한 번만
     lists += [("시황", x["articles"]) for x in col.get("brief", [])]   # 시장 전체 시황 기사 (4-1-3 · 12/3)
     lists.append(("공시", [{"title": f'{f["form"]} {f["desc"] or ""}'.strip(), "outlet": "SEC EDGAR", "url": f["url"], "time": f["time"]} for f in st.get("filings") or []]))
     for src, lst in lists:

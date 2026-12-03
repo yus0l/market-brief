@@ -3,6 +3,7 @@
 # 결과: pool.json에 새 기사를 이어 번호로 붙임 · add/{n}/in/{코드}.txt(기존 카드 목록 + 새 기사) · add/{n}/collected.json · 날짜 폴더 collected.json의 마감(window.end) 갱신
 # 새 기사가 하나도 없으면 아무것도 안 바꾸고 종료 코드 3
 import json, os, re, sys, glob, datetime as dt
+sys.path.insert(0, os.path.dirname(__file__)); import alias
 D, NEW = sys.argv[1], sys.argv[2]
 CFG = json.load(open(os.path.join(os.path.dirname(__file__), "../../config/v5/stocks.json"), encoding="utf-8"))
 ld = lambda p: json.load(open(p, encoding="utf-8"))
@@ -28,6 +29,7 @@ for s in CFG[mk]:
     code = s["code"]; p = pool[code]; st = new["stocks"].get(code, {"articles": []})
     seen = {a["title"].strip() for a in p["articles"]}; nid = max([a["id"] for a in p["articles"]] or [0])
     lists = [("종목", st["articles"])] + [("업종" if re.search(r"[가-힣]", x["query"]) else "미국", x["articles"]) for x in new["sectors"].get(s["sector"], [])]
+    lists.insert(1, ("종목", alias.hits(s, new)))   # 줄임말 기사 (4-1-6)
     lists += [("시황", x["articles"]) for x in new.get("brief", [])]
     arts = []
     for src, lst in lists:

@@ -1,11 +1,11 @@
 {
  "KR": [
-  {"code": "005930", "name": "삼성전자", "q": "삼성전자", "sector": "반도체", "aliases": ["삼전"]},
-  {"code": "000660", "name": "SK하이닉스", "q": "SK하이닉스", "sector": "반도체", "aliases": ["하이닉스"]},
-  {"code": "005380", "name": "현대차", "q": "현대차", "sector": "자동차", "aliases": ["현대자동차"]},
+  {"code": "005930", "name": "삼성전자", "q": "삼성전자", "sector": "반도체", "aliases": ["삼전"], "title_aliases": ["삼전", "삼성·SK", "삼성 반도체", "삼성 메모리", "삼전닉스"]},
+  {"code": "000660", "name": "SK하이닉스", "q": "SK하이닉스", "sector": "반도체", "aliases": ["하이닉스"], "title_aliases": ["하이닉스", "삼성·SK", "삼전닉스"]},
+  {"code": "005380", "name": "현대차", "q": "현대차", "sector": "자동차", "aliases": ["현대자동차"], "title_aliases": ["현대자동차"]},
   {"code": "009150", "name": "삼성전기", "q": "삼성전기", "sector": "전자부품", "aliases": []},
-  {"code": "034020", "name": "두산에너빌리티", "q": "두산에너빌리티", "sector": "원전·전력기기", "aliases": ["두산중공업"]},
-  {"code": "035420", "name": "NAVER", "q": "NAVER", "q_alt": "네이버 주가 OR NAVER", "sector": "인터넷", "aliases": ["네이버"]}
+  {"code": "034020", "name": "두산에너빌리티", "q": "두산에너빌리티", "sector": "원전·전력기기", "aliases": ["두산중공업"], "title_aliases": ["두산에너빌", "두산중공업"]},
+  {"code": "035420", "name": "NAVER", "q": "NAVER", "q_alt": "네이버 주가 OR NAVER", "sector": "인터넷", "aliases": ["네이버"], "title_aliases": ["네이버"]}
  ],
  "sectors": {
   "반도체": ["반도체", "Nvidia OR Micron OR \"chip stocks\" OR HBM"],
