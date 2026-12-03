@@ -76,6 +76,7 @@ body{background:var(--bg);color:var(--ink);font:16px/1.55 var(--font);overflow-x
    헤더·문구·종목 이름은 카드 밖에서 화면 가장자리 24. 카드 안 행 모양은 그대로 (글자 줄이 안 맞아도 됨). 선택된 칩은 :root의 #E5E5EA */
 .flat-list .card{background:var(--card);border-radius:20px;margin:0 24px 12px;padding:20px 24px} /* 화면 좌우 24: 카드 왼쪽 끝 = 헤더 글자 (12/3 사용자) */
 .flat-list .sec>.card:last-child{margin-bottom:0}
+.flat-list .sec>h3.lhead+.card{margin-top:8px} /* 화면 배치: 헤더(아래 8) → 카드 8 더함 = 16. 헤더 컴포넌트 밖, 문구에는 안 넣음 (12/3 사용자) */
 .flat-list .sec>.nobig{margin-bottom:12px} /* 큰 소식 0개 문구: 카드 밖 헤더 아래, 그 밖의 소식 카드와 12 */
 /* 왼쪽 시작선을 화면 가장자리에서 24로 맞춤: 종목 이름, 칸 제목, 문구, 행 글자 (리스트 행 좌우 24 기준) */
 .flat-list .stock{padding-left:0;padding-right:0}
@@ -119,7 +120,7 @@ details.arts[open] .chev{transform:rotate(90deg)}
 .arts li span,.alist li span{color:var(--sub)}
 .arts a,.alist a{color:inherit}
 /* 09-컴포넌트 13 리스트 헤더: 20px 700 125% #000, 왼쪽 24(flat-list 규칙), 아래 0 */
-.sec h3.lhead{font-size:20px;font-weight:700;line-height:1.25;color:#000;padding:24px 24px 16px} /* 패딩 좌우 24·위 24·아래 16(8 + 8, 12/3 사용자), 기준 시각도 오른쪽 24 안 */
+.sec h3.lhead{font-size:20px;font-weight:700;line-height:1.25;color:#000;padding:24px 24px 8px} /* 패딩 좌우 24·위 24·아래 8, 기준 시각도 오른쪽 24 안 */
 /* 09-컴포넌트 12: 오늘은 어떻게 될까? 행 */
 /* 09-컴포넌트 12-2 leading 영역: 높이 = 행 글자 높이(가변), 아이콘은 세로 가운데, 오른쪽 패딩 12(행 gap 16 대신) (12/3 사용자) */
 .lead{flex:none;align-self:stretch;display:flex;align-items:center;padding-right:12px;margin-right:-16px}
