@@ -113,6 +113,11 @@ details.arts[open] .chev{transform:rotate(90deg)}
 .kicon{flex:none;align-self:flex-start;width:36px;height:36px;border-radius:12px;background:#8E8E931F;color:#3C3C4399;display:flex;align-items:center;justify-content:center;margin-right:-4px} /* 14: 36×36, 글자 묶음과 12(행 gap 16 − 4), 위쪽을 제목 위쪽에 맞춤 */
 .kicon+.ft{align-self:flex-start}
 .card.fcard{padding:0} /* 3-31: 행이 상하 24·좌우 24를 직접 가짐, 접힌 "그 밖의 소식" 줄 44 */
+/* 3-32 이유 문장 행: 좌우 24, 위아래 12, 아이콘·배지 없음. 번호는 문장과 같은 글꼴, 문장 줄은 번호 뒤에 들여 맞춤 */
+.card.rcard{padding:8px 0} /* 첫 행 글자가 카드 위에서 20 (8 + 12), 제가 정함 */
+.frow.rrow>summary,.frow.rrow>.fsum{min-height:0;padding:12px 24px;gap:0;align-items:flex-start}
+.rrow[open] .fs .chev{transform:rotate(90deg)}
+.rn{flex:none;margin-right:4px;font:500 17px/1.35 var(--font);color:#000}
 /* 리스트 헤더 바로 아래: 헤더 아래 8 뒤 카드(카드 밖) / 빈 문구 위 0 — 두 칸 모두 */
 .sec>h3.lhead+.none,.sec>h3.lhead+.empty,.sec>h3.lhead+.nobig{margin-top:0}
 .sec h3.lhead .pct{font-size:20px;font-weight:700}
@@ -337,6 +342,25 @@ function srcBlock(src,srcText,first){
   <ul>${src.map(a=>{const u=safeUrl(a.url);return `<li>${u?`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(a.title)}</a>`:esc(a.title)} <span>· ${esc(a.outlet)}</span></li>`;}).join('')}</ul></details>`:(tt?`<p class="srcline">${tt}</p>`:'');
 }
 /* 00-방향 3-24 / 09-컴포넌트 11: 장 중 칸 = 카드 하나(큰 카드·접기 안 씀). 2개 이상이면 불렛(보합 날은 배지) 목록 + 출처 줄 하나 */
+/* 00-방향 3-32 / 09-컴포넌트 19(기획 초안): reasons가 있으면 카드 안을 이유 문장 목록으로. 행 = "1." + 문장 / 출처 "{매체} 외 N곳・{시각} ›", 누르면 근거 기사 펼침
+   cards = 근거 day 카드 id. 출처 N = 그 카드들 기사의 서로 다른 매체 수 − 1, 시각 = 가장 최근. 맨 아래 카드 전체 출처 줄 없음 */
+function reasonCard(reasons,day){
+  const byId=new Map((day||[]).filter(x=>x&&x.id!=null).map(x=>[String(x.id),x]));
+  const rows=reasons.slice(0,5).map((r,i)=>{
+    const items=(r.cards||[]).map(id=>byId.get(String(id))).filter(Boolean);
+    const seen=new Set(),all=[];
+    for(const x of items)for(const a of x.sources||[]){const k=a.url||a.outlet+'|'+a.title;if(!seen.has(k)){seen.add(k);all.push(a);}}
+    const latest=items.length?items.reduce((a,b)=>tv(b)>tv(a)?b:a):null;
+    const lead=latest?.sources?.[0]?.outlet||all[0]?.outlet||'';
+    const outlets=new Set(all.map(a=>a.outlet)).size;
+    const srcText=lead?`${lead}${outlets>1?` 외 ${outlets-1}곳`:''}`:'';
+    const firsts=items.map(tv).filter(t=>t>-Infinity),tt=timeTag(firsts.length?new Date(Math.max(...firsts)).toISOString():null);
+    const n=Number.isFinite(+r.n)&&+r.n>0?+r.n:i+1;
+    const inner=`<span class="rn">${n}.</span><span class="ft"><span class="fh">${esc(r.text)}</span>${srcText||tt?`<span class="fs">${esc(srcText)}${srcText&&tt?SEP:''}${tt}${all.length?CHEV:''}</span>`:''}</span>`;
+    return all.length?`<details class="frow rrow"><summary>${inner}</summary>${artList(all)}</details>`:`<div class="frow rrow"><div class="fsum">${inner}</div></div>`;
+  }).join('');
+  return `<div class="card rcard">${rows}</div>`;
+}
 function dayCard(items,s,flat){
   if(items.length===1)return card(items[0],s,false,true); /* 1개면 지금 카드 그대로(해설 없음) */
   const latest=items.reduce((a,b)=>tv(b)>tv(a)?b:a);
@@ -361,7 +385,7 @@ function renderStock(s,ban){
   return `<div class="stock">
    ${ban?`<p class="banner">${esc(ban)}</p>`:''}
    ${noPrice?'':`<section class="sec"><h3 class="lhead">${esc(sessionLabel(ls,s.market||stockOf(mine[cur])?.market||'KR'))} 왜 ${VERB[dir]} <span class="pct ${dir==='up'?'up':dir==='down'?'down':'flat'}">${esc(pct)}</span></h3>
-    ${day.length?dayCard(day,s,!want):`<p class="none">왜 ${VN[dir]} 이유를 말하는 소식이 없어요</p>`}</section>`}
+    ${Array.isArray(s.reasons)&&s.reasons.length?reasonCard(s.reasons,s.day):day.length?dayCard(day,s,!want):`<p class="none">왜 ${VN[dir]} 이유를 말하는 소식이 없어요</p>`}</section>`}
    <section class="sec"><h3 class="lhead">오늘은 어떻게 될까?<span class="asof">${esc(asofLabel(s.asof))}</span></h3>
     ${freshList(fresh.filter(x=>x.tag!=='unk'),'<p class="empty">장이 끝난 뒤 새로 나온 소식이 없어요</p>',s)}</section>
   </div>`;
