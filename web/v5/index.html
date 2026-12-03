@@ -180,7 +180,7 @@ body.ialist .app{padding-top:0} /* safe-area는 네비 위에 (12/3 사용자) *
 .sec>h3.lhead+.none,.sec>h3.lhead+.empty,.sec>h3.lhead+.nobig{margin-top:0}
 .sec h3.lhead .pct{font-size:inherit;font-weight:inherit} /* 등락률은 타이틀과 같은 사이즈 */
 /* 09-컴포넌트 13-1 타이틀 사이즈: large 20/700(기본, h-l) · medium 17/600(굵기 기획 초안) · small 15/500 · xsmall 13/500, 줄 높이 모두 125%. 기준 시각·패딩은 그대로 */
-.sec h3.lhead.h-m{font-size:17px;font-weight:600}
+.sec h3.lhead.h-m{font-size:17px;font-weight:700} /* medium 17/700 (12/3 사용자, 600에서 바뀜) */
 /* 09-컴포넌트 13 타이틀 색: default #000(기본) / secondary #3C3C4399(c-2) (12/3 사용자) */
 .sec h3.lhead.c-2{color:#3C3C4399}
 .htr{margin-left:auto;align-self:center;display:inline-flex;align-items:center;white-space:nowrap} /* trailingItems 영역 hug */
@@ -200,7 +200,7 @@ body.ialist .app{padding-top:0} /* safe-area는 네비 위에 (12/3 사용자) *
 /* 09-컴포넌트 8-1(정정) "그 밖의 소식" 카드: 헤더 = 리스트 헤더 medium(17px 600, 초안), 패딩 좌우 24·위 24·아래 8.
    헤더 컴포넌트 그대로(아래 8), 카드 위 0·아래 10 */
 .flat-list .card.mhd{padding:0 0 10px} /* 카드 아래만 10 (12/3 사용자). 접힘: 헤더 아래 8 + 10 / 펼침: 헤더 아래 8 → 행(16) → 10 */
-.mhd>summary{display:flex;align-items:center;gap:8px;padding:24px 24px 8px;font:600 17px/1.25 var(--font);color:#000;list-style:none;cursor:pointer}
+.mhd>summary{display:flex;align-items:center;gap:8px;padding:24px 24px 8px;font:700 17px/1.25 var(--font);color:#000;list-style:none;cursor:pointer}
 .mhd>summary::-webkit-details-marker{display:none}
 .sec h3.has-sub,.mhd>summary.has-sub{flex-wrap:wrap;row-gap:2px} /* 타이틀 줄 ↔ 보조설명 간격 2, 모든 사이즈 (12/3 사용자) */
 .hsub{flex:0 0 100%;font:400 13px/1.35 var(--font);color:#3C3C4399} /* secondary, trailing default와 같음 (12/3 사용자) */ /* 보조설명 medium (타이틀 large·medium) */
