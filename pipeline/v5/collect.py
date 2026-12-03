@@ -119,15 +119,12 @@ if MK == "KR":   # 언론사 자체 RSS 8곳 — 큰 소식 해설용 본문 (3-
         print("언론사 RSS", {k: v["n"] if not v["err"] else v["err"] for k, v in res["press"].items()}, flush=True)
     except Exception as e: res["press"] = {}; print("언론사 RSS 실패", type(e).__name__, flush=True)
 t1 = time.time()
-if MK == "KR" and not PREV:   # 추가 회차는 주가 안 건드림 · 오늘 값이 없으면 하루씩 뒤로 (월요일 → 금요일, 쉬는 날 건너뜀)
+if MK == "KR" and not PREV:   # 추가 회차는 주가 안 건드림
     want = {s["code"] for s in CFG["KR"]} | {s["name"] for s in CFG["KR"]}; code = {s["name"]: s["code"] for s in CFG["KR"]}
-    for back in range(1, 8):   # 어제부터: 다시 돌려도 오늘 종가는 안 넣음, 다음 정기 회차 전까지 어제 장 그대로 (3-5-4 · 12/3)
-        bas = (now - dt.timedelta(days=back)).strftime("%Y%m%d")
-        if (now - dt.timedelta(days=back)).weekday() >= 5: continue
-        rows = [r for r in krx(bas) if r.get("ISU_CD") in want or r.get("ISU_NM") in want]
-        if rows:
-            res["prices"] = {"basDd": bas, "src": "KRX", "rows": {code.get(r["ISU_NM"], r["ISU_CD"]): {k: r[k] for k in ("ISU_NM", "TDD_CLSPRC", "CMPPREVDD_PRC", "FLUC_RT")} for r in rows}}
-            break
+    bas = W["close"].strftime("%Y%m%d")   # 지난 거래일 = 시장 달력 (08 3장 ② · 12/4 사용자): 그 전날 값으로 대신하지 않음. 아직 없으면 봉인 때 다시 받음(krx_refresh.py)
+    rows = [r for r in krx(bas) if r.get("ISU_CD") in want or r.get("ISU_NM") in want]
+    if rows: res["prices"] = {"basDd": bas, "src": "KRX", "rows": {code.get(r["ISU_NM"], r["ISU_CD"]): {k: r[k] for k in ("ISU_NM", "TDD_CLSPRC", "CMPPREVDD_PRC", "FLUC_RT")} for r in rows}}
+    else: res["prices"] = {"pending": bas}
     print("KRX", res["prices"].get("basDd"), len(res["prices"].get("rows", {})), flush=True)
 res["secs"] = {"rss": round(t1 - t0), "price": round(time.time() - t1)}
 res["counts"] = {"blocked": blocked[0], "stocks": len(res["stocks"]), "full": sum(len(v["full"]) for v in res["stocks"].values()), "articles": sum(len(v["articles"]) for v in res["stocks"].values()) + sum(len(x["articles"]) for L in res["sectors"].values() for x in L) + sum(len(x["articles"]) for x in res["brief"]),

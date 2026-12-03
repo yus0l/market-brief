@@ -7,13 +7,12 @@ CFG = json.load(open(os.path.join(os.path.dirname(__file__), "../../config/v5/st
 col = json.load(open(sys.argv[1], encoding="utf-8")); out = sys.argv[2]; os.makedirs(f"{out}/in", exist_ok=True)
 mk = col["market"]; W = {k: dt.datetime.fromisoformat(v) for k, v in col["window"].items() if k != "date"}
 end = min(dt.datetime.fromisoformat(col["collected"]), W["end"])   # 늦게 돌아도 받기 마감은 그날 마감(한국 07:00) 고정 (08-정리규칙 1장 · 12/3 검수)
-close = W["close"]
-if mk == "KR" and col["prices"].get("basDd"):   # 마지막 장 = KRX 값 날짜 15:30
-    b = col["prices"]["basDd"]; close = dt.datetime(int(b[:4]), int(b[4:6]), int(b[6:]), 15, 30, tzinfo=window.KST)
+close = W["close"]   # 마지막 장 = 시장 달력(전 평일) 15:30 — KRX 값 날짜로 정하지 않음 (08 3장 ② · 12/4 사용자: 값이 늦게 와도 칸 나누기는 맞게)
 pool = {}
 PIX = press.index(col.get("press"))   # 언론사 RSS 본문: 제목으로 맞춤 (3-30 · 12/4)
 def mv(code):   # 마지막 장 등락 (3-32 이유 문장 방향용)
     r = col.get("prices", {}).get("rows", {}).get(code)
+    if mk == "KR" and col.get("prices", {}).get("basDd") != f"{close:%Y%m%d}": return " · 마지막 장 등락 아직 없음"   # KRX 값이 아직 안 옴 (12/4)
     if not r: return ""
     f = float(r["FLUC_RT"]); return f" · 마지막 장 등락 {f:+.2f}% ({'올랐음' if f > 0 else '내렸음' if f < 0 else '그대로'})"
 for s in CFG[mk]:

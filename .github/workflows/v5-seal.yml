@@ -35,6 +35,12 @@ jobs:
           d=$(python3 -c "import sys,datetime as t;sys.path.insert(0,'pipeline/v5');import window as w;print(w.of('$MK',t.datetime.now(w.KST))['date'])")
           for i in $(seq 180); do git -C data pull -q; ok=; [ -f "data/$MK/$d/done.json" ] && ok=1; for a in data/$MK/$d/add/*/; do [ -d "$a" ] && [ ! -f "$a/done.json" ] && ok=; done; [ -n "$ok" ] && { echo "정리 끝 확인 ($i분 기다림, 추가 회차 포함)"; exit 0; }; sleep 60; done
           echo "$MK $d 정리가 3시간 안에 안 끝남 — 배포 안 함(지난 결과 그대로)"; exit 1
+      - name: 지난 거래일 주가 다시 받기 (아침 모으기 때 없었으면 5분 간격 7번, 최대 30분 · 08 3장 ② · 12/4 사용자)
+        if: env.SKIP != '1'
+        env: { KRX_API_KEY: "${{ secrets.KRX_API_KEY }}" }
+        run: |
+          dir=$(ls -d data/KR/*/done.json 2>/dev/null | sort | tail -1 | xargs -r dirname)
+          [ -n "$dir" ] && { python3 pipeline/v5/krx_refresh.py "$dir" $([ -n "$WM" ] && echo 7 || echo 1) 300 || echo "주가 없이 잠금 → 화면은 '오늘은 어떻게 될까?'만 (08 3장 ②)"; } || true
       - name: 결과 만들기 (시장마다 가장 최근 정리)
         if: env.SKIP != '1'
         run: |
@@ -63,4 +69,4 @@ jobs:
           [ -n "$prev" ] && python3 pipeline/v5/verify_impact.py "$dir" "$prev" >> data/stats/impact.jsonl || true   # big 카드 채점 (2주, 12/3 기획)
           mkdir -p "$dir/out" && cp plain/index-$MK.json "$dir/out/" && for c in $(python3 -c "import json;print(*[s['code'] for s in json.load(open('plain/index-$MK.json'))['stocks'] if s['ready']])"); do cp "plain/$c.json" "$dir/out/"; done   # 검수용 평문 결과는 비공개 저장소에만
           cd data && git config user.name collect-bot && git config user.email collect-bot@users.noreply.github.com
-          git add stats "${dir#data/}/out" "${dir#data/}/build-stats.json" && { [ -d "${dir#data/}/add" ] && git add "${dir#data/}/add" || true; } && git commit -qm "회차 기록 $dir" && ok=; for i in 1 2 3; do git pull -q --rebase --autostash && git push -q && { ok=1; break; }; sleep 5; done; [ -n "$ok" ] || { echo "회차 기록 push 실패"; exit 1; }
+          git add stats "${dir#data/}/out" "${dir#data/}/build-stats.json" "${dir#data/}/collected.json" && { [ -d "${dir#data/}/add" ] && git add "${dir#data/}/add" || true; } && git commit -qm "회차 기록 $dir" && ok=; for i in 1 2 3; do git pull -q --rebase --autostash && git push -q && { ok=1; break; }; sleep 5; done; [ -n "$ok" ] || { echo "회차 기록 push 실패"; exit 1; }

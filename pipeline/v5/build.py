@@ -80,6 +80,7 @@ def one(code, pool):
     for it in items["fresh"] + items["day"]: it["sources"] = lead_first(it["sources"])
     ls = None
     r = col.get("prices", {}).get("rows", {}).get(code)
+    if mk == "KR" and col.get("prices", {}).get("basDd") != f"{close:%Y%m%d}": r = None   # 지난 거래일 값이 아직 없음 → lastSession 비움 = 화면은 '오늘은 어떻게 될까?'만 (08 3장 ② · 12/4 사용자)
     if r:
         b = col["prices"]["basDd"]; f = float(r["FLUC_RT"])
         ls = {"date": f"{b[:4]}-{b[4:6]}-{b[6:]}", "label": f"{int(b[4:6])}/{int(b[6:])}", "dir": "up" if f > 0 else "down" if f < 0 else "flat",
