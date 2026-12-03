@@ -1,7 +1,7 @@
 # v5 모으기 (코드만): 구글 뉴스 RSS(종목·업종) + KRX 일별매매 + SEC 공시 → 한 파일. AI 안 씀
 # 사용: python3 pipeline/v5/collect.py KR|US out.json  (env: KRX_API_KEY, SEC_USER_AGENT)
 # 받는 범위: 지난 업데이트 마감(window.py)부터 지금까지 — 구글 날짜 칸(after:/before:, 한국 17:00 경계)으로 나눠 받아 합침
-import json, math, os, sys, time, re, socket, urllib.request, urllib.parse, urllib.error, datetime as dt
+import json, math, os, sys, time, re, glob, socket, urllib.request, urllib.parse, urllib.error, datetime as dt
 import xml.etree.ElementTree as ET
 from zoneinfo import ZoneInfo
 sys.path.insert(0, os.path.dirname(__file__)); import window
@@ -116,6 +116,16 @@ for q in CFG.get("brief_queries", []) if MK == "KR" else []:   # 시황 기사: 
 if MK == "KR":   # 언론사 자체 RSS 8곳 — 큰 소식 해설용 본문 (3-30 · 12/4 사용자). 실패해도 수집은 계속(대안 A)
     try:
         import press; res["press"] = press.fetch_all()
+        st = os.environ.get("PRESS_STASH")   # 장중 매시 쌓은 RSS(v5-press)를 합침: 받는 범위 안 기사만, 같은 제목은 한 번 (12/4 사용자)
+        if st and os.path.isdir(st):
+            have = {press.key(i["title"]) for r in res["press"].values() for i in r["items"]}; extra = 0
+            for f in sorted(glob.glob(f"{st}/*/*.json")):
+                for name, r in json.load(open(f, encoding="utf-8")).items():
+                    for i in r.get("items", []):
+                        k = press.key(i["title"])
+                        if k in have or not i.get("time") or not (W["start"] <= dt.datetime.fromisoformat(i["time"]) <= now): continue
+                        have.add(k); extra += 1; res["press"].setdefault(name, {"url": r.get("url"), "n": 0, "err": None, "items": []})["items"].append(i)
+            res["pressStash"] = extra
         print("언론사 RSS", {k: v["n"] if not v["err"] else v["err"] for k, v in res["press"].items()}, flush=True)
     except Exception as e: res["press"] = {}; print("언론사 RSS 실패", type(e).__name__, flush=True)
 t1 = time.time()

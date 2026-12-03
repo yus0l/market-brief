@@ -1,0 +1,25 @@
+# 장중 언론사 RSS 쌓기 (00-방향 3-30 · 08-정리규칙 '언론사 자체 RSS' · 12/4 사용자 승인): 평일 09:00~15:00 매시 + 15:30
+# 언론사 8곳 RSS만 받아 비공개 저장소 market-brief-data/press/KR/{날짜}/{HHMM}.json에 쌓음 → 다음 06:30 모으기가 합쳐 큰 카드 본문과 맞춤
+# 기사 페이지는 열지 않음 · robots.txt 매번 확인 · 공개 저장소에는 본문을 남기지 않음 (결정 D)
+name: v5-press
+on:
+  schedule:
+    - cron: "0 0-6 * * 1-5"   # 한국 월~금 09:00~15:00 매시
+    - cron: "30 6 * * 1-5"    # 한국 월~금 15:30
+  workflow_dispatch:
+permissions: { contents: read }
+concurrency: { group: v5-press }
+jobs:
+  stash:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { repository: yus0l/market-brief-data, token: "${{ secrets.DATA_REPO_TOKEN }}", path: data }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: python3 -u pipeline/v5/press_stash.py data/press/KR
+      - run: |
+          cd data && git config user.name collect-bot && git config user.email collect-bot@users.noreply.github.com
+          git add press && git commit -qm "언론사 RSS 쌓기 $(TZ=Asia/Seoul date +%m/%d\ %H:%M)" && for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 5; done

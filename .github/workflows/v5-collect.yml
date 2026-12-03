@@ -22,7 +22,7 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - name: 모으기 (손으로 다시 돌렸는데 그날 정리가 이미 있으면 추가 회차 — 저장한 기사는 두고 새 기사만, 00-방향 3-5-5)
-        env: { KRX_API_KEY: "${{ secrets.KRX_API_KEY }}", SEC_USER_AGENT: "${{ secrets.SEC_USER_AGENT }}", MANUAL: "${{ github.event_name == 'workflow_dispatch' }}" }   # 손으로 돌리면 마감 = min(돌린 시각, 15:30) (3-5-4)
+        env: { PRESS_STASH: data/press/KR, KRX_API_KEY: "${{ secrets.KRX_API_KEY }}", SEC_USER_AGENT: "${{ secrets.SEC_USER_AGENT }}", MANUAL: "${{ github.event_name == 'workflow_dispatch' }}" }   # 손으로 돌리면 마감 = min(돌린 시각, 15:30) (3-5-4)
         run: |
           d=$(python3 -c "import sys,os,datetime as t;sys.path.insert(0,'pipeline/v5');import window as w;print(w.of('$MK',t.datetime.now(w.KST),os.environ['MANUAL']=='true')['date'])")
           dir="data/$MK/$d"; echo "dir=$dir" >> "$GITHUB_ENV"
