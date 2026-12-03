@@ -551,9 +551,9 @@ function renderStock(s,ban){
   const htitle=`${sessionLabel(ls,s.market||stockOf(curCode())?.market||'KR')} 왜 ${VERB[dir]}`;
   return `<div class="stock">
    ${ban?`<p class="banner">${esc(ban)}</p>`:''}
-   ${noPrice?'':`<section class="sec"><h3 class="lhead h-m${subCls(HEAD_SUB.day)}">${esc(sessionLabel(ls,s.market||stockOf(curCode())?.market||'KR'))} 왜 ${VERB[dir]} <span class="pct ${dir==='up'?'up':dir==='down'?'down':'flat'}">${esc(pct)}</span>${HEAD_TRAIL.day?htrail(HEAD_TRAIL.day):''}${hsub(HEAD_SUB.day)}</h3>
+   ${noPrice?'':`<section class="sec"><h3 class="lhead h-l${subCls(HEAD_SUB.day)}">${esc(sessionLabel(ls,s.market||stockOf(curCode())?.market||'KR'))} 왜 ${VERB[dir]} <span class="pct ${dir==='up'?'up':dir==='down'?'down':'flat'}">${esc(pct)}</span>${HEAD_TRAIL.day?htrail(HEAD_TRAIL.day):''}${hsub(HEAD_SUB.day)}</h3>
     ${Array.isArray(s.reasons)&&s.reasons.length?reasonCard(s.reasons,s.day):day.length?dayCard(day,s,!want,htitle):`<p class="none">왜 ${VN[dir]} 이유를 말하는 소식이 없어요</p>`}</section>`}
-   <section class="sec"><h3 class="lhead h-m${subCls(fSub)}">오늘은 어떻게 될까?${HEAD_TRAIL.fresh?htrail(HEAD_TRAIL.fresh):FRESH_ASOF?`<span class="asof">${esc(asofLabel(s.asof))}</span>`:''}${hsub(fSub)}</h3>
+   <section class="sec"><h3 class="lhead h-l${subCls(fSub)}">오늘은 어떻게 될까?${HEAD_TRAIL.fresh?htrail(HEAD_TRAIL.fresh):FRESH_ASOF?`<span class="asof">${esc(asofLabel(s.asof))}</span>`:''}${hsub(fSub)}</h3>
     ${freshList(fItems,'<p class="empty">장이 끝난 뒤 새로 나온 소식이 없어요</p>',s)}</section>
    ${jumpSec()}
   </div>`;
