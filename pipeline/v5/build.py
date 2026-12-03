@@ -11,7 +11,7 @@ mk = col["market"]; asof = col["window"]["end"]; idx = []; stats = {}; addstats 
 new = lambda L: sorted(L, key=lambda i: i["first"], reverse=True)
 def one(code, pool):
     j = json.load(open(f"{D}/judge/{code}.json", encoding="utf-8")); s = pool["stock"]; A = {a["id"]: a for a in pool["articles"]}
-    used, items, skip, mixed, moved, span, wraps = set(), {"fresh": [], "day": []}, [], 0, 0, [], []
+    used, items, skip, mixed, moved, span, wraps, usmove = set(), {"fresh": [], "day": []}, [], 0, 0, [], [], []
     close = datetime.fromisoformat(pool["close"]); T = lambda a: datetime.fromisoformat(a["time"])
     # 추가 회차 (00-방향 3-5-5 · 12/3): add/{r}/judge의 새 카드는 id {code}-a{r}-{순번}, attach는 기존 카드 sources 뒤에만 붙임
     entries = [(str(n), x) for n, x in enumerate(j["news"], 1)]; attach = []
@@ -41,6 +41,7 @@ def one(code, pool):
               "sources": [{"outlet": a["outlet"], "title": a["title"], "url": a["url"], "time": a["time"]} for a in arts] + x.get("rule_sources", [])}
         if any(a["src"] == "미국" for a in arts): it["origin"] = "us"   # 미국 배지 (I-2 · 12/3): 영어 기사가 하나라도 근거면
         it["topic"] = "overseas" if it.get("origin") == "us" else x.get("topic") if x.get("topic") in TOPICS else "other"   # 빠지거나 틀리면 other, 미국 근거면 overseas
+        if x.get("usmove") and imp == "big": usmove.append(it["id"])   # 미국 ±2% 규칙(I-1-4)으로 big — 2주 검증에 따로 표시
         if slot == "day": it["top"] = bool(x.get("top"))
         items[slot].append(it); byid[n] = it
     for r, cid, ids in attach:   # 같은 일의 후속 기사: 기존 카드 출처에만 더함 (칸·tag·impact·why 그대로)
@@ -72,6 +73,7 @@ def one(code, pool):
     r["slotMoved"] = moved   # AI 칸과 코드 칸이 다른 카드 수
     if span: r["span"] = span   # 마감 앞뒤 기사를 묶은 카드 id (검사 목록)
     if wraps: r["wrap"] = wraps
+    if usmove: r["usmove"] = usmove
     if skip: r["skipped"] = skip; print("  뺀 소식", code, skip)
     return r
 for code, pool in pools.items():
