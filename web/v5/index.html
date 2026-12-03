@@ -133,11 +133,11 @@ details.arts[open] .chev{transform:rotate(90deg)}
 .nav.has-back{padding-left:0}
 .nav.has-right{padding-right:12px}
 .nav .back,.nav .nbtn{flex:none;width:40px;height:40px;display:flex;align-items:center;justify-content:center;border:0;background:none;padding:0;color:#000;cursor:pointer}
-.nav .back{margin-right:20px} /* 뒤로 ↔ 제목 20 */
 .nav .back svg,.nav .nbtn svg{width:24px;height:24px}
-.nav .ntl{flex:1;min-width:0;height:40px;display:flex;align-items:center;justify-content:flex-start}
+/* 제목은 언제나 화면 가운데. 양쪽에 같은 폭(--side = 왼쪽·오른쪽 버튼 자리 + 20 중 큰 쪽, 버튼 없으면 24)을 비움 (12/3 사용자) */
+.nav .ntl{position:absolute;top:env(safe-area-inset-top,0px);left:var(--side,24px);right:var(--side,24px);height:40px;display:flex;align-items:center;justify-content:center;min-width:0}
 .nav h1{margin:0;min-width:0;font:600 17px/125.2% var(--font);color:#000;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.nav .nright{flex:none;display:flex;gap:8px;margin-left:20px} /* 오른쪽 아이콘 버튼 최대 2개, 사이 8, 제목과 20 */
+.nav .nright{flex:none;display:flex;gap:8px;margin-left:auto} /* 오른쪽 아이콘 버튼 최대 2개, 사이 8 */
 .add .top{padding-top:24px} /* 네비 바 아래 → "내 종목" 헤더 24px (09-컴포넌트 4) */
 .cta-bar{position:fixed;left:0;right:0;bottom:0;max-width:480px;margin:0 auto;padding:8px calc(16px + env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) calc(16px + env(safe-area-inset-left,0px));background:var(--bg)}
 .cta{display:block;width:100%;height:52px;border:0;border-radius:12px;background:#000;color:#FFF;font:600 17px var(--font);cursor:pointer;transition:background-color .15s}
@@ -457,13 +457,14 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sheetEl)closeSheet(
 /* 09-컴포넌트 16: 네비게이션 하나. back: 뒤로 버튼(data-act="back") / title 또는 titleHtml / right: [{act,label,svg}] 최대 2개 */
 function navBar({back=false,title='',titleHtml='',right=[],cls=''}={}){
   const r=right.slice(0,2);
-  return `<div class="nav${back?' has-back':''}${r.length?' has-right':''}${cls?' '+cls:''}">${back?`<button class="back" data-act="back" aria-label="뒤로"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 4.5 L12 12 L20.5 19.5"/></svg></button>`:''}<div class="ntl">${titleHtml||(title?`<h1>${esc(title)}</h1>`:'')}</div>${r.length?`<div class="nright">${r.map(b=>`<button class="nbtn" data-act="${esc(b.act)}" aria-label="${esc(b.label)}">${b.svg}</button>`).join('')}</div>`:''}</div>`;
+  const L=back?40+20:24,R=r.length?12+r.length*40+(r.length-1)*8+20:24; /* 버튼 자리 + 제목과 20 */
+  return `<div class="nav${back?' has-back':''}${r.length?' has-right':''}${cls?' '+cls:''}" style="--side:${Math.max(L,R)}px">${back?`<button class="back" data-act="back" aria-label="뒤로"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 4.5 L12 12 L20.5 19.5"/></svg></button>`:''}<div class="ntl">${titleHtml||(title?`<h1>${esc(title)}</h1>`:'')}</div>${r.length?`<div class="nright">${r.map(b=>`<button class="nbtn" data-act="${esc(b.act)}" aria-label="${esc(b.label)}">${b.svg}</button>`).join('')}</div>`:''}</div>`;
 }
 /* 09-컴포넌트 15: 소식 화면 네비. 큰 이름이 네비 밑으로 가려지면 네비 가운데에 이름이 나타남 (페이드·누르기는 기획 초안) */
 let nameObs=null;
 function watchName(){
   nameObs?.disconnect();nameObs=null;
-  const nav=document.querySelector('.snav'),big=document.getElementById('pname'),t=document.getElementById('ntitle');
+  const nav=document.querySelector('.nav.snav'),big=document.getElementById('pname'),t=document.getElementById('ntitle');
   if(!nav||!big||!t||!('IntersectionObserver' in window))return;
   nameObs=new IntersectionObserver(([e])=>{
     const on=!e.isIntersecting&&e.boundingClientRect.top<nav.offsetHeight; /* 위로 지나가 가려졌을 때만 */
