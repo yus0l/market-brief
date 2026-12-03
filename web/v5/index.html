@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko" class="flat-list"><!-- 00-방향 3-27 (12/3 사용자): 흰 배경, 카드 상자·구분선 없음. class를 지우면 회색 바탕 + 흰 카드로 돌아감 -->
+<html lang="ko" class="flat-list"><!-- flat-list = 소식 화면 정렬(헤더·문구 24, 카드 화면 좌우 16·모서리 16). 3-31로 회색 바탕 + 흰 카드 (12/3 사용자) -->
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -63,9 +63,11 @@ body{background:var(--bg);color:var(--ink);font:16px/1.55 var(--font);overflow-x
 /* 소식 없음 문구: 상자 없이 글자만, 칸 제목 아래 8px (흰 상자는 카드에만, 12/2 기획) */
 .none,.empty{font-size:15px;color:var(--sub);margin:-2px 0 0}
 .card{background:var(--card);border-radius:14px;padding:20px 16px;margin-bottom:10px} /* 위아래 20px, 좌우 16px (09-컴포넌트 3) */
-/* 00-방향 3-27 (12/3 사용자): 카드 상자 없이 흰 배경, 구분선 없음(칸 사이 40으로만). <html class="flat-list">에서 켜짐 */
-html.flat-list{--bg:#FFFFFF;--chipon:#F2F2F7} /* 흰 바탕일 때만 선택된 칩을 더 연하게. 회색 바탕(flat-list 끔)이면 :root의 #E5E5EA */
-.flat-list .card{background:none;border-radius:0;margin:0;padding:20px 24px}
+/* 00-방향 3-31 / 09-컴포넌트 18 (12/3 사용자, 3-27 되돌림): 회색 바탕 #F2F2F7 위 흰 카드(모서리 16, 화면 좌우 16, 같은 칸 카드 사이 12, 칸 사이 40).
+   헤더·문구·종목 이름은 카드 밖에서 화면 가장자리 24. 카드 안 행 모양은 그대로 (글자 줄이 안 맞아도 됨). 선택된 칩은 :root의 #E5E5EA */
+.flat-list .card{background:var(--card);border-radius:16px;margin:0 16px 12px;padding:20px 24px}
+.flat-list .sec>.card:last-child{margin-bottom:0}
+.flat-list .sec>.nobig{margin-bottom:12px} /* 큰 소식 0개 문구: 카드 밖 헤더 아래, 그 밖의 소식 카드와 12 */
 /* 왼쪽 시작선을 화면 가장자리에서 24로 맞춤: 종목 이름, 칸 제목, 문구, 행 글자 (리스트 행 좌우 24 기준) */
 .flat-list .stock{padding-left:0;padding-right:0}
 .flat-list .top.picker,.flat-list .sec>h3,.flat-list .sec>.none,.flat-list .sec>.empty,.flat-list .sec>.nobig,.flat-list .banner,.flat-list .foot{padding-left:24px;padding-right:24px}
@@ -110,11 +112,8 @@ details.arts[open] .chev{transform:rotate(90deg)}
 /* 09-컴포넌트 12: 오늘은 어떻게 될까? 행 */
 .kicon{flex:none;align-self:flex-start;width:36px;height:36px;border-radius:12px;background:#8E8E931F;color:#3C3C4399;display:flex;align-items:center;justify-content:center;margin-right:-4px} /* 14: 36×36, 글자 묶음과 12(행 gap 16 − 4), 위쪽을 제목 위쪽에 맞춤 */
 .kicon+.ft{align-self:flex-start}
-.card.fcard{padding-left:0;padding-right:0}
-.sec>h3.lhead+.card.bigc{padding-top:20px} /* 큰 소식 카드는 위아래 20 그대로 (09-컴포넌트 17) */
-.bigc+.card.fcard{padding-top:0} /* 큰 소식 카드 아래 20 뒤에 바로 "그 밖의 소식" */
-/* 리스트 헤더 바로 아래: 헤더 아래 8만 남김(카드 위 0, 빈 문구 위 0). 카드 아래 20 그대로 — 두 칸 모두 */
-.sec>h3.lhead+.card{padding-top:0}
+.card.fcard{padding:0} /* 3-31: 행이 상하 24·좌우 24를 직접 가짐, 접힌 "그 밖의 소식" 줄 44 */
+/* 리스트 헤더 바로 아래: 헤더 아래 8 뒤 카드(카드 밖) / 빈 문구 위 0 — 두 칸 모두 */
 .sec>h3.lhead+.none,.sec>h3.lhead+.empty,.sec>h3.lhead+.nobig{margin-top:0}
 .sec h3.lhead .pct{font-size:20px;font-weight:700}
 .frow>summary,.frow>.fsum{display:flex;align-items:center;gap:16px;box-sizing:border-box;min-height:64px;padding:24px 24px;list-style:none}
@@ -131,7 +130,7 @@ details.arts[open] .chev{transform:rotate(90deg)}
 /* ② 종목 추가: 네비게이션 바 + 아래 고정 "완료" (09-컴포넌트 4·5) */
 /* 09-컴포넌트 16 네비게이션 (종목 편집·소식 화면 같이 씀): 높이 54 = 안쪽 줄 40(위쪽 정렬) + 아래 14. 노치 위는 따로 흰색
    왼쪽: 뒤로 있으면 0, 없으면 제목이 24에서 시작 / 오른쪽: 아이콘 버튼 있으면 12, 없으면 24(제가 정함) */
-.nav{position:sticky;top:0;z-index:5;box-sizing:content-box;height:40px;padding:env(safe-area-inset-top,0px) 24px 14px 24px;display:flex;align-items:flex-start;background:#FFF}
+.nav{position:sticky;top:0;z-index:5;box-sizing:content-box;height:40px;padding:env(safe-area-inset-top,0px) 24px 14px 24px;display:flex;align-items:flex-start;background:var(--bg)} /* 화면 바탕과 같음: 소식 #F2F2F7, 종목 편집 #FFF */
 .nav.has-back{padding-left:0}
 .nav.has-right{padding-right:12px}
 .nav .back,.nav .nbtn{flex:none;width:40px;height:40px;display:flex;align-items:center;justify-content:center;border:0;background:none;padding:0;color:#000;cursor:pointer}
