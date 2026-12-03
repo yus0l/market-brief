@@ -197,7 +197,8 @@ body.ialist .app{padding-top:0} /* safe-area는 네비 위에 (12/3 사용자) *
 .frow>summary::-webkit-details-marker{display:none}
 .ft{flex:1;min-width:0;display:flex;flex-direction:column;gap:0}
 .fh{font:500 17px/1.35 var(--font);color:#000}
-.fs{display:flex;align-items:center;font:400 13px/1.35 var(--font);color:var(--sub)} /* 2번째 줄: secondaryLabel 13px (12/3 사용자, 15에서 바뀜, 큰 소식 카드 출처 줄과 같음) */
+.fs{display:flex;align-items:center;font:400 15px/1.35 var(--font);color:var(--sub)} /* 2번째 줄: secondaryLabel, 사이즈 옵션 medium 15(기본) / small 13 (12/3 사용자) */
+.fs.fs-s{font-size:13px} /* small: 지금 쓰는 곳 모두 */
 .ftag{flex-shrink:0;box-sizing:border-box;height:26px;border-radius:12px;display:inline-flex;align-items:center;padding:2px 7px;font-size:13px;line-height:125.2%;font-weight:600} /* 글자에 맞춘 너비, 글자 묶음과 16 (09-컴포넌트 12) */
 .alist{margin:0;padding:0 24px 8px;list-style:none}
 /* 09-컴포넌트 8-1(정정) "그 밖의 소식" 카드: 헤더 = 리스트 헤더 medium(17px 600, 초안), 패딩 좌우 24·위 24·아래 8.
@@ -424,10 +425,10 @@ const kindIcon=(k,icon)=>`<span class="kicon" aria-hidden="true"><svg viewBox="0
    weight: 제목 굵기 500(기본) | 600 · preBadge: 글자 앞 배지(12-1 보합 날) · 최소 높이: 둘째 줄 on 64 / off 44 · el: 'button' | 'a' | 'div'(누를 수 없음) · pad: 'xsmall' 4 | 'small' 8 | 'medium' 12 | 'large' 16 | 'xlarge' 24(기본) · lines: 0 = 줄바꿈(기본) | 1 = 제목·둘째 줄 모두 1줄 말줄임 … · 순서: lead → 글자 → badge → trailing */
 const TRAIL='<span class="ltr" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span>';
 const PADC={xsmall:' p-xs',small:' p-s',medium:' p-m',large:' p-l',xlarge:''}; /* 위아래 패딩: xsmall 4 · small 8 · medium 12 · large 16 · xlarge 24(기본) */
-function listRow({lead=null,title='',sub='',badge=null,trailing=false,el='div',attrs='',lines=0,pad='xlarge',preBadge=null,weight=500}={}){
+function listRow({lead=null,title='',sub='',badge=null,trailing=false,el='div',attrs='',lines=0,pad='xlarge',preBadge=null,weight=500,subSize='medium'}={}){ /* subSize: 둘째 줄 medium 15 / small 13 (12/3 사용자) */
   const LI=lead?.num!=null?`<span class="kicon rn">${esc(lead.num)}</span>`:lead&&'icon' in lead?kindIcon(lead.icon,lead.lucide):'';
   const L=LI?`<span class="lead${lead.size==='small'?' sm':''}">${LI}</span>`:'';
-  const T=`<span class="ft${lines===1?' l1':''}"><span class="fh${weight===600?' w6':''}">${esc(title)}</span>${sub?`<span class="fs">${sub}</span>`:''}</span>`;
+  const T=`<span class="ft${lines===1?' l1':''}"><span class="fh${weight===600?' w6':''}">${esc(title)}</span>${sub?`<span class="fs${subSize==='small'?' fs-s':''}">${sub}</span>`:''}</span>`;
   const B=badge?`<span class="tag ftag ${TC[badge]||'t-unk'}">${TL[badge]||'중립'}</span>`:'';
   const P=preBadge?`<span class="tag pbadge ${TC[preBadge]||'t-unk'}">${TL[preBadge]||'중립'}</span>`:''; /* 12-1 보합 날: 글자 앞 배지, 배지 → 글자 6 */
   return `<div class="frow"><${el} class="fsum${el==='div'?'':' rbtn'}${PADC[pad]||''}${sub?'':' nosub'}"${attrs?' '+attrs:''}>${L}${P}${T}${B}${trailing?TRAIL:''}</${el}></div>`;
@@ -437,7 +438,7 @@ function frow(x,pad='xlarge',weight=500){ /* weight: 참고할 소식 행 = 600 
   const srcText=src.length?`${src[0].outlet}${outlets>1?` 외 ${outlets-1}곳`:''}`:'';
   const tt=timeTag(x.first);
   /* 오늘 칸: 아이콘·둘째 줄·badge on, trailing off. 3-33: 행을 누르면 출처 시트(제목 = 소식 제목). 기사가 없으면 누를 수 없는 행 */
-  return listRow({lead:{icon:x.topic,lucide:x.icon,size:'small'},pad,weight,title:x.title,sub:srcText||tt?`${srcHtml(srcText)}${srcText&&tt?SEP:''}${tt}`:'',badge:x.tag,
+  return listRow({lead:{icon:x.topic,lucide:x.icon,size:'small'},pad,weight,subSize:'small',title:x.title,sub:srcText||tt?`${srcHtml(srcText)}${srcText&&tt?SEP:''}${tt}`:'',badge:x.tag,
     el:src.length?'button':'div',attrs:src.length?`data-act="src" data-s="${regSrc(x.title,src.map(a=>({...a,time:a.time||x.first})))}" aria-haspopup="dialog"`:''});
 }
 function freshList(items,emptyHtml,s){
@@ -490,7 +491,7 @@ function reasonCard(reasons,day){
     const n=Number.isFinite(+r.n)&&+r.n>0?+r.n:i+1;
     const si=all.length?regSrc(r.text,all):-1;
     /* 등락 이유: 번호·둘째 줄 on, badge·trailing off */
-    return listRow({lead:{num:n,size:'small'},pad:'large',weight:600,title:r.text,sub:srcText||tt?`${srcHtml(srcText)}${srcText&&tt?SEP:''}${tt}`:'',
+    return listRow({lead:{num:n,size:'small'},pad:'large',weight:600,subSize:'small',title:r.text,sub:srcText||tt?`${srcHtml(srcText)}${srcText&&tt?SEP:''}${tt}`:'',
       el:all.length?'button':'div',attrs:all.length?`data-act="src" data-s="${si}" aria-haspopup="dialog"`:''});
   }).join('');
   return `<div class="card rcard">${rows}</div>`;
@@ -679,7 +680,7 @@ function openSrcSheet(i,opener){
   const r=SRC[i];if(!r)return;
   /* 시트 기사 행: 둘째 줄·trailing on (12/3 사용자), 아이콘·badge off */
   const list=r.arts.map(a=>{const u=safeUrl(a.url),tt=timeTag(a.time);
-    return listRow({title:a.title,sub:`${bdi(a.outlet)}${a.outlet&&tt?SEP:''}${tt}`,trailing:!!u,lines:1,pad:'medium',
+    return listRow({title:a.title,sub:`${bdi(a.outlet)}${a.outlet&&tt?SEP:''}${tt}`,trailing:!!u,lines:1,pad:'medium',subSize:'small',
       el:u?'a':'div',attrs:u?`href="${esc(u)}" target="_blank" rel="noopener noreferrer"`:''});}).join('');
   if(makeSheet({cls:'rsheet',title:'출처',list,opener})) /* 출처 시트 타이틀은 모두 "출처" (12/3 사용자) */(sheetEl.querySelector('.sheet-list .rbtn')||sheetEl).focus?.({preventScroll:true});
 }
@@ -768,7 +769,7 @@ async function loadSumm(code){
 }
 function paintSumm(code){const h=SUMM.get(code);document.querySelectorAll(`.irow[data-code="${CSS.escape(code)}"] .fs`).forEach(el=>{if(h===''){el.closest('.fsum')?.classList.add('nosub');el.remove();}else if(h!=='&nbsp;')el.innerHTML=h;});}
 function irow(x,fav){
-  const r=listRow({weight:600,title:x.name, /* 종목 이름 600 (12/3 사용자) */sub:SUMM.get(x.code)===''?'':SUMM.get(x.code)||'&nbsp;',pad:'small', /* 즐겨찾기·전체 모두 2줄, 위아래 small 8·최소 64 (12/3 사용자) */el:'button',attrs:`data-act="open" data-code="${esc(x.code)}"`});
+  const r=listRow({weight:600,subSize:'small',title:x.name, /* 종목 이름 600 (12/3 사용자) */sub:SUMM.get(x.code)===''?'':SUMM.get(x.code)||'&nbsp;',pad:'small', /* 즐겨찾기·전체 모두 2줄, 위아래 small 8·최소 64 (12/3 사용자) */el:'button',attrs:`data-act="open" data-code="${esc(x.code)}"`});
   const star=`<button class="star" data-act="star" data-code="${esc(x.code)}" aria-pressed="${fav}" aria-label="${esc(x.name)} 즐겨찾기${fav?' 빼기':' 넣기'}">${LUC_STAR}</button>`;
   return r.replace('<div class="frow">',`<div class="frow irow" data-code="${esc(x.code)}">`).replace(/<\/div>$/,star+'</div>');
 }
