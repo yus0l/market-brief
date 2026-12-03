@@ -111,6 +111,8 @@ details.arts[open] .chev{transform:rotate(90deg)}
 .kicon{flex:none;align-self:flex-start;width:36px;height:36px;border-radius:12px;background:#8E8E931F;color:#3C3C4399;display:flex;align-items:center;justify-content:center;margin-right:-4px} /* 14: 36×36, 글자 묶음과 12(행 gap 16 − 4), 위쪽을 제목 위쪽에 맞춤 */
 .kicon+.ft{align-self:flex-start}
 .card.fcard{padding-left:0;padding-right:0}
+.sec>h3.lhead+.card.bigc{padding-top:20px} /* 큰 소식 카드는 위아래 20 그대로 (09-컴포넌트 17) */
+.bigc+.card.fcard{padding-top:0} /* 큰 소식 카드 아래 20 뒤에 바로 "그 밖의 소식" */
 /* 리스트 헤더 바로 아래: 헤더 아래 8만 남김(카드 위 0, 빈 문구 위 0). 카드 아래 20 그대로 — 두 칸 모두 */
 .sec>h3.lhead+.card{padding-top:0}
 .sec>h3.lhead+.none,.sec>h3.lhead+.empty,.sec>h3.lhead+.nobig{margin-top:0}
@@ -317,13 +319,15 @@ function frow(x){
   /* 행을 누르면 그 아래로 기사 목록, 다시 누르면 접힘. 기사가 없으면 누를 수 없는 행 */
   return src.length?`<details class="frow"><summary>${inner}</summary>${artList(src)}</details>`:`<div class="frow"><div class="fsum">${inner}</div></div>`;
 }
-function freshList(items,emptyHtml){
+function freshList(items,emptyHtml,s){
   if(!items.length)return emptyHtml;
   if(!IMPACT)return `<div class="card fcard">${items.map(frow).join('')}</div>`;
   const big=items.filter(x=>x.impact==='big'&&(x.tag==='good'||x.tag==='bad')).slice(0,2);
   const rest=items.filter(x=>!big.includes(x));
   const more=rest.length?`<details class="more fmore"><summary>그 밖의 소식 ${rest.length}개${CHEV}</summary>${rest.map(frow).join('')}</details>`:'';
-  return (big.length?'':'<p class="nobig">크게 움직일 만한 소식은 없어요</p>')+(big.length||more?`<div class="card fcard">${big.map(frow).join('')}${more}</div>`:'');
+  /* 00-방향 3-29 / 09-컴포넌트 17: 큰 소식은 예전 카드 모양(배지 호재/악재만 → 제목 → 해설 → 출처 줄), 상자 없음, 아이콘 없음 */
+  const bigHtml=big.map(x=>card(x,s,false,false,true).replace('<div class="card">','<div class="card bigc">')).join('');
+  return (big.length?bigHtml:'<p class="nobig">크게 움직일 만한 소식은 없어요</p>')+(more?`<div class="card fcard">${more}</div>`:'');
 }
 /* 매체와 시각 사이 구분: 가운뎃점 "・"(U+30FB), 앞뒤 띄움 없음, 글자색 그대로 — 앱 전체 하나 (12/3 사용자, 세로선은 되돌림) */
 const SEP='<span aria-hidden="true">・</span>';
@@ -360,7 +364,7 @@ function renderStock(s,ban){
    ${noPrice?'':`<section class="sec"><h3 class="lhead">${esc(sessionLabel(ls,s.market||stockOf(mine[cur])?.market||'KR'))} 왜 ${VERB[dir]} <span class="pct ${dir==='up'?'up':dir==='down'?'down':'flat'}">${esc(pct)}</span></h3>
     ${day.length?dayCard(day,s,!want):`<p class="none">왜 ${VN[dir]} 이유를 말하는 소식이 없어요</p>`}</section>`}
    <section class="sec"><h3 class="lhead">오늘은 어떻게 될까?<span class="asof">${esc(asofLabel(s.asof))}</span></h3>
-    ${freshList(fresh.filter(x=>x.tag!=='unk'),'<p class="empty">장이 끝난 뒤 새로 나온 소식이 없어요</p>')}</section>
+    ${freshList(fresh.filter(x=>x.tag!=='unk'),'<p class="empty">장이 끝난 뒤 새로 나온 소식이 없어요</p>',s)}</section>
   </div>`;
 }
 
