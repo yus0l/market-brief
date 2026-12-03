@@ -20,12 +20,27 @@ jobs:
         with: { repository: yus0l/market-brief-data, token: "${{ secrets.DATA_REPO_TOKEN }}", path: data }
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
-      - run: python3 -u pipeline/v5/collect.py "$MK" collected.json
+      - name: 모으기 (손으로 다시 돌렸는데 그날 정리가 이미 있으면 추가 회차 — 저장한 기사는 두고 새 기사만, 00-방향 3-5-5)
         env: { KRX_API_KEY: "${{ secrets.KRX_API_KEY }}", SEC_USER_AGENT: "${{ secrets.SEC_USER_AGENT }}", MANUAL: "${{ github.event_name == 'workflow_dispatch' }}" }   # 손으로 돌리면 마감 = min(돌린 시각, 15:30) (3-5-4)
-      - name: 비공개 저장소에 넣기 (같은 날 다시 돌리면 그날 판단·완료 표시는 지움)
         run: |
-          d=$(python3 -c "import json;print(json.load(open('collected.json'))['window']['date'])")
-          dir="data/$MK/$d"; rm -rf "$dir"; mkdir -p "$dir"
-          mv collected.json "$dir/" && python3 pipeline/v5/prep.py "$dir/collected.json" "$dir"
-          cd data && git config user.name collect-bot && git config user.email collect-bot@users.noreply.github.com
-          git add -A && git commit -qm "$MK $d 모음" && for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 5; done
+          d=$(python3 -c "import sys,os,datetime as t;sys.path.insert(0,'pipeline/v5');import window as w;print(w.of('$MK',t.datetime.now(w.KST),os.environ['MANUAL']=='true')['date'])")
+          dir="data/$MK/$d"; echo "dir=$dir" >> "$GITHUB_ENV"
+          if [ "$MANUAL" = true ] && [ -f "$dir/done.json" ]; then
+            echo "추가 회차"; echo "ADD=1" >> "$GITHUB_ENV"
+            set +e; PREV="$dir/collected.json" python3 -u pipeline/v5/collect.py "$MK" new.json; rc=$?; set -e
+            [ $rc = 3 ] && { echo "NOTHING=1" >> "$GITHUB_ENV"; exit 0; }; [ $rc = 0 ]
+          else
+            python3 -u pipeline/v5/collect.py "$MK" collected.json
+          fi
+      - name: 비공개 저장소에 넣기
+        if: env.NOTHING != '1'
+        run: |
+          if [ "$ADD" = 1 ]; then
+            set +e; python3 pipeline/v5/prep_add.py "$dir" new.json; rc=$?; set -e
+            [ $rc = 3 ] && exit 0; [ $rc = 0 ]; msg="추가 모음"
+          else
+            rm -rf "$dir"; mkdir -p "$dir"   # 정기 회차·첫 회차: 새로 받음
+            mv collected.json "$dir/" && python3 pipeline/v5/prep.py "$dir/collected.json" "$dir"; msg="모음"
+          fi
+          d=$(basename "$dir"); cd data && git config user.name collect-bot && git config user.email collect-bot@users.noreply.github.com
+          git add -A && git commit -qm "$MK $d $msg" && for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 5; done

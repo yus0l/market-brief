@@ -86,12 +86,17 @@ def sec(cik, since):
     return out, None
 MK, OUT = sys.argv[1], sys.argv[2]
 t0 = time.time(); now = dt.datetime.now(KST); W = window.of(MK, now, os.environ.get("MANUAL") == "true")
+PREV = os.environ.get("PREV")   # 추가 회차 (00-방향 3-5-5 · 12/3 사용자): 저장한 기사는 두고 지난 마감 뒤 ~ 새 마감만 받음
+if PREV:
+    pw = json.load(open(PREV, encoding="utf-8"))["window"]
+    W["start"] = dt.datetime.fromisoformat(pw["end"])
+    if W["end"] <= W["start"]: print("추가로 받을 범위 없음", W["start"], W["end"]); sys.exit(3)
 parts = chunks(W["start"], now)
 res = {"market": MK, "collected": now.isoformat(), "window": {k: v.isoformat() for k, v in W.items()}, "parts": parts,
        "stocks": {}, "sectors": {}, "prices": {}, "log": []}
 for s in CFG[MK]:
     b0, k0 = blocked[0], calls[0]; arts, err, full = gnews(s["q"], MK == "KR", parts); q = s["q"]
-    if len(arts) < 3 and s.get("q_alt"):   # 남은 기사가 3건 미만이면 대체 검색어로 넓힘 (12/2 기획)
+    if len(arts) < 3 and s.get("q_alt") and not PREV:   # 남은 기사가 3건 미만이면 대체 검색어로 넓힘 (12/2 기획)
         q = s["q_alt"]; a2, err, full = gnews(q, MK == "KR", parts)
         have = {x["url"] for x in arts}; arts += [x for x in a2 if x["url"] not in have]
     d = {"query": q, "articles": arts, "err": err, "full": full, "blocked": blocked[0] - b0, "calls": calls[0] - k0}
@@ -109,7 +114,7 @@ for q in CFG.get("brief_queries", []) if MK == "KR" else []:   # 시황 기사: 
     res["brief"].append({"query": q, "articles": arts, "err": err, "full": full, "calls": calls[0] - k0})
     print("시황", q, len(arts), err, "100건 찬 칸:" if full else "", *full, flush=True)
 t1 = time.time()
-if MK == "KR":   # 오늘 값이 없으면 하루씩 뒤로 (월요일 → 금요일, 쉬는 날 건너뜀)
+if MK == "KR" and not PREV:   # 추가 회차는 주가 안 건드림 · 오늘 값이 없으면 하루씩 뒤로 (월요일 → 금요일, 쉬는 날 건너뜀)
     want = {s["code"] for s in CFG["KR"]} | {s["name"] for s in CFG["KR"]}; code = {s["name"]: s["code"] for s in CFG["KR"]}
     for back in range(1, 8):   # 어제부터: 다시 돌려도 오늘 종가는 안 넣음, 다음 정기 회차 전까지 어제 장 그대로 (3-5-4 · 12/3)
         bas = (now - dt.timedelta(days=back)).strftime("%Y%m%d")

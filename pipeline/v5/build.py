@@ -1,19 +1,28 @@
 # v5 결과 만들기 (코드만): AI 판단(judge/{code}.json) + pool.json + collected.json → 종목 JSON + index-{시장}.json (08-정리규칙 4·6장)
 # 판단 파일이 없거나 틀리면 그 종목은 ready:false, 종목 파일 안 만듦 (지난 정리 안 보여 줌)
 # 사용: python3 pipeline/v5/build.py <날짜 폴더(collected.json·pool.json·judge/)> <출력 폴더>
-import json, os, sys
+import glob, json, os, sys
 from datetime import datetime
 from collections import Counter
 TOPICS = ("earnings", "contract", "mna", "policy", "lawsuit", "analyst", "product", "industry", "overseas", "other")   # 소식 종류 아이콘 (3-28 · 09-컴포넌트 14 · 12/3)
 D, OUT = sys.argv[1], sys.argv[2]; os.makedirs(OUT, exist_ok=True)
 col = json.load(open(f"{D}/collected.json", encoding="utf-8")); pools = json.load(open(f"{D}/pool.json", encoding="utf-8"))
-mk = col["market"]; asof = col["window"]["end"]; idx = []; stats = {}   # 기준 시각 = 받기 마감 (정기 07:00 · 수동은 돌린 시각, 최대 15:30 · 3-5-4)
+mk = col["market"]; asof = col["window"]["end"]; idx = []; stats = {}; addstats = {}   # 기준 시각 = 받기 마감 (정기 07:00 · 수동은 돌린 시각, 최대 15:30 · 3-5-4)
 new = lambda L: sorted(L, key=lambda i: i["first"], reverse=True)
 def one(code, pool):
     j = json.load(open(f"{D}/judge/{code}.json", encoding="utf-8")); s = pool["stock"]; A = {a["id"]: a for a in pool["articles"]}
     used, items, skip, mixed, moved, span, wraps = set(), {"fresh": [], "day": []}, [], 0, 0, [], []
     close = datetime.fromisoformat(pool["close"]); T = lambda a: datetime.fromisoformat(a["time"])
-    for n, x in enumerate(j["news"], 1):
+    # 추가 회차 (00-방향 3-5-5 · 12/3): add/{r}/judge의 새 카드는 id {code}-a{r}-{순번}, attach는 기존 카드 sources 뒤에만 붙임
+    entries = [(str(n), x) for n, x in enumerate(j["news"], 1)]; attach = []
+    for r in sorted(int(os.path.basename(p)) for p in glob.glob(f"{D}/add/*") if os.path.basename(p).isdigit() and os.path.exists(f"{p}/done.json")):
+        aj = json.load(open(f"{D}/add/{r}/judge/{code}.json", encoding="utf-8")) if os.path.exists(f"{D}/add/{r}/judge/{code}.json") else {}
+        entries += [(f"a{r}-{n}", x) for n, x in enumerate(aj.get("news", []), 1)]
+        attach += [(r, cid, ids) for cid, ids in (aj.get("attach") or {}).items()]
+        addstats.setdefault(r, {})[code] = {"news": len(aj.get("news", [])), "attach": sum(len(v) for v in (aj.get("attach") or {}).values()),
+                                            "cutWhy": aj.get("cutWhy", {}), "cutWhyOther": sum(v not in ("다른 업종", "의견·추천·모음", "주가와 상관없음") for v in (aj.get("cutWhy") or {}).values())}
+    allnews = [x for _, x in entries]; byid = {}
+    for n, x in entries:
         if x.get("kind") in ("null", "None", "", "none"): x["kind"] = None   # AI가 글자 "null"로 쓰는 실수
         bad = ("태그" if not (x.get("tag") in ("good", "bad", "unk") and x.get("kind") in (None, "plan", "forecast")) else
                "기사 번호" if not (x.get("ids") and all(i in A for i in x["ids"])) else
@@ -33,7 +42,11 @@ def one(code, pool):
         if any(a["src"] == "미국" for a in arts): it["origin"] = "us"   # 미국 배지 (I-2 · 12/3): 영어 기사가 하나라도 근거면
         it["topic"] = "overseas" if it.get("origin") == "us" else x.get("topic") if x.get("topic") in TOPICS else "other"   # 빠지거나 틀리면 other, 미국 근거면 overseas
         if slot == "day": it["top"] = bool(x.get("top"))
-        items[slot].append(it)
+        items[slot].append(it); byid[n] = it
+    for r, cid, ids in attach:   # 같은 일의 후속 기사: 기존 카드 출처에만 더함 (칸·tag·impact·why 그대로)
+        it = byid.get(cid[1:] if cid.startswith("c") else cid); ids = [i for i in ids if i in A and i not in used]
+        if not it or not ids: skip.append(f"attach {r}:{cid}"); continue
+        used |= set(ids); it["sources"] += [{"outlet": A[i]["outlet"], "title": A[i]["title"], "url": A[i]["url"], "time": A[i]["time"]} for i in sorted(ids, key=lambda i: A[i]["time"])]
     ls = None
     r = col.get("prices", {}).get("rows", {}).get(code)
     if r:
@@ -52,8 +65,8 @@ def one(code, pool):
     us = {i for i, a in A.items() if a["src"] == "미국"}
     r = {"articles": len(A), "cut": out["cut"], "fresh": len(fresh), "day": len(day), "mixed": mixed,
          "topic": dict(Counter(i["topic"] for i in fresh + day)),
-         "brief": sum(any(A[x]["src"] == "시황" for x in n["ids"] if x in A) for n in j["news"] if not n.get("mixed")),   # 시황 기사로 만든·묶인 카드 (4-1-3)
-         "us": {"got": len(us), "cut": len(us - used), "cards": sum(any(a["src"] == "미국" for a in [A[x] for x in n["ids"] if x in A]) for n in j["news"] if not n.get("mixed"))}}
+         "brief": sum(any(A[x]["src"] == "시황" for x in n.get("ids", []) if x in A) for n in allnews if not n.get("mixed")),   # 시황 기사로 만든·묶인 카드 (4-1-3)
+         "us": {"got": len(us), "cut": len(us - used), "cards": sum(any(a["src"] == "미국" for a in [A[x] for x in n.get("ids", []) if x in A]) for n in allnews if not n.get("mixed"))}}
     cw = {k: v for k, v in (j.get("cutWhy") or {}).items() if v not in ("다른 업종", "의견·추천·모음", "주가와 상관없음")}
     if cw: r["cutWhyOther"] = len(cw)   # 정한 세 이유 밖의 값 (검수용 · 12/3 기획)
     r["slotMoved"] = moved   # AI 칸과 코드 칸이 다른 카드 수
@@ -70,3 +83,4 @@ for code, pool in pools.items():
 idx.sort(key=lambda x: x["name"])
 json.dump({"market": mk, "asof": asof, "stocks": idx}, open(f"{OUT}/index-{mk}.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 json.dump(stats, open(f"{D}/build-stats.json", "w"), ensure_ascii=False)
+for r, v in addstats.items(): json.dump(v, open(f"{D}/add/{r}/build-stats.json", "w"), ensure_ascii=False)   # 추가 회차 검수용 (cutWhy·새 카드·attach 수)
