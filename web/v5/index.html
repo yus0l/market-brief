@@ -82,7 +82,8 @@ body{background:var(--bg);color:var(--ink);font:16px/1.55 var(--font);overflow-x
 .flat-list .sec>h3.lhead+.card{margin-top:8px} /* 화면 배치: 헤더(아래 8) → 카드 8 더함 = 16. 헤더 컴포넌트 밖, 문구에는 안 넣음 (12/3 사용자) */
 .flat-list .sec>.nobig{margin-bottom:12px} /* 큰 소식 0개 문구: 카드 밖 헤더 아래, 그 밖의 소식 카드와 12 */
 /* 왼쪽 시작선을 화면 가장자리에서 24로 맞춤: 종목 이름, 칸 제목, 문구, 행 글자 (리스트 행 좌우 24 기준) */
-.flat-list .stock{padding-left:0;padding-right:0;padding-bottom:0} /* 맨 아래 여백 = 마지막 칸 40만 (12/3 기획, 화면 아래 패딩 8 뺌) */
+.flat-list .stock{padding-left:0;padding-right:0;padding-bottom:0} /* 화면 아래 패딩 8 뺌 (12/3 기획) */
+.flat-list .stock>.sec:last-child{margin-bottom:36px} /* 마지막 칸(다른 종목 칩, 없으면 오늘 소식) → 안내 글자 40 = 36 + 안내 줄 위 4 (12/3 기획) */
 .flat-list .top.picker,.flat-list .sec>h3,.flat-list .sec>.none,.flat-list .sec>.empty,.flat-list .sec>.nobig,.flat-list .banner,.flat-list .foot{padding-left:24px;padding-right:24px}
 .ctop{display:flex;gap:4px;align-items:center;margin-bottom:16px;flex-wrap:wrap} /* 배지 줄 → 제목 16px */
 .tag{font-size:13px;font-weight:500;border-radius:6px;padding:2px 8px}
