@@ -136,6 +136,9 @@ details.arts[open] .chev{transform:rotate(90deg)}
 .ltr{flex:none;align-self:center;box-sizing:border-box;width:40px;height:24px;padding-left:16px;margin-left:-16px;display:flex;align-items:center;justify-content:flex-end;color:#3C3C4399} /* trailing 40×24, 왼쪽 16이 간격(행 gap 16 대신), 색·선은 기획 초안 */
 .ltr svg{width:24px;height:24px}
 .frow>.fsum.p-s{padding-top:8px;padding-bottom:8px}
+.frow>.fsum.nosub{min-height:44px} /* 둘째 줄 off면 최소 44 (12-1) */
+.pbadge{flex:none;margin-right:-10px} /* 배지 → 글자 6 (행 gap 16 − 10) */
+.day1 .drows+*{margin-top:16px} /* 목록 → 출처 줄 16 */
 .frow>.fsum.p-m{padding-top:12px;padding-bottom:12px}
 .frow>.fsum.p-l{padding-top:20px;padding-bottom:20px}
 .ft.l1 .fh,.ft.l1 .fs{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} /* lines:1 — 출처 시트 기사 행 (12/3 사용자) */
@@ -342,15 +345,16 @@ const KIND_ICON={
 const kindIcon=k=>`<span class="kicon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${KIND_ICON[Object.hasOwn(KIND_ICON,k)?k:'other']}</svg></span>`;
 /* 09-컴포넌트 12-2 리스트 행: 옵션 on/off 컴포넌트 ("없애줘" = 옵션 off). 좌우·위아래 24, 최소 64
    lead: {icon:topic} 종류 아이콘 | {num:n} 번호 | 없음, size: 'medium'(36, 기본) | 'small'(30) · sub: 둘째 줄 html('' = off) · badge: tag(없으면 off) · trailing: 오른쪽 화살표 영역 40×24
-   el: 'button' | 'a' | 'div'(누를 수 없음) · pad: 'small' 8 | 'medium' 12 | 'large' 20 | 'xlarge' 24(기본) · lines: 0 = 줄바꿈(기본) | 1 = 제목·둘째 줄 모두 1줄 말줄임 … · 순서: lead → 글자 → badge → trailing */
+   preBadge: 글자 앞 배지(12-1 보합 날) · 최소 높이: 둘째 줄 on 64 / off 44 · el: 'button' | 'a' | 'div'(누를 수 없음) · pad: 'small' 8 | 'medium' 12 | 'large' 20 | 'xlarge' 24(기본) · lines: 0 = 줄바꿈(기본) | 1 = 제목·둘째 줄 모두 1줄 말줄임 … · 순서: lead → 글자 → badge → trailing */
 const TRAIL='<span class="ltr" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span>';
 const PADC={small:' p-s',medium:' p-m',large:' p-l',xlarge:''}; /* 위아래 패딩: small 8 · medium 12 · large 20 · xlarge 24(기본) */
-function listRow({lead=null,title='',sub='',badge=null,trailing=false,el='div',attrs='',lines=0,pad='xlarge'}={}){
+function listRow({lead=null,title='',sub='',badge=null,trailing=false,el='div',attrs='',lines=0,pad='xlarge',preBadge=null}={}){
   const LI=lead?.num!=null?`<span class="kicon rn">${esc(lead.num)}</span>`:lead&&'icon' in lead?kindIcon(lead.icon):'';
   const L=LI?`<span class="lead${lead.size==='small'?' sm':''}">${LI}</span>`:'';
   const T=`<span class="ft${lines===1?' l1':''}"><span class="fh">${esc(title)}</span>${sub?`<span class="fs">${sub}</span>`:''}</span>`;
   const B=badge?`<span class="tag ftag ${TC[badge]||'t-unk'}">${TL[badge]||'중립'}</span>`:'';
-  return `<div class="frow"><${el} class="fsum${el==='div'?'':' rbtn'}${PADC[pad]||''}"${attrs?' '+attrs:''}>${L}${T}${B}${trailing?TRAIL:''}</${el}></div>`;
+  const P=preBadge?`<span class="tag pbadge ${TC[preBadge]||'t-unk'}">${TL[preBadge]||'중립'}</span>`:''; /* 12-1 보합 날: 글자 앞 배지, 배지 → 글자 6 */
+  return `<div class="frow"><${el} class="fsum${el==='div'?'':' rbtn'}${PADC[pad]||''}${sub?'':' nosub'}"${attrs?' '+attrs:''}>${L}${P}${T}${B}${trailing?TRAIL:''}</${el}></div>`;
 }
 function frow(x){
   const src=x.sources||[],outlets=new Set(src.map(a=>a.outlet)).size;
@@ -419,7 +423,7 @@ function dayCard(items,s,flat,htitle){
   const outlets=new Set(all.map(a=>a.outlet)).size; /* 서로 다른 매체 수 (보통 카드와 같은 셈) */
   const srcText=lead?`${lead}${outlets>1?` 외 ${outlets-1}곳`:''}`:'';
   const firsts=items.map(tv).filter(t=>t>-Infinity),first=firsts.length?new Date(Math.max(...firsts)).toISOString():null;
-  return `<div class="card day1"><ul class="blist${flat?' flat':''}">${items.map(x=>`<li>${flat?`<span class="tag ${TC[x.tag]||'t-unk'}">${TL[x.tag]||'중립'}</span>`:''}<span class="bt">${esc(x.title)}</span></li>`).join('')}</ul>
+  return `<div class="card day1"><div class="drows">${items.map(x=>listRow({title:x.title,pad:'small',preBadge:flat?x.tag:null})).join('')}</div>
   ${srcBlock(all,srcText,first,all.length?regSrc(htitle,all):-1)}</div>`; /* 3-33: 맨 아래 출처 줄을 누르면 시트(제목 = 헤더 "어제 왜 올랐을까?") */
 }
 
