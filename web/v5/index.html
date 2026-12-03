@@ -166,9 +166,8 @@ details.arts[open] .chev{transform:rotate(90deg)}
 .ftag{flex-shrink:0;box-sizing:border-box;height:26px;border-radius:12px;display:inline-flex;align-items:center;padding:2px 7px;font-size:13px;line-height:125.2%;font-weight:600} /* 글자에 맞춘 너비, 글자 묶음과 16 (09-컴포넌트 12) */
 .alist{margin:0;padding:0 24px 8px;list-style:none}
 /* 09-컴포넌트 8-1(정정) "그 밖의 소식" 카드: 헤더 = 리스트 헤더 medium(17px 600, 초안), 패딩 좌우 24·위 24·아래 8.
-   접힘: 헤더 아래 24(카드 위아래 맞춤, 초안) / 펼침: 헤더 아래 8 → 행들 → 카드 끝(카드 아래 0, 행 24가 여백) */
-.flat-list .card.mhd{padding:0}
-.mhd:not([open])>summary{padding-bottom:24px}
+   헤더 컴포넌트 그대로(아래 8), 카드 위 0·아래 10 */
+.flat-list .card.mhd{padding:0 0 10px} /* 카드 아래만 10 (12/3 사용자). 접힘: 헤더 아래 8 + 10 / 펼침: 헤더 아래 8 → 행(16) → 10 */
 .mhd>summary{display:flex;align-items:center;gap:8px;padding:24px 24px 8px;font:600 17px/1.25 var(--font);color:#000;list-style:none;cursor:pointer}
 .mhd>summary::-webkit-details-marker{display:none}
 .mhd[open] .t-c,.mhd:not([open]) .t-o{display:none} /* 펼치면 "접기"(초안), 화살표는 그대로 */
