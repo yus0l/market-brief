@@ -5,10 +5,11 @@ name: v5-collect
 on:
   schedule:
     - cron: "30 21 * * 0-4"   # 한국 월~금 06:30
+    - cron: "20 22 * * 0-4"   # 백업 07:20 — 06:30 모으기가 안 돌았을 때만 (이미 있으면 건너뜀 · 12/4 사용자)
   workflow_dispatch:
     inputs: { market: { description: "KR 또는 US", required: true, default: KR } }
 permissions: { contents: read }
-concurrency: { group: "v5-collect-${{ inputs.market || github.event.schedule }}" }
+concurrency: { group: "v5-collect-${{ inputs.market || 'KR' }}" }   # 06:30과 백업 07:20이 겹치면 줄 서서 차례로 (백업은 앞 회차 결과를 보고 건너뜀)
 jobs:
   collect:
     runs-on: ubuntu-latest
@@ -25,6 +26,7 @@ jobs:
         run: |
           d=$(python3 -c "import sys,os,datetime as t;sys.path.insert(0,'pipeline/v5');import window as w;print(w.of('$MK',t.datetime.now(w.KST),os.environ['MANUAL']=='true')['date'])")
           dir="data/$MK/$d"; echo "dir=$dir" >> "$GITHUB_ENV"
+          if [ "${{ github.event.schedule }}" = "20 22 * * 0-4" ] && [ -f "$dir/pool.json" ]; then echo "백업 07:20: 오늘 모으기가 이미 있음 — 건너뜀"; echo "NOTHING=1" >> "$GITHUB_ENV"; exit 0; fi
           if [ "$MANUAL" = true ] && [ -f "$dir/done.json" ]; then
             echo "추가 회차"; echo "ADD=1" >> "$GITHUB_ENV"
             set +e; PREV="$dir/collected.json" python3 -u pipeline/v5/collect.py "$MK" new.json; rc=$?; set -e

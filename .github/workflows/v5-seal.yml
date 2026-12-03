@@ -6,6 +6,7 @@ name: v5-seal
 on:
   schedule:
     - cron: "50 22 * * 0-4"   # 한국 월~금 07:50 → 08:00 업데이트
+    - cron: "30 0 * * 1-5"    # 백업 09:30 — 오늘 잠그기(회차 기록)가 이미 있으면 건너뜀 (12/4 사용자)
   workflow_dispatch:
     inputs: { wait_market: { description: "기다릴 시장 KR/US (비우면 안 기다림)", required: false, default: "" } }
 permissions: { contents: read, actions: write }
@@ -14,7 +15,7 @@ jobs:
   seal:
     runs-on: ubuntu-latest
     timeout-minutes: 200
-    env: { WM: "${{ inputs.wait_market || (github.event.schedule == '50 22 * * 0-4' && 'KR') || '' }}" }
+    env: { WM: "${{ inputs.wait_market || (github.event.schedule && 'KR') || '' }}" }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
@@ -22,14 +23,20 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - run: pip install -q cryptography
+      - name: 백업이면 오늘 이미 잠갔는지 보기
+        if: github.event.schedule == '30 0 * * 1-5'
+        run: |
+          d=$(python3 -c "import sys,datetime as t;sys.path.insert(0,'pipeline/v5');import window as w;print(w.of('KR',t.datetime.now(w.KST))['date'])")
+          [ -d "data/KR/$d/out" ] && { echo "백업 09:30: KR $d 이미 잠금·기록됨 — 건너뜀"; echo "SKIP=1" >> "$GITHUB_ENV"; } || echo "KR $d 잠금 없음 — 백업 실행"
       - name: 정리 끝 기다리기
-        if: env.WM != ''
+        if: env.WM != '' && env.SKIP != '1'
         env: { MK: "${{ env.WM }}" }
         run: |
           d=$(python3 -c "import sys,datetime as t;sys.path.insert(0,'pipeline/v5');import window as w;print(w.of('$MK',t.datetime.now(w.KST))['date'])")
           for i in $(seq 180); do git -C data pull -q; ok=; [ -f "data/$MK/$d/done.json" ] && ok=1; for a in data/$MK/$d/add/*/; do [ -d "$a" ] && [ ! -f "$a/done.json" ] && ok=; done; [ -n "$ok" ] && { echo "정리 끝 확인 ($i분 기다림, 추가 회차 포함)"; exit 0; }; sleep 60; done
           echo "$MK $d 정리가 3시간 안에 안 끝남 — 배포 안 함(지난 결과 그대로)"; exit 1
       - name: 결과 만들기 (시장마다 가장 최근 정리)
+        if: env.SKIP != '1'
         run: |
           mkdir plain
           for MK in KR; do   # 미국 종목은 MVP에서 뺌 (12/2 사용자) — index-US.json은 더 안 냄
@@ -38,13 +45,16 @@ jobs:
           done
           test -s built.txt
       - env: { V5_PAGE_KEY: "${{ secrets.V5_PAGE_KEY }}" }
+        if: env.SKIP != '1'
         run: python3 pipeline/v5/seal.py plain sealed
       - uses: actions/upload-artifact@v4
+        if: env.SKIP != '1'
         with: { name: v5-sealed, path: sealed, retention-days: 30 }
       - env: { GH_TOKEN: "${{ github.token }}" }
+        if: env.SKIP != '1'
         run: gh workflow run daily.yml -R "$GITHUB_REPOSITORY"
       - name: 회차 기록
-        if: env.WM != ''
+        if: env.WM != '' && env.SKIP != '1'
         env: { MK: "${{ env.WM }}" }
         run: |
           dir=$(grep "/$MK/" built.txt); mkdir -p data/stats; python3 pipeline/v5/runlog.py "$dir" >> data/stats/runs.jsonl
