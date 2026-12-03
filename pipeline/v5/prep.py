@@ -2,7 +2,7 @@
 # 08-정리규칙 3장 ②: 첫 보도가 지난 마감(window start) 이전이면 이번 업데이트 아님 → 여기서 뺌. 같은 제목은 한 번만
 # 사용: python3 pipeline/v5/prep.py collected.json <출력 폴더>
 import json, os, re, sys, datetime as dt
-sys.path.insert(0, os.path.dirname(__file__)); import window, alias
+sys.path.insert(0, os.path.dirname(__file__)); import window, alias, press
 CFG = json.load(open(os.path.join(os.path.dirname(__file__), "../../config/v5/stocks.json"), encoding="utf-8"))
 col = json.load(open(sys.argv[1], encoding="utf-8")); out = sys.argv[2]; os.makedirs(f"{out}/in", exist_ok=True)
 mk = col["market"]; W = {k: dt.datetime.fromisoformat(v) for k, v in col["window"].items() if k != "date"}
@@ -11,6 +11,7 @@ close = W["close"]
 if mk == "KR" and col["prices"].get("basDd"):   # 마지막 장 = KRX 값 날짜 15:30
     b = col["prices"]["basDd"]; close = dt.datetime(int(b[:4]), int(b[4:6]), int(b[6:]), 15, 30, tzinfo=window.KST)
 pool = {}
+PIX = press.index(col.get("press"))   # 언론사 RSS 본문: 제목으로 맞춤 (3-30 · 12/4)
 def mv(code):   # 마지막 장 등락 (3-32 이유 문장 방향용)
     r = col.get("prices", {}).get("rows", {}).get(code)
     if not r: return ""
@@ -33,5 +34,10 @@ for s in CFG[mk]:
         f.write(f"# {s['name']} ({s['sector']}) {mk} · 받은 범위 {W['start']:%m/%d %H:%M}~{end:%m/%d %H:%M} · 마지막 장 마감 {close:%m/%d %H:%M} (한국 시간){mv(s['code'])}\n")
         f.write("# 번호|시각(한국)|종류(종목·업종·미국·시황·공시)|매체|제목\n")
         for a in arts: f.write(f"{a['id']}|{a['time'][5:16].replace('T', ' ')}|{a['src']}|{a['outlet']}|{a['title']}\n")
-    print(s["code"], s["name"], {k: sum(a["src"] == k for a in arts) for k in ("종목", "업종", "미국", "공시")})
+    body = [(a, PIX[press.key(a["title"])]) for a in arts if press.key(a["title"]) in PIX]
+    for a, (n, _) in body: a["press"] = n   # 본문 맞춘 기사 표시 (회차 기록용, 본문은 pool에 안 넣음)
+    with open(f"{out}/in/{s['code']}-body.txt", "w", encoding="utf-8") as f:   # 큰 소식 해설용 본문 — 언론사 RSS 안 글자만, 비공개 저장소에만
+        f.write("# 기사 번호|언론사 RSS|본문(RSS 안 요약·본문, 기사 페이지 아님)\n")
+        for a, (n, b) in body: f.write(f"{a['id']}|{n}|{b}\n")
+    print(s["code"], s["name"], {k: sum(a["src"] == k for a in arts) for k in ("종목", "업종", "미국", "공시")}, "본문", len(body))
 json.dump(pool, open(f"{out}/pool.json", "w", encoding="utf-8"), ensure_ascii=False)

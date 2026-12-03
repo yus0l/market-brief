@@ -16,5 +16,8 @@ row = {"market": c["market"], "date": c["window"]["date"],
        "queries": {x["query"]: [len(x["articles"]), len(x.get("full") or []), x.get("calls")] for x in list(c["stocks"].values()) + [y for L in c.get("sectors", {}).values() for y in L] + c.get("brief", [])},   # 검색어별 [받은 수, 나눠도 100건인 칸 수, 호출 수] (12/3 기획)
        "brief": {k: v.get("brief", 0) for k, v in b.items() if "error" not in v},
        "topic": {k: v.get("topic", {}) for k, v in b.items() if "error" not in v},
-       "icon": {k: v.get("icon", {}) for k, v in b.items() if "error" not in v},   # 종목별 icon 분포, "" = 빈 icon "sealed": dt.datetime.now(K).isoformat(timespec="seconds")}
+       "icon": {k: v.get("icon", {}) for k, v in b.items() if "error" not in v},   # 종목별 icon 분포, "" = 빈 icon
+       "press": {k: v["n"] if not v.get("err") else v["err"] for k, v in (c.get("press") or {}).items()},   # 언론사 RSS 피드별 받은 건수(또는 오류)
+       "pressBig": {k: len(v.get("pressBig", [])) for k, v in b.items() if "error" not in v},   # 종목별 본문 맞춘 큰 카드 수
+       "sealed": dt.datetime.now(K).isoformat(timespec="seconds")}
 print(json.dumps(row, ensure_ascii=False))

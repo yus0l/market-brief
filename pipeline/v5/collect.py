@@ -113,6 +113,11 @@ for q in CFG.get("brief_queries", []) if MK == "KR" else []:   # 시황 기사: 
     k0 = calls[0]; arts, err, full = gnews(q, True, parts)
     res["brief"].append({"query": q, "articles": arts, "err": err, "full": full, "calls": calls[0] - k0})
     print("시황", q, len(arts), err, "100건 찬 칸:" if full else "", *full, flush=True)
+if MK == "KR":   # 언론사 자체 RSS 8곳 — 큰 소식 해설용 본문 (3-30 · 12/4 사용자). 실패해도 수집은 계속(대안 A)
+    try:
+        import press; res["press"] = press.fetch_all()
+        print("언론사 RSS", {k: v["n"] if not v["err"] else v["err"] for k, v in res["press"].items()}, flush=True)
+    except Exception as e: res["press"] = {}; print("언론사 RSS 실패", type(e).__name__, flush=True)
 t1 = time.time()
 if MK == "KR" and not PREV:   # 추가 회차는 주가 안 건드림 · 오늘 값이 없으면 하루씩 뒤로 (월요일 → 금요일, 쉬는 날 건너뜀)
     want = {s["code"] for s in CFG["KR"]} | {s["name"] for s in CFG["KR"]}; code = {s["name"]: s["code"] for s in CFG["KR"]}

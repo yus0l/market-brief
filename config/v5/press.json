@@ -1,0 +1,10 @@
+{"_": "언론사 자체 RSS — 큰 소식 본문용 (00-방향 3-30 · 12/4 사용자 결정, 08-정리규칙 '언론사 자체 RSS' ✅ 8곳). RSS만 받고 기사 페이지는 열지 않음. 받을 때마다 robots.txt 확인",
+ "feeds": {
+  "조선비즈": "https://biz.chosun.com/arc/outboundfeeds/rss/?outputType=xml",
+  "뉴시스": "https://www.newsis.com/RSS/economy.xml",
+  "지디넷코리아": "https://feeds.feedburner.com/zdkorea",
+  "머니투데이": "https://rss.mt.co.kr/mt_news.xml",
+  "파이낸셜뉴스": "https://www.fnnews.com/rss/r20/fn_realnews_all.xml",
+  "헤럴드경제": "https://biz.heraldcorp.com/rss/google/economy",
+  "전자신문": "https://rss.etnews.com/Section901.xml",
+  "이데일리": "http://rss.edaily.co.kr/edaily_news.xml"}}

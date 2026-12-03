@@ -36,6 +36,7 @@ def one(code, pool):
     j = json.load(open(f"{D}/judge/{code}.json", encoding="utf-8")); s = pool["stock"]; A = {a["id"]: a for a in pool["articles"]}
     used, items, skip, mixed, moved, span, wraps, usmove, rskip, wrapNo = set(), {"fresh": [], "day": []}, [], 0, 0, [], [], [], [], []
     close = datetime.fromisoformat(pool["close"]); T = lambda a: datetime.fromisoformat(a["time"])
+    press_t = {a["title"]: a["press"] for a in A.values() if "press" in a}
     nopen = (close + timedelta(days=1)).replace(hour=9, minute=0)   # 다음 장 시작(평일 09:00, 휴장일은 셈 안 함)
     while nopen.weekday() >= 5: nopen += timedelta(days=1)
     # 추가 회차 (00-방향 3-5-5 · 12/3): add/{r}/judge의 새 카드는 id {code}-a{r}-{순번}, attach는 기존 카드 sources 뒤에만 붙임
@@ -117,6 +118,8 @@ def one(code, pool):
     if wraps: r["wrap"] = wraps
     if wrapNo: r["wrapRejected"] = wrapNo   # AI가 wrap을 붙였지만 다음 장 시작 뒤 기사라 fresh에 둔 카드
     if usmove: r["usmove"] = usmove
+    r["pressArts"] = sum("press" in a for a in A.values())   # 언론사 RSS 본문을 맞춘 기사 수 (3-30 · 12/4)
+    r["pressBig"] = [i["id"] for i in fresh + day if i["impact"] == "big" and any(press_t.get(s["title"]) for s in i["sources"])]   # 본문이 있던 큰 카드
     if outletFix: r["outletFix"] = sorted(set(outletFix)); outletFix.clear()
     if outletNo: r["outletNoSite"] = sorted(set(outletNo)); outletNo.clear()
     left = [i["id"] for i in fresh + day if HJ.search(i["title"])] + [f"{code}-r{x['n']}" for x in out["reasons"] if HJ.search(x["text"])]
