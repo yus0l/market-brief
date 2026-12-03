@@ -385,7 +385,7 @@ function freshList(items,emptyHtml,s){
   const big=items.filter(x=>x.impact==='big'&&(x.tag==='good'||x.tag==='bad')).slice(0,2);
   const rest=items.filter(x=>!big.includes(x));
   /* 09-컴포넌트 8-1(정정): "그 밖의 소식 N개" = 카드 한 장 안에 리스트 헤더(medium) + trailing "자세히 보기"/펼치면 "접기". 누르면 같은 카드 안 헤더 아래에 작은 소식 행 */
-  const more=rest.length?`<details class="card mhd"><summary class="mhd-h">그 밖의 소식 ${rest.length}개<span class="htr"><span class="htx"><span class="t-c">자세히 보기</span><span class="t-o">접기</span></span>${HTR_SVG}</span></summary>${rest.map(x=>frow(x,'large')).join('')}</details>`:'';
+  const more=rest.length?`<details class="card mhd"><summary class="mhd-h">참고할 소식 ${rest.length}개<span class="htr"><span class="htx"><span class="t-c">자세히 보기</span><span class="t-o">접기</span></span>${HTR_SVG}</span></summary>${rest.map(x=>frow(x,'large')).join('')}</details>`:'';
   /* 00-방향 3-29 / 09-컴포넌트 17: 큰 소식은 예전 카드 모양(배지 호재/악재만 → 제목 → 해설 → 출처 줄), 상자 없음, 아이콘 없음 */
   const bigHtml=big.map(x=>card(x,s,false,!String(x.why??'').trim(),true,true) /* 3-30: why가 비면 해설 줄 빼고 제목 → 출처 16 / 3-33: 카드 전체를 누르면 시트 */.replace('<div class="card"','<div class="card bigc"')).join('');
   return (big.length?bigHtml:'<p class="nobig">크게 움직일 만한 소식은 없어요</p>')+more; /* 큰 소식 카드·0개 문구 → 이 카드 12 */
