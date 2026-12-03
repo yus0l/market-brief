@@ -541,7 +541,7 @@ function openSrcSheet(i,opener){
   const list=r.arts.map(a=>{const u=safeUrl(a.url),tt=timeTag(a.time);
     return listRow({title:a.title,sub:`${esc(a.outlet)}${a.outlet&&tt?SEP:''}${tt}`,trailing:!!u,lines:1,pad:'medium',
       el:u?'a':'div',attrs:u?`href="${esc(u)}" target="_blank" rel="noopener noreferrer"`:''});}).join('');
-  if(makeSheet({cls:'rsheet',title:r.title,list,opener}))(sheetEl.querySelector('.sheet-list .rbtn')||sheetEl).focus?.({preventScroll:true});
+  if(makeSheet({cls:'rsheet',title:'출처',list,opener})) /* 출처 시트 타이틀은 모두 "출처" (12/3 사용자) */(sheetEl.querySelector('.sheet-list .rbtn')||sheetEl).focus?.({preventScroll:true});
 }
 function closeSheet(now){
   if(!sheetEl)return;
