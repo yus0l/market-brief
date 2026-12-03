@@ -71,9 +71,9 @@ body{background:var(--bg);color:var(--ink);font:16px/1.55 var(--font);overflow-x
 /* 소식 없음 문구: 상자 없이 글자만, 칸 제목 아래 8px (흰 상자는 카드에만, 12/2 기획) */
 .none,.empty{font-size:15px;color:var(--sub);margin:-2px 0 0}
 .card{background:var(--card);border-radius:14px;padding:20px 16px;margin-bottom:10px} /* 위아래 20px, 좌우 16px (09-컴포넌트 3) */
-/* 00-방향 3-31 / 09-컴포넌트 18 (12/3 사용자, 3-27 되돌림): 회색 바탕 #F2F2F7 위 흰 카드(모서리 16, 화면 좌우 16, 같은 칸 카드 사이 12, 칸 사이 40).
+/* 00-방향 3-31 / 09-컴포넌트 18 (12/3 사용자, 3-27 되돌림): 회색 바탕 #F2F2F7 위 흰 카드(모서리 16, 화면 좌우 24, 같은 칸 카드 사이 12, 칸 사이 40).
    헤더·문구·종목 이름은 카드 밖에서 화면 가장자리 24. 카드 안 행 모양은 그대로 (글자 줄이 안 맞아도 됨). 선택된 칩은 :root의 #E5E5EA */
-.flat-list .card{background:var(--card);border-radius:16px;margin:0 16px 12px;padding:20px 24px}
+.flat-list .card{background:var(--card);border-radius:16px;margin:0 24px 12px;padding:20px 24px} /* 화면 좌우 24: 카드 왼쪽 끝 = 헤더 글자 (12/3 사용자) */
 .flat-list .sec>.card:last-child{margin-bottom:0}
 .flat-list .sec>.nobig{margin-bottom:12px} /* 큰 소식 0개 문구: 카드 밖 헤더 아래, 그 밖의 소식 카드와 12 */
 /* 왼쪽 시작선을 화면 가장자리에서 24로 맞춤: 종목 이름, 칸 제목, 문구, 행 글자 (리스트 행 좌우 24 기준) */
