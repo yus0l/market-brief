@@ -211,6 +211,7 @@ h1.pname{margin:0;cursor:default} /* I-6: 큰 이름 ⌄ off면 글자만 */
    왼쪽: 뒤로 있으면 0, 없으면 제목이 24에서 시작 / 오른쪽: 아이콘 버튼 있으면 12, 없으면 24(제가 정함) */
 .nav{position:sticky;top:0;z-index:5;box-sizing:content-box;height:40px;padding:env(safe-area-inset-top,0px) 24px 14px 24px;display:flex;align-items:flex-start;background:var(--bg)} /* 화면 바탕과 같음: 소식 #F2F2F7, 종목 편집 #FFF */
 .nav.has-back{padding-left:0}
+.nav.has-back .back{margin-left:5.25px} /* 화살표 보이는 왼쪽 끝(선 포함) = 24 줄: 버튼 안 아이콘 8 + 선 시작 12 − 선 반 1.25 = 18.75 → +5.25. 누르는 영역 40은 그대로, 왼쪽으로 넘침 (12/3 사용자) */
 .nav.has-right{padding-right:12px}
 .nav .back,.nav .nbtn{flex:none;width:40px;height:40px;display:flex;align-items:center;justify-content:center;border:0;background:none;padding:0;color:#000;cursor:pointer}
 .nav .back svg,.nav .nbtn svg{width:24px;height:24px}
@@ -648,7 +649,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sheetEl)closeSheet(
 /* 09-컴포넌트 16: 네비게이션 하나. back: 뒤로 버튼(data-act="back") / title 또는 titleHtml / right: [{act,label,svg}] 최대 2개 */
 function navBar({back=false,title='',titleHtml='',right=[],cls=''}={}){
   const r=right.slice(0,2);
-  const L=back?40+20:24,R=r.length?12+r.length*40+(r.length-1)*8+20:24; /* 버튼 자리 + 제목과 20 */
+  const L=back?5.25+40+20:24,R=r.length?12+r.length*40+(r.length-1)*8+20:24; /* 버튼 자리 + 제목과 20 */
   return `<div class="nav${back?' has-back':''}${r.length?' has-right':''}${cls?' '+cls:''}" style="--side:${Math.max(L,R)}px">${back?`<button class="back" data-act="back" aria-label="뒤로"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 4.5 L12 12 L20.5 19.5"/></svg></button>`:''}<div class="ntl">${titleHtml||(title?`<h1>${esc(title)}</h1>`:'')}</div>${r.length?`<div class="nright">${r.map(b=>`<button class="nbtn" data-act="${esc(b.act)}" aria-label="${esc(b.label)}">${b.svg}</button>`).join('')}</div>`:''}</div>`;
 }
 /* 09-컴포넌트 15: 소식 화면 네비. 큰 이름이 네비 밑으로 가려지면 네비 가운데에 이름이 나타남 (페이드·누르기는 기획 초안) */
