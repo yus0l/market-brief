@@ -267,7 +267,7 @@ function sortDay(a,dir){
 const endDot=t=>{const v=String(t??'').trim();return !v||/[.?!]$/.test(v)?v:v+'.';};
 const safeUrl=u=>/^https?:\/\//i.test(u||'')?u:null;
 /* 00-방향 I-1 / 09-컴포넌트 8: 큰 카드(impact big 호재·악재, 칸마다 최대 2) + 접힌 "그 밖의 소식 N개". 서버 반영 확인되면 true */
-const IMPACT=false;
+const IMPACT=true;
 const CHEV='<svg class="chev" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function list(items,s,emptyHtml,nw,bare){ /* nw: 해설 숨김 · bare: 태그 배지만. "오늘은 어떻게 될까?" 칸은 중립 빼고 nw+bare (3-25) */
   if(!items.length)return emptyHtml;
