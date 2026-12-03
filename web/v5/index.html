@@ -148,7 +148,11 @@ details.arts[open] .chev{transform:rotate(90deg)}
 /* 출처 시트: 제목 왼쪽 정렬·줄바꿈, 기사 행 = 리스트 행(12) */
 /* 리스트 헤더 바로 아래: 헤더 아래 8 뒤 카드(카드 밖) / 빈 문구 위 0 — 두 칸 모두 */
 .sec>h3.lhead+.none,.sec>h3.lhead+.empty,.sec>h3.lhead+.nobig{margin-top:0}
-.sec h3.lhead .pct{font-size:20px;font-weight:700}
+.sec h3.lhead .pct{font-size:inherit;font-weight:inherit} /* 등락률은 타이틀과 같은 사이즈 */
+/* 09-컴포넌트 13-1 타이틀 사이즈: large 20/700(기본, h-l) · medium 17/600(굵기 기획 초안) · small 15/500 · xsmall 13/500, 줄 높이 모두 125%. 기준 시각·패딩은 그대로 */
+.sec h3.lhead.h-m{font-size:17px;font-weight:600}
+.sec h3.lhead.h-s{font-size:15px;font-weight:500}
+.sec h3.lhead.h-xs{font-size:13px;font-weight:500}
 .frow>summary,.frow>.fsum{display:flex;align-items:center;gap:16px;box-sizing:border-box;min-height:64px;padding:24px 24px;list-style:none}
 .frow>summary{cursor:pointer}
 .frow>summary::-webkit-details-marker{display:none}
@@ -440,9 +444,9 @@ function renderStock(s,ban){
   const htitle=`${sessionLabel(ls,s.market||stockOf(mine[cur])?.market||'KR')} 왜 ${VERB[dir]}`;
   return `<div class="stock">
    ${ban?`<p class="banner">${esc(ban)}</p>`:''}
-   ${noPrice?'':`<section class="sec"><h3 class="lhead">${esc(sessionLabel(ls,s.market||stockOf(mine[cur])?.market||'KR'))} 왜 ${VERB[dir]} <span class="pct ${dir==='up'?'up':dir==='down'?'down':'flat'}">${esc(pct)}</span></h3>
+   ${noPrice?'':`<section class="sec"><h3 class="lhead h-l">${esc(sessionLabel(ls,s.market||stockOf(mine[cur])?.market||'KR'))} 왜 ${VERB[dir]} <span class="pct ${dir==='up'?'up':dir==='down'?'down':'flat'}">${esc(pct)}</span></h3>
     ${Array.isArray(s.reasons)&&s.reasons.length?reasonCard(s.reasons,s.day):day.length?dayCard(day,s,!want,htitle):`<p class="none">왜 ${VN[dir]} 이유를 말하는 소식이 없어요</p>`}</section>`}
-   <section class="sec"><h3 class="lhead">오늘은 어떻게 될까?<span class="asof">${esc(asofLabel(s.asof))}</span></h3>
+   <section class="sec"><h3 class="lhead h-l">오늘은 어떻게 될까?<span class="asof">${esc(asofLabel(s.asof))}</span></h3>
     ${freshList(fresh.filter(x=>x.tag!=='unk'),'<p class="empty">장이 끝난 뒤 새로 나온 소식이 없어요</p>',s)}</section>
   </div>`;
 }
