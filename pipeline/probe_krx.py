@@ -4,7 +4,7 @@ bas = sys.argv[1]
 now = dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).strftime("%Y-%m-%d %H:%M:%S KST")
 key = os.environ.get("KRX_API_KEY", "")
 print("호출 시각", now, "| basDd", bas, "| 키 있음" if key else "| 키 없음")
-WANT = ["KB금융", "삼성전자", "SK하이닉스"]
+WANT = ["삼성전자", "SK하이닉스", "현대차", "삼성전기", "두산에너빌리티", "NAVER"]
 for api in ("stk_bydd_trd", "ksq_bydd_trd"):
     u = f"https://data-dbg.krx.co.kr/svc/apis/sto/{api}?basDd={bas}"
     try:
@@ -21,4 +21,4 @@ for api in ("stk_bydd_trd", "ksq_bydd_trd"):
     print(api, "HTTP", code, "행 수", len(rows), "| 칸:", list(rows[0].keys()) if rows else [])
     for x in rows:
         if x.get("ISU_NM") in WANT:
-            print("  ", x.get("BAS_DD"), x["ISU_NM"], "종가", x.get("TDD_CLSPRC"), "대비", x.get("CMPPREVDD_PRC"), "등락률", x.get("FLUC_RT"))
+            print("ROW", json.dumps({k: x.get(k) for k in ("BAS_DD", "ISU_CD", "ISU_NM", "TDD_CLSPRC", "CMPPREVDD_PRC", "FLUC_RT")}, ensure_ascii=False))
