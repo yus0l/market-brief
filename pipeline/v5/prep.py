@@ -6,7 +6,7 @@ sys.path.insert(0, os.path.dirname(__file__)); import window
 CFG = json.load(open(os.path.join(os.path.dirname(__file__), "../../config/v5/stocks.json"), encoding="utf-8"))
 col = json.load(open(sys.argv[1], encoding="utf-8")); out = sys.argv[2]; os.makedirs(f"{out}/in", exist_ok=True)
 mk = col["market"]; W = {k: dt.datetime.fromisoformat(v) for k, v in col["window"].items() if k != "date"}
-end = dt.datetime.fromisoformat(col["collected"])
+end = min(dt.datetime.fromisoformat(col["collected"]), W["end"])   # 늦게 돌아도 받기 마감은 그날 마감(한국 07:00) 고정 (08-정리규칙 1장 · 12/3 검수)
 close = W["close"]
 if mk == "KR" and col["prices"].get("basDd"):   # 마지막 장 = KRX 값 날짜 15:30
     b = col["prices"]["basDd"]; close = dt.datetime(int(b[:4]), int(b[4:6]), int(b[6:]), 15, 30, tzinfo=window.KST)
