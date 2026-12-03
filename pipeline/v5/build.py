@@ -11,7 +11,7 @@ mk = col["market"]; asof = col["window"]["end"]; idx = []; stats = {}; addstats 
 new = lambda L: sorted(L, key=lambda i: i["first"], reverse=True)
 def one(code, pool):
     j = json.load(open(f"{D}/judge/{code}.json", encoding="utf-8")); s = pool["stock"]; A = {a["id"]: a for a in pool["articles"]}
-    used, items, skip, mixed, moved, span, wraps, usmove = set(), {"fresh": [], "day": []}, [], 0, 0, [], [], []
+    used, items, skip, mixed, moved, span, wraps, usmove, rskip = set(), {"fresh": [], "day": []}, [], 0, 0, [], [], [], []
     close = datetime.fromisoformat(pool["close"]); T = lambda a: datetime.fromisoformat(a["time"])
     # 추가 회차 (00-방향 3-5-5 · 12/3): add/{r}/judge의 새 카드는 id {code}-a{r}-{순번}, attach는 기존 카드 sources 뒤에만 붙임
     entries = [(str(n), x) for n, x in enumerate(j["news"], 1)]; attach = []
@@ -62,6 +62,17 @@ def one(code, pool):
     out = {"code": code, "name": s["name"], "market": mk, "sector": s["sector"], "asof": asof, "lastSession": ls,
            "fresh": fresh, "day": day, "cut": len(A) - len(used & set(A))}
     if j.get("cutWhat"): out["cutWhat"] = j["cutWhat"]
+    # "어제 왜…?" 이유 문장 (00-방향 3-32·3-32-1 · 12/3): AI가 judge news 번호로 근거를 댐 → 코드가 day 카드 id로 바꾸고 3-21 방향 거르기, 원인(cause) 문장 먼저, 최대 5개
+    want = {"up": "good", "down": "bad"}.get(ls["dir"] if ls else "flat"); dayids = {i["id"]: i for i in day}; rs = []
+    word = {"up": "올랐", "down": "내렸"}.get(ls["dir"] if ls else "flat")
+    for x in j.get("reasons") or []:
+        ids = [f"{code}-{k}" for k in x.get("news", []) if f"{code}-{k}" in dayids and (want is None or dayids[f"{code}-{k}"]["tag"] == want)]
+        t = (x.get("text") or "").strip(); cause = bool(x.get("cause"))
+        if not ids or not t: rskip.append(f"근거:{t[:15]}"); continue
+        if cause and word and word not in t: rskip.append(f"방향:{t[:15]}"); continue   # 원인 문장 방향이 그날 등락과 다르면 뺌
+        rs.append({"text": t, "cause": cause, "cards": ids})
+    rs = ([x for x in rs if x["cause"]] + [x for x in rs if not x["cause"]])[:5]
+    out["reasons"] = [dict(n=k, **x) for k, x in enumerate(rs, 1)]
     json.dump(out, open(f"{OUT}/{code}.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     us = {i for i, a in A.items() if a["src"] == "미국"}
     r = {"articles": len(A), "cut": out["cut"], "fresh": len(fresh), "day": len(day), "mixed": mixed,
@@ -74,6 +85,8 @@ def one(code, pool):
     if span: r["span"] = span   # 마감 앞뒤 기사를 묶은 카드 id (검사 목록)
     if wraps: r["wrap"] = wraps
     if usmove: r["usmove"] = usmove
+    r["reasons"] = len(out["reasons"])
+    if rskip: r["reasonsSkipped"] = rskip
     if skip: r["skipped"] = skip; print("  뺀 소식", code, skip)
     return r
 for code, pool in pools.items():

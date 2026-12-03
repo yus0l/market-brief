@@ -11,6 +11,10 @@ close = W["close"]
 if mk == "KR" and col["prices"].get("basDd"):   # 마지막 장 = KRX 값 날짜 15:30
     b = col["prices"]["basDd"]; close = dt.datetime(int(b[:4]), int(b[4:6]), int(b[6:]), 15, 30, tzinfo=window.KST)
 pool = {}
+def mv(code):   # 마지막 장 등락 (3-32 이유 문장 방향용)
+    r = col.get("prices", {}).get("rows", {}).get(code)
+    if not r: return ""
+    f = float(r["FLUC_RT"]); return f" · 마지막 장 등락 {f:+.2f}% ({'올랐음' if f > 0 else '내렸음' if f < 0 else '그대로'})"
 for s in CFG[mk]:
     st = col["stocks"][s["code"]]; arts, seen = [], set()
     lists = [("종목", st["articles"])] + [("업종" if re.search(r"[가-힣]", x["query"]) else "미국", x["articles"]) for x in col["sectors"].get(s["sector"], [])]
@@ -26,7 +30,7 @@ for s in CFG[mk]:
     for i, a in enumerate(arts, 1): a["id"] = i
     pool[s["code"]] = {"stock": s, "market": mk, "close": close.isoformat(), "articles": arts}
     with open(f"{out}/in/{s['code']}.txt", "w", encoding="utf-8") as f:
-        f.write(f"# {s['name']} ({s['sector']}) {mk} · 받은 범위 {W['start']:%m/%d %H:%M}~{end:%m/%d %H:%M} · 마지막 장 마감 {close:%m/%d %H:%M} (한국 시간)\n")
+        f.write(f"# {s['name']} ({s['sector']}) {mk} · 받은 범위 {W['start']:%m/%d %H:%M}~{end:%m/%d %H:%M} · 마지막 장 마감 {close:%m/%d %H:%M} (한국 시간){mv(s['code'])}\n")
         f.write("# 번호|시각(한국)|종류(종목·업종·미국·시황·공시)|매체|제목\n")
         for a in arts: f.write(f"{a['id']}|{a['time'][5:16].replace('T', ' ')}|{a['src']}|{a['outlet']}|{a['title']}\n")
     print(s["code"], s["name"], {k: sum(a["src"] == k for a in arts) for k in ("종목", "업종", "미국", "공시")})
