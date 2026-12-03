@@ -528,7 +528,7 @@ function josaWa(name){
 function jumpSec(){
   if(!JUMP_ON)return '';
   const now=curCode(),has=c=>c!==now&&stockOf(c);
-  let title='다른 종목 소식도 확인해 보세요',codes=mine.filter(has); /* 즐겨찾기에서 지금 종목 뺌(즐겨찾기 밖 종목을 보면 즐겨찾기 전부) */
+  let title='이어서 다른 종목도 볼까요?', /* 00-방향 3-36 (12/3 사용자) */codes=mine.filter(has); /* 즐겨찾기에서 지금 종목 뺌(즐겨찾기 밖 종목을 보면 즐겨찾기 전부) */
   if(IA_LIST&&!codes.length){ /* 12/3 사용자: 즐겨찾기 칩 0개면 관련 종목, 그것도 0개면 지금 종목 뺀 전체 */
     const rel=(RELATED[now]||[]).filter(has);
     if(rel.length){const n=stockOf(now)?.name||now;title=`${n}${josaWa(n)} 관련 있는 종목`;codes=rel;}
@@ -699,7 +699,7 @@ async function show(){
   document.body.classList.remove('ialist');document.getElementById('foot').hidden=false;
   if(IA_LIST&&!viewCode){showList();return;} /* I-6: 보는 종목이 없으면 목록 */
   if(!mine.length&&!EMPTY_SCREEN&&!IA_LIST){showAdd();return;} /* 3-18: 0개면 언제나 종목 추가 화면 */
-  if(!mine.length){ /* ① 종목 없음 (꺼 둠, EMPTY_SCREEN) */
+  if(!mine.length&&!IA_LIST){ /* ① 종목 없음 (꺼 둠, EMPTY_SCREEN). ia는 즐겨찾기 0개여도 종목을 봄 */
     view.innerHTML=center('가진 종목을 추가해 보세요','매일 장이 열리기 1시간 전에<br>내 종목 소식을 호재·악재로 정리해 드려요.','<button class="btn" data-act="add">+ 종목 추가</button>');
     return;
   }
