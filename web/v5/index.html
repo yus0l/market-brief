@@ -127,10 +127,17 @@ details.arts[open] .chev{transform:rotate(90deg)}
 .foot{font-size:13px;color:var(--sub);padding:4px 20px calc(22px + env(safe-area-inset-bottom,0px))}
 /* 상태 화면 — 02-UX-시안/상태화면-5개.html */
 /* ② 종목 추가: 네비게이션 바 + 아래 고정 "완료" (09-컴포넌트 4·5) */
-.nav{position:relative;height:44px;display:flex;align-items:center;justify-content:center;background:var(--bg)}
-.nav .back{position:absolute;left:8px;top:0;width:44px;height:44px;display:flex;align-items:center;justify-content:center;border:0;background:none;padding:0;color:#000;cursor:pointer} /* 뒤로 (09-컴포넌트 4) */
-.nav .back svg{width:24px;height:24px}
-.nav h1{margin:0;font:600 17px/1.2 var(--font);color:var(--ink)}
+/* 09-컴포넌트 16 네비게이션 (종목 편집·소식 화면 같이 씀): 높이 54 = 안쪽 줄 40(위쪽 정렬) + 아래 14. 노치 위는 따로 흰색
+   왼쪽: 뒤로 있으면 0, 없으면 제목이 24에서 시작 / 오른쪽: 아이콘 버튼 있으면 12, 없으면 24(제가 정함) */
+.nav{position:sticky;top:0;z-index:5;box-sizing:content-box;height:40px;padding:env(safe-area-inset-top,0px) 24px 14px 24px;display:flex;align-items:flex-start;background:#FFF}
+.nav.has-back{padding-left:0}
+.nav.has-right{padding-right:12px}
+.nav .back,.nav .nbtn{flex:none;width:40px;height:40px;display:flex;align-items:center;justify-content:center;border:0;background:none;padding:0;color:#000;cursor:pointer}
+.nav .back{margin-right:20px} /* 뒤로 ↔ 제목 20 */
+.nav .back svg,.nav .nbtn svg{width:24px;height:24px}
+.nav .ntl{flex:1;min-width:0;height:40px;display:flex;align-items:center;justify-content:flex-start}
+.nav h1{margin:0;min-width:0;font:600 17px/125.2% var(--font);color:#000;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nav .nright{flex:none;display:flex;gap:8px;margin-left:20px} /* 오른쪽 아이콘 버튼 최대 2개, 사이 8, 제목과 20 */
 .add .top{padding-top:24px} /* 네비 바 아래 → "내 종목" 헤더 24px (09-컴포넌트 4) */
 .cta-bar{position:fixed;left:0;right:0;bottom:0;max-width:480px;margin:0 auto;padding:8px calc(16px + env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) calc(16px + env(safe-area-inset-left,0px));background:var(--bg)}
 .cta{display:block;width:100%;height:52px;border:0;border-radius:12px;background:#000;color:#FFF;font:600 17px var(--font);cursor:pointer;transition:background-color .15s}
@@ -146,13 +153,10 @@ body.adding .top{border-bottom:0} /* 종목 추가 화면: 테두리·구분선 
 body.adding .app{padding-top:0}
 /* 09-컴포넌트 15: 소식 화면 네비 — 맨 위 고정, 44, 흰 바탕, 보더 없음, 노치 위도 흰색. 좌우 버튼 없음 */
 body.snav .app{padding-top:0}
-.snav{position:sticky;top:0;z-index:5;box-sizing:content-box;height:44px;padding-top:env(safe-area-inset-top,0px);background:#FFF}
-.ntitle{display:inline-flex;align-items:center;gap:4px;max-width:calc(100% - 48px);height:44px;border:0;background:none;padding:0;font:600 17px/1.2 var(--font);color:#000;cursor:pointer;opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s}
+.ntitle{display:inline-flex;align-items:center;gap:4px;max-width:100%;height:40px;border:0;background:none;padding:0;font:600 17px/125.2% var(--font);color:#000;cursor:pointer;opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s}
 .ntitle span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ntitle svg{flex:none;width:16px;height:16px;color:var(--sub)}
 .ntitle.on{opacity:1;visibility:visible}
 @media (prefers-reduced-motion:reduce){.ntitle{transition:none}}
-body.adding .nav{position:sticky;top:0;z-index:5;box-sizing:content-box;height:44px;padding-top:env(safe-area-inset-top,0px);background:var(--bg)}
 body.adding .app{padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))} /* 목록 끝·안내 줄이 버튼에 안 가리게 */
 .center{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:10px;padding:80px 20px;min-height:50vh}
 .center b{font-size:17px}
@@ -450,6 +454,11 @@ function closeSheet(now){
   if(!now)btn?.focus({preventScroll:true});
 }
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sheetEl)closeSheet();});
+/* 09-컴포넌트 16: 네비게이션 하나. back: 뒤로 버튼(data-act="back") / title 또는 titleHtml / right: [{act,label,svg}] 최대 2개 */
+function navBar({back=false,title='',titleHtml='',right=[],cls=''}={}){
+  const r=right.slice(0,2);
+  return `<div class="nav${back?' has-back':''}${r.length?' has-right':''}${cls?' '+cls:''}">${back?`<button class="back" data-act="back" aria-label="뒤로"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 4.5 L12 12 L20.5 19.5"/></svg></button>`:''}<div class="ntl">${titleHtml||(title?`<h1>${esc(title)}</h1>`:'')}</div>${r.length?`<div class="nright">${r.map(b=>`<button class="nbtn" data-act="${esc(b.act)}" aria-label="${esc(b.label)}">${b.svg}</button>`).join('')}</div>`:''}</div>`;
+}
 /* 09-컴포넌트 15: 소식 화면 네비. 큰 이름이 네비 밑으로 가려지면 네비 가운데에 이름이 나타남 (페이드·누르기는 기획 초안) */
 let nameObs=null;
 function watchName(){
@@ -475,7 +484,7 @@ async function show(){
   const chips=mine.map((c,i)=>`<button class="chip${IMG_CHIP?' has-img':''}" aria-pressed="${i===cur}" data-i="${i}">${IMG_CHIP?chipFace(stockOf(c)?.name||c):chipText(stockOf(c)?.name||c)}</button>`).join('')
    +'<button class="chip icon" data-act="add" aria-label="종목 추가"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10 3v14M3 10h14"/></svg></button>';
   view.innerHTML=PICKER==='sheet'
-    ?`<div class="nav snav"><button class="ntitle" id="ntitle" data-act="sheet" aria-haspopup="dialog" tabindex="-1" aria-hidden="true"><span>${esc(stockOf(mine[cur])?.name||mine[cur])}</span><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M5.5 8l4.5 4.5L14.5 8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><div class="top mine picker"><button class="pname" id="pname" data-act="sheet" aria-haspopup="dialog" aria-expanded="false"><span>${esc(stockOf(mine[cur])?.name||mine[cur])}</span><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M5.5 8l4.5 4.5L14.5 8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><div id="body"></div>`
+    ?`${navBar({titleHtml:`<button class="ntitle" id="ntitle" data-act="sheet" aria-haspopup="dialog" tabindex="-1" aria-hidden="true"><span>${esc(stockOf(mine[cur])?.name||mine[cur])}</span></button>`,cls:'snav'})}<div class="top mine picker"><button class="pname" id="pname" data-act="sheet" aria-haspopup="dialog" aria-expanded="false"><span>${esc(stockOf(mine[cur])?.name||mine[cur])}</span><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M5.5 8l4.5 4.5L14.5 8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><div id="body"></div>`
     :`<div class="top mine"><div class="chips">${chips}</div></div><div id="body"></div>`;
   document.body.classList.toggle('snav',PICKER==='sheet');watchName();
   const body=document.getElementById('body'),code=mine[cur],st=stockOf(code);
@@ -507,7 +516,7 @@ function showAdd(){
   pick=[...mine];addStart=setKey(pick); /* 임시 고름 = 열 때의 내 종목에서 시작 (저장은 "완료" 때만) */
   const first=!mine.length; /* 저장된 종목 0개: 나갈 곳 없음 → 뒤로 숨김, 뒤로 가기 기록 안 넣음 (3-18) */
   if(!first&&history.state?.v5!=='add')history.pushState({v5:'add'},''); /* 브라우저 뒤로 = 바뀐 것 버림 */
-  view.innerHTML=`<div class="add"><div class="nav">${first?'':`<button class="back" data-act="back" aria-label="뒤로"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`}<h1>${PICKER==='sheet'?'종목 편집':'종목 추가'}</h1></div><div class="top">
+  view.innerHTML=`<div class="add">${navBar({back:!first,title:PICKER==='sheet'?'종목 편집':'종목 추가'})}<div class="top">
    <h2 class="pick-h">내 종목</h2>
    <div class="chips picked" id="picked"></div>
    <div class="sbox"><svg class="sicon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="5.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M13 13l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><input class="search" id="q" type="search" placeholder="종목 이름" aria-label="종목 이름으로 찾기" autocomplete="off"></div></div>
