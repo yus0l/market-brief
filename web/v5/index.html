@@ -132,7 +132,7 @@ details.arts[open] .chev{transform:rotate(90deg)}
 .card.fcard{padding:0} /* 3-31: 행이 상하 24·좌우 24를 직접 가짐, 접힌 "그 밖의 소식" 줄 44 */
 /* 3-32 이유 문장 행: 좌우 24, 위아래 12, 아이콘·배지 없음. 번호는 문장과 같은 글꼴, 문장 줄은 번호 뒤에 들여 맞춤 */
 /* 09-컴포넌트 19: 등락 이유 행 = 리스트 행(12) 그대로(좌우·위아래 24, 최소 64), 아이콘 자리에 번호, 배지·화살표 없음. 카드 위아래 0 */
-.card.rcard{padding:10px 0} /* 카드 위아래 10 → 행(위아래 large 20) (12/3 사용자) */
+.card.rcard{padding:10px 0} /* 카드 위아래 10 → 행(위아래 large 16) (12/3 사용자) */
 .rbtn{width:100%;border:0;background:none;font:inherit;text-align:left;color:inherit;text-decoration:none;cursor:pointer}
 .ltr{flex:none;align-self:center;box-sizing:border-box;width:40px;height:24px;padding-left:16px;margin-left:-16px;display:flex;align-items:center;justify-content:flex-end;color:#3C3C4399} /* trailing 40×24, 왼쪽 16이 간격(행 gap 16 대신), 색·선은 기획 초안 */
 .ltr svg{width:24px;height:24px}
@@ -141,7 +141,7 @@ details.arts[open] .chev{transform:rotate(90deg)}
 .pbadge{flex:none;margin-right:-10px} /* 배지 → 글자 6 (행 gap 16 − 10) */
 .day1 .drows+*{margin-top:16px} /* 목록 → 출처 줄 16 */
 .frow>.fsum.p-m{padding-top:12px;padding-bottom:12px}
-.frow>.fsum.p-l{padding-top:20px;padding-bottom:20px}
+.frow>.fsum.p-l{padding-top:16px;padding-bottom:16px} /* large 16 (12/3 사용자, 20에서 바뀜) */
 .fh.w6{font-weight:600} /* 제목 굵기 옵션 600 — 등락 이유 행 (시험, 12/3 사용자) */
 .ft.l1 .fh,.ft.l1 .fs{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} /* lines:1 — 출처 시트 기사 행 (12/3 사용자) */
 .kicon.rn{font:600 17px/1 var(--font);color:#3C3C4399} /* 번호 상자: 종류 아이콘과 같은 36×36·r12·바탕, 숫자만 가운데 (크기·굵기 기획 초안, 12/3 사용자) */
@@ -355,9 +355,9 @@ const KIND_ICON={
 const kindIcon=k=>`<span class="kicon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${KIND_ICON[Object.hasOwn(KIND_ICON,k)?k:'other']}</svg></span>`;
 /* 09-컴포넌트 12-2 리스트 행: 옵션 on/off 컴포넌트 ("없애줘" = 옵션 off). 좌우·위아래 24, 최소 64
    lead: {icon:topic} 종류 아이콘 | {num:n} 번호 | 없음, size: 'medium'(36, 기본) | 'small'(30) · sub: 둘째 줄 html('' = off) · badge: tag(없으면 off) · trailing: 오른쪽 화살표 영역 40×24
-   weight: 제목 굵기 500(기본) | 600 · preBadge: 글자 앞 배지(12-1 보합 날) · 최소 높이: 둘째 줄 on 64 / off 44 · el: 'button' | 'a' | 'div'(누를 수 없음) · pad: 'small' 8 | 'medium' 12 | 'large' 20 | 'xlarge' 24(기본) · lines: 0 = 줄바꿈(기본) | 1 = 제목·둘째 줄 모두 1줄 말줄임 … · 순서: lead → 글자 → badge → trailing */
+   weight: 제목 굵기 500(기본) | 600 · preBadge: 글자 앞 배지(12-1 보합 날) · 최소 높이: 둘째 줄 on 64 / off 44 · el: 'button' | 'a' | 'div'(누를 수 없음) · pad: 'small' 8 | 'medium' 12 | 'large' 16 | 'xlarge' 24(기본) · lines: 0 = 줄바꿈(기본) | 1 = 제목·둘째 줄 모두 1줄 말줄임 … · 순서: lead → 글자 → badge → trailing */
 const TRAIL='<span class="ltr" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span>';
-const PADC={small:' p-s',medium:' p-m',large:' p-l',xlarge:''}; /* 위아래 패딩: small 8 · medium 12 · large 20 · xlarge 24(기본) */
+const PADC={small:' p-s',medium:' p-m',large:' p-l',xlarge:''}; /* 위아래 패딩: small 8 · medium 12 · large 16 · xlarge 24(기본) */
 function listRow({lead=null,title='',sub='',badge=null,trailing=false,el='div',attrs='',lines=0,pad='xlarge',preBadge=null,weight=500}={}){
   const LI=lead?.num!=null?`<span class="kicon rn">${esc(lead.num)}</span>`:lead&&'icon' in lead?kindIcon(lead.icon):'';
   const L=LI?`<span class="lead${lead.size==='small'?' sm':''}">${LI}</span>`:'';
