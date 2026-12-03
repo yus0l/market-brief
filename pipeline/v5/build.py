@@ -6,7 +6,7 @@ from datetime import datetime, timedelta
 import re
 ICONS = set(json.load(open(os.path.join(os.path.dirname(__file__), "../../config/v5/icons.json"), encoding="utf-8"))["icons"])
 HANJA = {"美": "미국", "中": "중국", "韓": "한국", "日": "일본", "北": "북한", "英": "영국", "獨": "독일", "佛": "프랑스", "印": "인도",
-         "車": "자동차", "對": "대", "株": "주식", "銀": "은행", "社": "회사"}   # 제목 한자 풀기 (00-방향 3-34 · 12/3 사용자) — 표에 없는 한자는 hanjaLeft로 보고
+         "車": "자동차", "對": "대", "株": "주식", "銀": "은행", "社": "회사", "野": "야당", "與": "여당", "證": "증권"}   # 제목 한자 풀기 (00-방향 3-34 · 12/3 사용자) — 표에 없는 한자는 hanjaLeft로 보고
 HJ = re.compile(r"[\u3400-\u9fff\uf900-\ufaff]")
 def hj(t): return re.sub("|".join(HANJA), lambda m: HANJA[m.group()], t)
 CAUSAL = re.compile(r"때문|덕분|영향으로|영향에|영향을 받|[해어아워]서 (\S+ ){0,2}(올랐|내렸)")
