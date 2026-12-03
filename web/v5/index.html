@@ -202,7 +202,7 @@ body.ialist .app{padding-top:0} /* safe-area는 네비 위에 (12/3 사용자) *
 .flat-list .card.mhd{padding:0 0 10px} /* 카드 아래만 10 (12/3 사용자). 접힘: 헤더 아래 8 + 10 / 펼침: 헤더 아래 8 → 행(16) → 10 */
 .mhd>summary{display:flex;align-items:center;gap:8px;padding:24px 24px 8px;font:600 17px/1.25 var(--font);color:#000;list-style:none;cursor:pointer}
 .mhd>summary::-webkit-details-marker{display:none}
-.sec h3.has-sub,.mhd>summary.has-sub{flex-wrap:wrap;row-gap:0} /* 타이틀 줄 ↔ 보조설명 간격 0 */
+.sec h3.has-sub,.mhd>summary.has-sub{flex-wrap:wrap;row-gap:2px} /* 타이틀 줄 ↔ 보조설명 간격 2, 모든 사이즈 (12/3 사용자) */
 .hsub{flex:0 0 100%;font:400 13px/1.35 var(--font);color:#3C3C4399} /* secondary, trailing default와 같음 (12/3 사용자) */ /* 보조설명 medium (타이틀 large·medium) */
 .lhead.h-s .hsub{font-size:12px} /* small */
 .lhead.h-xs .hsub{display:none} /* xsmall → 자동 off */
