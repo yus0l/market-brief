@@ -4,6 +4,7 @@
 import glob, json, os, sys
 from datetime import datetime, timedelta
 import re
+ICONS = set(json.load(open(os.path.join(os.path.dirname(__file__), "../../config/v5/icons.json"), encoding="utf-8"))["icons"])
 CAUSAL = re.compile(r"때문|덕분|영향으로|영향에|영향을 받|[해어아워]서 (\S+ ){0,2}(올랐|내렸)")
 from collections import Counter
 TOPICS = ("earnings", "contract", "mna", "policy", "lawsuit", "analyst", "product", "industry", "overseas", "other")   # 소식 종류 아이콘 (3-28 · 09-컴포넌트 14 · 12/3)
@@ -46,6 +47,7 @@ def one(code, pool):
               "first": arts[0]["time"], "title": x["title"].strip(), "why": x["why"].strip(),
               "sources": [{"outlet": a["outlet"], "title": a["title"], "url": a["url"], "time": a["time"]} for a in arts] + x.get("rule_sources", [])}
         if any(a["src"] == "미국" for a in arts): it["origin"] = "us"   # 미국 배지 (I-2 · 12/3): 영어 기사가 하나라도 근거면
+        if x.get("icon") in ICONS: it["icon"] = x["icon"]   # 목록 밖·빈 값은 버림 → 화면은 topic 아이콘 (3-28-1)
         it["topic"] = "overseas" if it.get("origin") == "us" else x.get("topic") if x.get("topic") in TOPICS else "other"   # 빠지거나 틀리면 other, 미국 근거면 overseas
         if x.get("usmove") and imp == "big": usmove.append(it["id"])   # 미국 ±2% 규칙(I-1-4)으로 big — 2주 검증에 따로 표시
         if slot == "day": it["top"] = bool(x.get("top"))
@@ -84,6 +86,7 @@ def one(code, pool):
     us = {i for i, a in A.items() if a["src"] == "미국"}
     r = {"articles": len(A), "cut": out["cut"], "fresh": len(fresh), "day": len(day), "mixed": mixed,
          "topic": dict(Counter(i["topic"] for i in fresh + day)),
+         "icon": dict(Counter(i.get("icon", "") for i in fresh + day)),   # "" = 빈 icon 수
          "brief": sum(any(A[x]["src"] == "시황" for x in n.get("ids", []) if x in A) for n in allnews if not n.get("mixed")),   # 시황 기사로 만든·묶인 카드 (4-1-3)
          "us": {"got": len(us), "cut": len(us - used), "cards": sum(any(a["src"] == "미국" for a in [A[x] for x in n.get("ids", []) if x in A]) for n in allnews if not n.get("mixed"))}}
     cw = {k: v for k, v in (j.get("cutWhy") or {}).items() if v not in ("다른 업종", "의견·추천·모음", "주가와 상관없음")}

@@ -79,6 +79,9 @@
 - **미국** 기사가 근거인 소식은 내용이 실적이어도 `overseas`(코드도 그렇게 맞춤). 빠지거나 목록에 없는 값이면 코드가 `other`로 바꾼다.
 - ④-2 big 목록과 같은 갈래다(실적→earnings, 수주·계약→contract, 인수합병→mna, 규제·승인→policy, 소송→lawsuit).
 
+**④-4 아이콘** (`icon`, 00-방향 3-28-1 · 12/3 사용자) — 카드 제목에 가장 맞는 아이콘 **하나**를 아래 목록(config/v5/icons.json과 같음)에서 고른다. 기준은 제목의 **"무엇"**이 먼저다(예: "중국 전기차 가격 공세" → `car-front`, "11월 반도체 수출 사상 최대" → `cpu`). 맞는 게 없으면 `icon`을 빼라(화면은 topic 아이콘). 목록 밖 이름은 코드가 버린다. `topic`도 그대로 쓴다.
+`chart-column` 실적·매출 / `trending-up` 상승·호조 / `trending-down` 하락·부진 / `chart-line` 지수·추이 / `coins` 배당·현금 / `banknote` 투자금·자금 / `receipt` 세금·관세 / `percent` 금리·비율 / `dollar-sign` 달러·환율 / `piggy-bank` 자사주·주주환원 / `handshake` 계약·협력 / `signature` 체결·서명 / `merge` 인수합병 / `building` 회사·본사 / `briefcase` 경영·인사 / `users` 조직·인력 / `user-minus` 감원·구조조정 / `crown` 지배구조·오너 / `award` 수상·선정 / `target` 목표 주가 / `landmark` 정부·국회 / `scale` 규제·소송 / `gavel` 판결·제재 / `flag` 국가·통상 / `ban` 금지·제재 / `shield-check` 승인·인증 / `cpu` 반도체·칩 / `memory-stick` 메모리(D램·낸드) / `server` 데이터센터·서버 / `bot` AI / `smartphone` 스마트폰 / `tv` TV·가전 / `laptop` PC / `camera` 카메라 모듈 / `battery-charging` 배터리·2차전지 / `car-front` 자동차 / `truck` 상용차·물류 / `ship` 조선·해운 / `plane` 항공 / `rocket` 우주·방산 / `train-front` 철도 / `factory` 공장·생산 / `warehouse` 증설·설비 / `radiation` 원전 / `zap` 전력·전기 / `cable` 전선·송전 / `flame` 가스·발전 / `fuel` 정유·석유 / `wind` 풍력 / `sun` 태양광 / `shopping-cart` 쇼핑·커머스 / `store` 유통·매장 / `gamepad-2` 게임 / `film` 콘텐츠·웹툰 / `radio-tower` 통신 / `pill` 제약 / `dna` 바이오 / `hospital` 병원·헬스케어 / `wheat` 식품·농산물 / `construction` 건설 / `pickaxe` 원자재·광물 / `package` 제품·출시 / `globe` 해외·세계 / `earth` 글로벌 공급망 / `activity` 시장 변동 / `gauge` 지표·심리 / `calendar` 일정·예정 / `newspaper` 기타 소식 / `megaphone` 발표·공시 / `triangle-exclamation-point` 경고·리스크
+
 **⑤ 주가 이유** (`top`, 장 중 칸 카드만) — 기사가 "○○ 때문에 올랐다/내렸다"(비슷한 뜻 포함)라고 쓴 소식이면 `true`.
 
 **⑥ 문장** — AI가 쓰는 건 제목(`title`)과 해설(`why`)뿐. 카드 = 배지 · 제목 · 해설 · 출처 · 시각 (00-용어 0장).
@@ -102,7 +105,7 @@
 ## 3. judge/{코드}.json 모양
 ```json
 {"news": [
-  {"ids": [3, 7, 12], "wrap": true, "tag": "good", "kind": null, "impact": "big", "topic": "other", "top": true,
+  {"ids": [3, 7, 12], "wrap": true, "tag": "good", "kind": null, "impact": "big", "topic": "other", "icon": "cpu", "top": true,
    "title": "삼성전자, 12거래일 만에 장중 20만원 회복", "why": "미국 반도체 주가가 크게 오르자 삼성전자도 같이 올랐어요."},
   {"ids": [40], "tag": "unk", "kind": "plan", "impact": "small", "topic": "earnings", "title": "…", "why": "…요.", "rule_sources": []}
  ],
