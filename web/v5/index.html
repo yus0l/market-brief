@@ -144,7 +144,9 @@ details.arts[open] .chev{transform:rotate(90deg)}
 .frow>.fsum.nosub{min-height:44px} /* 둘째 줄 off면 최소 44 (12-1) */
 /* 00-방향 I-6 / 09-컴포넌트 22 메인 종목 목록 (수치 기획 초안) */
 body.ialist{background:#FFF}
-.ihead{margin:16px 24px 0;font:700 28px/1.25 var(--font);color:#000}
+body.ialist .app{padding-top:0} /* safe-area는 네비 위에 (12/3 사용자) */
+.nav.lnav{background:#FFF} /* 메인 목록 네비: 16장 틀, back off·제목 없음 */
+.ihead{margin:24px 24px 0;font:700 28px/1.25 var(--font);color:#000}
 .ibox{margin:16px 24px 0}
 .ialist .search{background:#F2F2F7}
 .ilist{padding-bottom:40px}
@@ -718,7 +720,7 @@ function renderList(){
 function showList(){
   document.body.classList.remove('snav','adding');document.body.classList.add('ialist');watchName();
   document.getElementById('foot').hidden=true;
-  view.innerHTML=`<div class="ilist"><h1 class="ihead">오늘은 어떤 종목 볼까요?</h1><div class="sbox ibox"><svg class="sicon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="5.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M13 13l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><input class="search" id="lq" type="search" placeholder="종목 이름 검색" aria-label="종목 이름 검색" autocomplete="off"></div><div id="lrows"></div></div>`;
+  view.innerHTML=`${navBar({cls:'lnav'})}<div class="ilist"><h1 class="ihead">오늘은 어떤 종목 볼까요?</h1><div class="sbox ibox"><svg class="sicon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="5.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M13 13l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><input class="search" id="lq" type="search" placeholder="종목 이름 검색" aria-label="종목 이름 검색" autocomplete="off"></div><div id="lrows"></div></div>`;
   const q=document.getElementById('lq');q.value=LQ;q.addEventListener('input',()=>{LQ=q.value;renderList();});
   renderList();
 }
