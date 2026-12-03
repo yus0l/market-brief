@@ -352,7 +352,7 @@ function card(x,s,mini,nw,bare,whole){ /* whole: 카드 전체를 누르면 출�
   ${srcBlock(src,srcText,x.first,whole?-1:si)}${mini?'</details>':'</div>'}`;
 }
 /* 00-방향 3-26 / 09-컴포넌트 12: "오늘은 어떻게 될까?" = 카드 하나 안에 행. 3-25(중립·해설 안 보임) 그대로 */
-const artList=src=>`<ul class="alist">${src.map(a=>{const u=safeUrl(a.url);return `<li>${u?`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(a.title)}</a>`:esc(a.title)} <span>· ${esc(a.outlet)}</span></li>`;}).join('')}</ul>`;
+const artList=src=>`<ul class="alist">${src.map(a=>{const u=safeUrl(a.url);return `<li>${u?`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(a.title)}</a>`:esc(a.title)} <span>· ${bdi(a.outlet)}</span></li>`;}).join('')}</ul>`;
 /* 00-방향 3-28 / 09-컴포넌트 14: 소식 종류 아이콘 ("오늘은 어떻게 될까?" 행만). 카드의 topic을 읽음(kind는 예정/전망). topic이 없거나 모르는 값이면 other(신문)
    아이콘: Lucide (lucide-static 1.86.0) — ISC License, Copyright (c) 2026 Lucide Icons and Contributors. https://lucide.dev */
 const KIND_ICON={
@@ -389,7 +389,7 @@ function frow(x,pad='xlarge'){ /* pad: 그 밖의 소식 카드 안 작은 소�
   const srcText=src.length?`${src[0].outlet}${outlets>1?` 외 ${outlets-1}곳`:''}`:'';
   const tt=timeTag(x.first);
   /* 오늘 칸: 아이콘·둘째 줄·badge on, trailing off. 3-33: 행을 누르면 출처 시트(제목 = 소식 제목). 기사가 없으면 누를 수 없는 행 */
-  return listRow({lead:{icon:x.topic,lucide:x.icon,size:'small'},pad,title:x.title,sub:srcText||tt?`${esc(srcText)}${srcText&&tt?SEP:''}${tt}`:'',badge:x.tag,
+  return listRow({lead:{icon:x.topic,lucide:x.icon,size:'small'},pad,title:x.title,sub:srcText||tt?`${srcHtml(srcText)}${srcText&&tt?SEP:''}${tt}`:'',badge:x.tag,
     el:src.length?'button':'div',attrs:src.length?`data-act="src" data-s="${regSrc(x.title,src.map(a=>({...a,time:a.time||x.first})))}" aria-haspopup="dialog"`:''});
 }
 function freshList(items,emptyHtml,s){
@@ -408,8 +408,11 @@ function freshList(items,emptyHtml,s){
 const SEP='<span aria-hidden="true">・</span>';
 /* 출처 줄 + 펼치는 기사 목록 (카드·장 중 카드 같이 씀) */
 /* 00-방향 3-33: 출처 줄 "{매체} 외 N곳・{시각}"(화살표 없음). 누르면 펼치지 않고 출처 시트(SRC[si]). si<0이면 누를 수 없는 줄 */
+/* 00-방향 3-37 화면 안전망: 매체 이름을 <bdi>로 감싸 아랍어 등 오른쪽→왼쪽 글자가 "· 1일 전"과 섞이지 않게. "외 N곳"은 밖 */
+const bdi=t=>t?`<bdi>${esc(t)}</bdi>`:'';
+const srcHtml=t=>{if(!t)return '';const m=/^([\s\S]*?)( 외 \d+곳)?$/.exec(t);return bdi(m[1])+esc(m[2]||'');};
 function srcBlock(src,srcText,first,si=-1){
-  const tt=timeTag(first),rel=relTime(first),line=`${esc(srcText)}${srcText&&tt?SEP:''}${tt}`;
+  const tt=timeTag(first),rel=relTime(first),line=`${srcHtml(srcText)}${srcText&&tt?SEP:''}${tt}`;
   if(!line)return '';
   return src.length&&si>=0?`<button class="srcbtn" data-act="src" data-s="${si}" data-src="${esc(srcText)}" aria-haspopup="dialog" aria-label="${esc(srcLabel(srcText,rel))}"><span class="sl">${line}</span></button>`:`<p class="srcline" data-src="${esc(srcText)}">${line}</p>`;
 }
@@ -439,7 +442,7 @@ function reasonCard(reasons,day){
     const n=Number.isFinite(+r.n)&&+r.n>0?+r.n:i+1;
     const si=all.length?regSrc(r.text,all):-1;
     /* 등락 이유: 번호·둘째 줄 on, badge·trailing off */
-    return listRow({lead:{num:n,size:'small'},pad:'large',weight:600,title:r.text,sub:srcText||tt?`${esc(srcText)}${srcText&&tt?SEP:''}${tt}`:'',
+    return listRow({lead:{num:n,size:'small'},pad:'large',weight:600,title:r.text,sub:srcText||tt?`${srcHtml(srcText)}${srcText&&tt?SEP:''}${tt}`:'',
       el:all.length?'button':'div',attrs:all.length?`data-act="src" data-s="${si}" aria-haspopup="dialog"`:''});
   }).join('');
   return `<div class="card rcard">${rows}</div>`;
@@ -591,7 +594,7 @@ function openSrcSheet(i,opener){
   const r=SRC[i];if(!r)return;
   /* 시트 기사 행: 둘째 줄·trailing on (12/3 사용자), 아이콘·badge off */
   const list=r.arts.map(a=>{const u=safeUrl(a.url),tt=timeTag(a.time);
-    return listRow({title:a.title,sub:`${esc(a.outlet)}${a.outlet&&tt?SEP:''}${tt}`,trailing:!!u,lines:1,pad:'medium',
+    return listRow({title:a.title,sub:`${bdi(a.outlet)}${a.outlet&&tt?SEP:''}${tt}`,trailing:!!u,lines:1,pad:'medium',
       el:u?'a':'div',attrs:u?`href="${esc(u)}" target="_blank" rel="noopener noreferrer"`:''});}).join('');
   if(makeSheet({cls:'rsheet',title:'출처',list,opener})) /* 출처 시트 타이틀은 모두 "출처" (12/3 사용자) */(sheetEl.querySelector('.sheet-list .rbtn')||sheetEl).focus?.({preventScroll:true});
 }
