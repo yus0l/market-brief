@@ -45,6 +45,8 @@ def one(code, pool):
     us = {i for i, a in A.items() if a["src"] == "미국"}
     r = {"articles": len(A), "cut": out["cut"], "fresh": len(fresh), "day": len(day), "mixed": mixed,
          "topic": dict(Counter(i["topic"] for i in fresh + day)), "us": {"got": len(us), "cut": len(us - used), "cards": sum(any(a["src"] == "미국" for a in [A[x] for x in n["ids"] if x in A]) for n in j["news"] if not n.get("mixed"))}}
+    cw = {k: v for k, v in (j.get("cutWhy") or {}).items() if v not in ("다른 업종", "의견·추천·모음", "주가와 상관없음")}
+    if cw: r["cutWhyOther"] = len(cw)   # 정한 세 이유 밖의 값 (검수용 · 12/3 기획)
     if skip: r["skipped"] = skip; print("  뺀 소식", code, skip)
     return r
 for code, pool in pools.items():
