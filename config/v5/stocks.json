@@ -17,5 +17,6 @@
   "EV · Autos": ["EV stocks OR electric vehicle stocks"],
   "Big tech": ["big tech stocks OR magnificent seven"]
  },
+ "brief_queries": ["\"마켓 브리핑\" OR \"어제장 오늘장\"", "뉴욕증시 마감", "필라델피아 반도체지수"],
  "block_outlets": ["네이버 프리미엄콘텐츠", "Naver Blog", "네이버 블로그", "네이버페이 머니스토리"]
 }

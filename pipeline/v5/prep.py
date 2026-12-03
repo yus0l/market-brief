@@ -14,6 +14,7 @@ pool = {}
 for s in CFG[mk]:
     st = col["stocks"][s["code"]]; arts, seen = [], set()
     lists = [("종목", st["articles"])] + [("업종" if re.search(r"[가-힣]", x["query"]) else "미국", x["articles"]) for x in col["sectors"].get(s["sector"], [])]
+    lists += [("시황", x["articles"]) for x in col.get("brief", [])]   # 시장 전체 시황 기사 (4-1-3 · 12/3)
     lists.append(("공시", [{"title": f'{f["form"]} {f["desc"] or ""}'.strip(), "outlet": "SEC EDGAR", "url": f["url"], "time": f["time"]} for f in st.get("filings") or []]))
     for src, lst in lists:
         for a in lst:
@@ -25,7 +26,7 @@ for s in CFG[mk]:
     pool[s["code"]] = {"stock": s, "market": mk, "close": close.isoformat(), "articles": arts}
     with open(f"{out}/in/{s['code']}.txt", "w", encoding="utf-8") as f:
         f.write(f"# {s['name']} ({s['sector']}) {mk} · 받은 범위 {W['start']:%m/%d %H:%M}~{end:%m/%d %H:%M} · 마지막 장 마감 {close:%m/%d %H:%M} (한국 시간)\n")
-        f.write("# 번호|시각(한국)|종류(종목·업종·미국·공시)|매체|제목\n")
+        f.write("# 번호|시각(한국)|종류(종목·업종·미국·시황·공시)|매체|제목\n")
         for a in arts: f.write(f"{a['id']}|{a['time'][5:16].replace('T', ' ')}|{a['src']}|{a['outlet']}|{a['title']}\n")
     print(s["code"], s["name"], {k: sum(a["src"] == k for a in arts) for k in ("종목", "업종", "미국", "공시")})
 json.dump(pool, open(f"{out}/pool.json", "w", encoding="utf-8"), ensure_ascii=False)

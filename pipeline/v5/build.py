@@ -2,31 +2,37 @@
 # 판단 파일이 없거나 틀리면 그 종목은 ready:false, 종목 파일 안 만듦 (지난 정리 안 보여 줌)
 # 사용: python3 pipeline/v5/build.py <날짜 폴더(collected.json·pool.json·judge/)> <출력 폴더>
 import json, os, sys
+from datetime import datetime
 from collections import Counter
 TOPICS = ("earnings", "contract", "mna", "policy", "lawsuit", "analyst", "product", "industry", "overseas", "other")   # 소식 종류 아이콘 (3-28 · 09-컴포넌트 14 · 12/3)
 D, OUT = sys.argv[1], sys.argv[2]; os.makedirs(OUT, exist_ok=True)
 col = json.load(open(f"{D}/collected.json", encoding="utf-8")); pools = json.load(open(f"{D}/pool.json", encoding="utf-8"))
-mk = col["market"]; asof = col["collected"][:19] + "+09:00"; idx = []; stats = {}
+mk = col["market"]; asof = col["window"]["end"]; idx = []; stats = {}   # 기준 시각 = 받기 마감 (정기 07:00 · 수동은 돌린 시각, 최대 15:30 · 3-5-4)
 new = lambda L: sorted(L, key=lambda i: i["first"], reverse=True)
 def one(code, pool):
     j = json.load(open(f"{D}/judge/{code}.json", encoding="utf-8")); s = pool["stock"]; A = {a["id"]: a for a in pool["articles"]}
-    used, items, skip, mixed = set(), {"fresh": [], "day": []}, [], 0
+    used, items, skip, mixed, moved, span = set(), {"fresh": [], "day": []}, [], 0, 0, []
+    close = datetime.fromisoformat(pool["close"]); T = lambda a: datetime.fromisoformat(a["time"])
     for n, x in enumerate(j["news"], 1):
         if x.get("kind") in ("null", "None", "", "none"): x["kind"] = None   # AI가 글자 "null"로 쓰는 실수
-        bad = ("칸·태그" if not (x.get("slot") in items and x.get("tag") in ("good", "bad", "unk") and x.get("kind") in (None, "plan", "forecast")) else
+        bad = ("태그" if not (x.get("tag") in ("good", "bad", "unk") and x.get("kind") in (None, "plan", "forecast")) else
                "기사 번호" if not (x.get("ids") and all(i in A for i in x["ids"])) else
                "제목·해설" if not ((x.get("title") or "").strip() and (x.get("why") or "").strip()) else None)
         if x.get("mixed"): mixed += 1; continue   # 증권사 전망이 엇갈리면 카드 안 만듦, 뺀 수만 셈 (I-5 수정 · 12/3)
         if bad: skip.append(f"{n}:{bad}"); continue   # 틀린 소식 하나만 뺌 (종목 전체 실패 X)
         arts = sorted((A[i] for i in x["ids"]), key=lambda a: a["time"]); used |= set(x["ids"])
+        # 칸은 코드가 정함 (00-방향 3-9-1 · 12/3 사용자): 첫 기사 ≤ 마지막 장 마감 = day, 뒤 = fresh. AI는 장 마감 정리 기사(wrap)일 때만 fresh → day
+        slot = "day" if T(arts[0]) <= close or x.get("wrap") else "fresh"
+        if x.get("slot") in items and x["slot"] != slot: moved += 1
+        if T(arts[0]) <= close < T(arts[-1]) and not x.get("wrap"): span.append(x.get("title", "")[:30])   # 마감 앞뒤 기사를 한 카드로 묶음 — 같은 사건인지 검수용
         imp = "big" if x.get("impact") == "big" and x["tag"] != "unk" else "small"   # 영향 크기 (I-1 · 12/3 기획): 빠지면 small, 중립은 언제나 small
-        it = {"id": f"{code}-{n}", "tag": x["tag"], "kind": x.get("kind"), "impact": imp, "sectorNews": all(a["src"] in ("업종", "미국") for a in arts),
+        it = {"id": f"{code}-{n}", "tag": x["tag"], "kind": x.get("kind"), "impact": imp, "sectorNews": all(a["src"] in ("업종", "미국", "시황") for a in arts),
               "first": arts[0]["time"], "title": x["title"].strip(), "why": x["why"].strip(),
               "sources": [{"outlet": a["outlet"], "title": a["title"], "url": a["url"], "time": a["time"]} for a in arts] + x.get("rule_sources", [])}
         if any(a["src"] == "미국" for a in arts): it["origin"] = "us"   # 미국 배지 (I-2 · 12/3): 영어 기사가 하나라도 근거면
         it["topic"] = "overseas" if it.get("origin") == "us" else x.get("topic") if x.get("topic") in TOPICS else "other"   # 빠지거나 틀리면 other, 미국 근거면 overseas
-        if x["slot"] == "day": it["top"] = bool(x.get("top"))
-        items[x["slot"]].append(it)
+        if slot == "day": it["top"] = bool(x.get("top"))
+        items[slot].append(it)
     ls = None
     r = col.get("prices", {}).get("rows", {}).get(code)
     if r:
@@ -44,9 +50,13 @@ def one(code, pool):
     json.dump(out, open(f"{OUT}/{code}.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     us = {i for i, a in A.items() if a["src"] == "미국"}
     r = {"articles": len(A), "cut": out["cut"], "fresh": len(fresh), "day": len(day), "mixed": mixed,
-         "topic": dict(Counter(i["topic"] for i in fresh + day)), "us": {"got": len(us), "cut": len(us - used), "cards": sum(any(a["src"] == "미국" for a in [A[x] for x in n["ids"] if x in A]) for n in j["news"] if not n.get("mixed"))}}
+         "topic": dict(Counter(i["topic"] for i in fresh + day)),
+         "brief": sum(any(A[x]["src"] == "시황" for x in n["ids"] if x in A) for n in j["news"] if not n.get("mixed")),   # 시황 기사로 만든·묶인 카드 (4-1-3)
+         "us": {"got": len(us), "cut": len(us - used), "cards": sum(any(a["src"] == "미국" for a in [A[x] for x in n["ids"] if x in A]) for n in j["news"] if not n.get("mixed"))}}
     cw = {k: v for k, v in (j.get("cutWhy") or {}).items() if v not in ("다른 업종", "의견·추천·모음", "주가와 상관없음")}
     if cw: r["cutWhyOther"] = len(cw)   # 정한 세 이유 밖의 값 (검수용 · 12/3 기획)
+    r["slotMoved"] = moved   # AI 칸과 코드 칸이 다른 카드 수
+    if span: r["span"] = len(span)   # 마감 앞뒤 기사를 묶은 카드 수
     if skip: r["skipped"] = skip; print("  뺀 소식", code, skip)
     return r
 for code, pool in pools.items():

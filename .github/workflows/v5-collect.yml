@@ -21,7 +21,7 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - run: python3 -u pipeline/v5/collect.py "$MK" collected.json
-        env: { KRX_API_KEY: "${{ secrets.KRX_API_KEY }}", SEC_USER_AGENT: "${{ secrets.SEC_USER_AGENT }}" }
+        env: { KRX_API_KEY: "${{ secrets.KRX_API_KEY }}", SEC_USER_AGENT: "${{ secrets.SEC_USER_AGENT }}", MANUAL: "${{ github.event_name == 'workflow_dispatch' }}" }   # 손으로 돌리면 마감 = min(돌린 시각, 15:30) (3-5-4)
       - name: 비공개 저장소에 넣기 (같은 날 다시 돌리면 그날 판단·완료 표시는 지움)
         run: |
           d=$(python3 -c "import json;print(json.load(open('collected.json'))['window']['date'])")

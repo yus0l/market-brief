@@ -75,7 +75,7 @@ def sec(cik, since):
                         "url": f"https://www.sec.gov/Archives/edgar/data/{cik}/{acc}/{r['primaryDocument'][i]}"})
     return out, None
 MK, OUT = sys.argv[1], sys.argv[2]
-t0 = time.time(); now = dt.datetime.now(KST); W = window.of(MK, now)
+t0 = time.time(); now = dt.datetime.now(KST); W = window.of(MK, now, os.environ.get("MANUAL") == "true")
 parts = chunks(W["start"], now)
 res = {"market": MK, "collected": now.isoformat(), "window": {k: v.isoformat() for k, v in W.items()}, "parts": parts,
        "stocks": {}, "sectors": {}, "prices": {}, "log": []}
@@ -93,10 +93,15 @@ for sec_name in dict.fromkeys(s["sector"] for s in CFG[MK]):
         arts, err, full = gnews(q, bool(re.search(r"[가-힣]", q)), parts)   # 한글 없는 검색어 = 영어 구글 뉴스(미국 소식 → 한국 종목, 12/2 사용자)
         res["sectors"].setdefault(sec_name, []).append({"query": q, "articles": arts, "err": err, "full": full})
         print("업종", sec_name, q, len(arts), err, "100건 찬 칸:" if full else "", *full, flush=True)
+res["brief"] = []
+for q in CFG.get("brief_queries", []) if MK == "KR" else []:   # 시황 기사: 회차마다 한 번 모아 모든 종목에 (00-방향 4-1-3 · 12/3 사용자)
+    arts, err, full = gnews(q, True, parts)
+    res["brief"].append({"query": q, "articles": arts, "err": err, "full": full})
+    print("시황", q, len(arts), err, "100건 찬 칸:" if full else "", *full, flush=True)
 t1 = time.time()
 if MK == "KR":   # 오늘 값이 없으면 하루씩 뒤로 (월요일 → 금요일, 쉬는 날 건너뜀)
     want = {s["code"] for s in CFG["KR"]} | {s["name"] for s in CFG["KR"]}; code = {s["name"]: s["code"] for s in CFG["KR"]}
-    for back in range(0, 8):
+    for back in range(1, 8):   # 어제부터: 다시 돌려도 오늘 종가는 안 넣음, 다음 정기 회차 전까지 어제 장 그대로 (3-5-4 · 12/3)
         bas = (now - dt.timedelta(days=back)).strftime("%Y%m%d")
         if (now - dt.timedelta(days=back)).weekday() >= 5: continue
         rows = [r for r in krx(bas) if r.get("ISU_CD") in want or r.get("ISU_NM") in want]
@@ -105,6 +110,6 @@ if MK == "KR":   # 오늘 값이 없으면 하루씩 뒤로 (월요일 → 금�
             break
     print("KRX", res["prices"].get("basDd"), len(res["prices"].get("rows", {})), flush=True)
 res["secs"] = {"rss": round(t1 - t0), "price": round(time.time() - t1)}
-res["counts"] = {"blocked": blocked[0], "stocks": len(res["stocks"]), "full": sum(len(v["full"]) for v in res["stocks"].values()), "articles": sum(len(v["articles"]) for v in res["stocks"].values()) + sum(len(x["articles"]) for L in res["sectors"].values() for x in L),
-                 "errors": sum(bool(v["err"]) for v in res["stocks"].values()) + sum(bool(x["err"]) for L in res["sectors"].values() for x in L)}
+res["counts"] = {"blocked": blocked[0], "stocks": len(res["stocks"]), "full": sum(len(v["full"]) for v in res["stocks"].values()), "articles": sum(len(v["articles"]) for v in res["stocks"].values()) + sum(len(x["articles"]) for L in res["sectors"].values() for x in L) + sum(len(x["articles"]) for x in res["brief"]),
+                 "errors": sum(bool(v["err"]) for v in res["stocks"].values()) + sum(bool(x["err"]) for L in res["sectors"].values() for x in L) + sum(bool(x["err"]) for x in res["brief"])}
 json.dump(res, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
