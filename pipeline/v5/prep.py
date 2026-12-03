@@ -36,7 +36,8 @@ for s in CFG[mk]:
         for a in arts: f.write(f"{a['id']}|{a['time'][5:16].replace('T', ' ')}|{a['src']}|{a['outlet']}|{a['title']}\n")
     body = [(a, PIX[press.key(a["title"])]) for a in arts if press.key(a["title"]) in PIX]
     for a, (n, _) in body: a["press"] = n   # 본문 맞춘 기사 표시 (회차 기록용, 본문은 pool에 안 넣음)
-    with open(f"{out}/in/{s['code']}-body.txt", "w", encoding="utf-8") as f:   # 큰 소식 해설용 본문 — 언론사 RSS 안 글자만, 비공개 저장소에만
+    os.makedirs(f"{out}/body", exist_ok=True)
+    with open(f"{out}/body/{s['code']}.txt", "w", encoding="utf-8") as f:   # in/ 밖에 둠: 정리가 in/*.txt를 종목 목록으로 읽음   # 큰 소식 해설용 본문 — 언론사 RSS 안 글자만, 비공개 저장소에만
         f.write("# 기사 번호|언론사 RSS|본문(RSS 안 요약·본문, 기사 페이지 아님)\n")
         for a, (n, b) in body: f.write(f"{a['id']}|{n}|{b}\n")
     print(s["code"], s["name"], {k: sum(a["src"] == k for a in arts) for k in ("종목", "업종", "미국", "공시")}, "본문", len(body))
