@@ -701,13 +701,13 @@ async function loadSumm(code){
     const fi=(s.fresh||[]).filter(x=>x.tag!=='unk');
     const nb=IMPACT?Math.min(2,fi.filter(x=>x.impact==='big'&&(x.tag==='good'||x.tag==='bad')).length):0; /* 화면에 나오는 큰 소식 수(최대 2) */
     if(nb)h+=`${h?SEP:''}큰 소식 ${nb}개`;
-    SUMM.set(code,h||'&nbsp;');
-  }catch(e){if(e instanceof BadKey){badKey();return;}}
+    SUMM.set(code,h);
+  }catch(e){if(e instanceof BadKey){badKey();return;}SUMM.set(code,'');} /* 파일 없음·못 불러옴 → 둘째 줄 없이 1줄 */
   paintSumm(code);
 }
-function paintSumm(code){document.querySelectorAll(`.irow[data-code="${CSS.escape(code)}"] .fs`).forEach(el=>el.innerHTML=SUMM.get(code));}
+function paintSumm(code){const h=SUMM.get(code);document.querySelectorAll(`.irow[data-code="${CSS.escape(code)}"] .fs`).forEach(el=>{if(h===''){el.closest('.fsum')?.classList.add('nosub');el.remove();}else if(h!=='&nbsp;')el.innerHTML=h;});}
 function irow(x,fav){
-  const r=listRow({title:x.name,sub:fav?'&nbsp;':'',pad:fav?'large':'xsmall',el:'button',attrs:`data-act="open" data-code="${esc(x.code)}"`});
+  const r=listRow({title:x.name,sub:SUMM.get(x.code)===''?'':SUMM.get(x.code)||'&nbsp;',pad:fav?'large':'xsmall', /* 즐겨찾기·전체 모두 2줄 (12/3 사용자), 전체 = xsmall·최소 64 */el:'button',attrs:`data-act="open" data-code="${esc(x.code)}"`});
   const star=`<button class="star" data-act="star" data-code="${esc(x.code)}" aria-pressed="${fav}" aria-label="${esc(x.name)} 즐겨찾기${fav?' 빼기':' 넣기'}">${LUC_STAR}</button>`;
   return r.replace('<div class="frow">',`<div class="frow irow" data-code="${esc(x.code)}">`).replace(/<\/div>$/,star+'</div>');
 }
@@ -717,8 +717,13 @@ function renderList(){
   const fav=mine.map(stockOf).filter(x=>x&&hit(x)),rest=index.filter(x=>!mine.includes(x.code)&&hit(x));
   const sec=(t,rows)=>rows.length?`<section class="sec"><h3 class="lhead h-s">${t}</h3>${rows.join('')}</section>`:'';
   box.innerHTML=sec('즐겨찾기',fav.map(x=>irow(x,true)))+sec('전체',rest.map(x=>irow(x,false)))||'<p class="inone">찾는 종목이 없어요</p>';
-  fav.forEach(x=>loadSumm(x.code));
+  /* 둘째 줄은 행이 화면 가까이 오면 그 종목 파일을 읽음(종목이 많아져도 한꺼번에 안 읽게) */
+  rowObs?.disconnect();
+  const rows=box.querySelectorAll('.irow');
+  if('IntersectionObserver' in window){rowObs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){rowObs.unobserve(e.target);loadSumm(e.target.dataset.code);}}),{rootMargin:'400px 0px'});rows.forEach(r=>rowObs.observe(r));}
+  else rows.forEach(r=>loadSumm(r.dataset.code));
 }
+let rowObs=null;
 const titleBlock=t=>`<h1 class="ttl">${esc(t)}</h1>`; /* 09-컴포넌트 23 타이틀 */
 function showList(){
   document.body.classList.remove('snav','adding');document.body.classList.add('ialist');watchName();
