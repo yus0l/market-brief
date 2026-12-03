@@ -2,7 +2,7 @@
 # 판단 파일이 없거나 틀리면 그 종목은 ready:false, 종목 파일 안 만듦 (지난 정리 안 보여 줌)
 # 사용: python3 pipeline/v5/build.py <날짜 폴더(collected.json·pool.json·judge/)> <출력 폴더>
 import glob, json, os, sys
-from datetime import datetime
+from datetime import datetime, timedelta
 from collections import Counter
 TOPICS = ("earnings", "contract", "mna", "policy", "lawsuit", "analyst", "product", "industry", "overseas", "other")   # 소식 종류 아이콘 (3-28 · 09-컴포넌트 14 · 12/3)
 D, OUT = sys.argv[1], sys.argv[2]; os.makedirs(OUT, exist_ok=True)
@@ -11,8 +11,10 @@ mk = col["market"]; asof = col["window"]["end"]; idx = []; stats = {}; addstats 
 new = lambda L: sorted(L, key=lambda i: i["first"], reverse=True)
 def one(code, pool):
     j = json.load(open(f"{D}/judge/{code}.json", encoding="utf-8")); s = pool["stock"]; A = {a["id"]: a for a in pool["articles"]}
-    used, items, skip, mixed, moved, span, wraps, usmove, rskip = set(), {"fresh": [], "day": []}, [], 0, 0, [], [], [], []
+    used, items, skip, mixed, moved, span, wraps, usmove, rskip, wrapNo = set(), {"fresh": [], "day": []}, [], 0, 0, [], [], [], [], []
     close = datetime.fromisoformat(pool["close"]); T = lambda a: datetime.fromisoformat(a["time"])
+    nopen = (close + timedelta(days=1)).replace(hour=9, minute=0)   # 다음 장 시작(평일 09:00, 휴장일은 셈 안 함)
+    while nopen.weekday() >= 5: nopen += timedelta(days=1)
     # 추가 회차 (00-방향 3-5-5 · 12/3): add/{r}/judge의 새 카드는 id {code}-a{r}-{순번}, attach는 기존 카드 sources 뒤에만 붙임
     entries = [(str(n), x) for n, x in enumerate(j["news"], 1)]; attach = []
     for r in sorted(int(os.path.basename(p)) for p in glob.glob(f"{D}/add/*") if os.path.basename(p).isdigit() and os.path.exists(f"{p}/done.json")):
@@ -31,10 +33,12 @@ def one(code, pool):
         if bad: skip.append(f"{n}:{bad}"); continue   # 틀린 소식 하나만 뺌 (종목 전체 실패 X)
         arts = sorted((A[i] for i in x["ids"]), key=lambda a: a["time"]); used |= set(x["ids"])
         # 칸은 코드가 정함 (00-방향 3-9-1 · 12/3 사용자): 첫 기사 ≤ 마지막 장 마감 = day, 뒤 = fresh. AI는 장 마감 정리 기사(wrap)일 때만 fresh → day
-        slot = "day" if T(arts[0]) <= close or x.get("wrap") else "fresh"
+        wrap = bool(x.get("wrap")) and T(arts[0]) < nopen   # 마감 정리는 다음 장 열리기 전 기사만 (12/3 오판: 다음 날 장중 [특징주]를 wrap으로 day에 넣음)
+        if x.get("wrap") and not wrap: wrapNo.append(f"{code}-{n}")
+        slot = "day" if T(arts[0]) <= close or wrap else "fresh"
         if x.get("slot") in items and x["slot"] != slot: moved += 1
-        if x.get("wrap") and T(arts[0]) > close: wraps.append(f"{code}-{n}")   # AI가 장 마감 정리로 day에 옮긴 카드 (검수용)
-        if T(arts[0]) <= close < T(arts[-1]) and not x.get("wrap"): span.append(f"{code}-{n}")   # 마감 앞뒤 기사를 한 카드로 묶음 — 같은 사건인지 검수용
+        if wrap and T(arts[0]) > close: wraps.append(f"{code}-{n}")   # AI가 장 마감 정리로 day에 옮긴 카드 (검수용)
+        if T(arts[0]) <= close < T(arts[-1]) and not wrap: span.append(f"{code}-{n}")   # 마감 앞뒤 기사를 한 카드로 묶음 — 같은 사건인지 검수용
         imp = "big" if x.get("impact") == "big" and x["tag"] != "unk" else "small"   # 영향 크기 (I-1 · 12/3 기획): 빠지면 small, 중립은 언제나 small
         it = {"id": f"{code}-{n}", "tag": x["tag"], "kind": x.get("kind"), "impact": imp, "sectorNews": all(a["src"] in ("업종", "미국", "시황") for a in arts),
               "first": arts[0]["time"], "title": x["title"].strip(), "why": x["why"].strip(),
@@ -84,6 +88,7 @@ def one(code, pool):
     r["slotMoved"] = moved   # AI 칸과 코드 칸이 다른 카드 수
     if span: r["span"] = span   # 마감 앞뒤 기사를 묶은 카드 id (검사 목록)
     if wraps: r["wrap"] = wraps
+    if wrapNo: r["wrapRejected"] = wrapNo   # AI가 wrap을 붙였지만 다음 장 시작 뒤 기사라 fresh에 둔 카드
     if usmove: r["usmove"] = usmove
     r["reasons"] = len(out["reasons"])
     if rskip: r["reasonsSkipped"] = rskip
