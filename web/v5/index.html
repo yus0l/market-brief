@@ -142,6 +142,21 @@ details.arts[open] .chev{transform:rotate(90deg)}
 .ltr svg{width:24px;height:24px}
 .frow>.fsum.p-s{padding-top:8px;padding-bottom:8px}
 .frow>.fsum.nosub{min-height:44px} /* 둘째 줄 off면 최소 44 (12-1) */
+/* 00-방향 I-6 / 09-컴포넌트 22 메인 종목 목록 (수치 기획 초안) */
+body.ialist{background:#FFF}
+.ihead{margin:16px 24px 0;font:700 28px/1.25 var(--font);color:#000}
+.ibox{margin:16px 24px 0}
+.ialist .search{background:#F2F2F7}
+.ilist{padding-bottom:40px}
+.ilist .sec{margin-bottom:0}
+.irow{display:flex;align-items:center}
+.irow>.fsum{flex:1;min-width:0}
+.star{flex:none;display:flex;align-items:center;justify-content:center;width:44px;height:44px;margin:0 14px 0 -10px;padding:0;border:0;background:none;color:#C7C7CC;cursor:pointer} /* 별 24×24, 누르는 영역 44, 오른쪽 끝 24 */
+.star svg{width:24px;height:24px;display:block}
+.star[aria-pressed=true]{color:#FFCC00}
+.star[aria-pressed=true] svg{fill:currentColor}
+.inone{margin:0;padding:24px;font:400 15px/1.35 var(--font);color:var(--sub)}
+h1.pname{margin:0;cursor:default} /* I-6: 큰 이름 ⌄ off면 글자만 */
 .pbadge{flex:none;margin-right:-10px} /* 배지 → 글자 6 (행 gap 16 − 10) */
 .day1 .drows+*{margin-top:16px} /* 목록 → 출처 줄 16 */
 .frow>.fsum.p-m{padding-top:12px;padding-bottom:12px}
@@ -474,6 +489,7 @@ const HTR_SVG=htrSvg();
 const htrail=({text,tone='default',dir='right'})=>`<span class="htr${tone==='weak'?' weak':''}"><span class="htx">${esc(text)}</span>${htrSvg(dir)}</span>`;
 /* 00-방향 3-36 / 09-컴포넌트 21: 맨 아래 "다른 종목 바로 가기". 내 종목 저장 순서에서 지금 종목 뺌, 1개면 칸 전체 숨김. 누르면 시트에서 고른 것과 같이 바뀌고 맨 위로 */
 function jumpSec(){
+  if(!JUMP_ON)return '';
   const others=mine.map((c,i)=>({c,i})).filter(x=>x.i!==cur);
   if(!others.length)return '';
   return `<section class="sec jump"><h3 class="lhead h-m">다른 종목 소식도 확인해 보세요</h3><div class="jchips">${others.map(x=>`<button class="chip jchip" data-act="jump" data-code="${esc(x.c)}">${esc(stockOf(x.c)?.name||x.c)}</button>`).join('')}</div></section>`;
@@ -489,10 +505,10 @@ function renderStock(s,ban){
   /* 큰 소식 0개면 오늘 소식 헤더 보조설명 "주가를 크게 움직일 만한 소식은 안 보여요.", 1개 이상이면 off (12/3 사용자 정정) */
   const fItems=fresh.filter(x=>x.tag!=='unk');
   const fSub=IMPACT&&fItems.length&&!fItems.some(x=>x.impact==='big'&&(x.tag==='good'||x.tag==='bad'))?'주가를 크게 움직일 만한 소식은 안 보여요.':HEAD_SUB.fresh;
-  const htitle=`${sessionLabel(ls,s.market||stockOf(mine[cur])?.market||'KR')} 왜 ${VERB[dir]}`;
+  const htitle=`${sessionLabel(ls,s.market||stockOf(curCode())?.market||'KR')} 왜 ${VERB[dir]}`;
   return `<div class="stock">
    ${ban?`<p class="banner">${esc(ban)}</p>`:''}
-   ${noPrice?'':`<section class="sec"><h3 class="lhead h-l${subCls(HEAD_SUB.day)}">${esc(sessionLabel(ls,s.market||stockOf(mine[cur])?.market||'KR'))} 왜 ${VERB[dir]} <span class="pct ${dir==='up'?'up':dir==='down'?'down':'flat'}">${esc(pct)}</span>${HEAD_TRAIL.day?htrail(HEAD_TRAIL.day):''}${hsub(HEAD_SUB.day)}</h3>
+   ${noPrice?'':`<section class="sec"><h3 class="lhead h-l${subCls(HEAD_SUB.day)}">${esc(sessionLabel(ls,s.market||stockOf(curCode())?.market||'KR'))} 왜 ${VERB[dir]} <span class="pct ${dir==='up'?'up':dir==='down'?'down':'flat'}">${esc(pct)}</span>${HEAD_TRAIL.day?htrail(HEAD_TRAIL.day):''}${hsub(HEAD_SUB.day)}</h3>
     ${Array.isArray(s.reasons)&&s.reasons.length?reasonCard(s.reasons,s.day):day.length?dayCard(day,s,!want,htitle):`<p class="none">왜 ${VN[dir]} 이유를 말하는 소식이 없어요</p>`}</section>`}
    <section class="sec"><h3 class="lhead h-l${subCls(fSub)}">오늘은 어떻게 될까?${HEAD_TRAIL.fresh?htrail(HEAD_TRAIL.fresh):`<span class="asof">${esc(asofLabel(s.asof))}</span>`}${hsub(fSub)}</h3>
     ${freshList(fItems,'<p class="empty">장이 끝난 뒤 새로 나온 소식이 없어요</p>',s)}</section>
@@ -502,6 +518,12 @@ function renderStock(s,ban){
 
 /* 내 종목 = localStorage (index에 있는 코드만) */
 let index=[],mine=[],cur=0; /* cur는 저장 안 함 → 새로 열면 늘 맨 왼쪽 종목 */
+/* 00-방향 I-6·I-6-1·I-6-2 / 09-컴포넌트 22 (미리보기, 수치 기획 초안): 메인 = 종목 목록, 소식 화면 = 1뎁스. false면 예전 흐름(내 종목 시트) */
+const IA_LIST=true;
+const NAME_PICK=!IA_LIST,JUMP_ON=!IA_LIST; /* 큰 이름 옆 ⌄·내 종목 시트 / 맨 아래 다른 종목 바로 가기: 목록 구조에서는 off */
+let viewCode=null; /* 목록 구조: 지금 보는 종목(즐겨찾기 밖 종목도 됨). null = 목록 */
+const curCode=()=>IA_LIST?viewCode:mine[cur];
+const LUC_STAR='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/></svg>'; /* Lucide star (lucide-static 1.86.0, ISC) */
 const load=()=>{try{const v=JSON.parse(localStorage.getItem(KEY));return Array.isArray(v)?v:[];}catch{return [];}};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(mine));}catch{}};
 
@@ -631,7 +653,9 @@ const EMPTY_SCREEN=false; /* 00-방향 3-18 (12/2 사용자): ① 종목 없음 
 async function show(){
   document.body.classList.remove('adding','snav');
   document.getElementById('footPrice').hidden=false;
-  if(!mine.length&&!EMPTY_SCREEN){showAdd();return;} /* 3-18: 0개면 언제나 종목 추가 화면 */
+  document.body.classList.remove('ialist');document.getElementById('foot').hidden=false;
+  if(IA_LIST&&!viewCode){showList();return;} /* I-6: 보는 종목이 없으면 목록 */
+  if(!mine.length&&!EMPTY_SCREEN&&!IA_LIST){showAdd();return;} /* 3-18: 0개면 언제나 종목 추가 화면 */
   if(!mine.length){ /* ① 종목 없음 (꺼 둠, EMPTY_SCREEN) */
     view.innerHTML=center('가진 종목을 추가해 보세요','매일 장이 열리기 1시간 전에<br>내 종목 소식을 호재·악재로 정리해 드려요.','<button class="btn" data-act="add">+ 종목 추가</button>');
     return;
@@ -640,25 +664,65 @@ async function show(){
   const chips=mine.map((c,i)=>`<button class="chip${IMG_CHIP?' has-img':''}" aria-pressed="${i===cur}" data-i="${i}">${IMG_CHIP?chipFace(stockOf(c)?.name||c):chipText(stockOf(c)?.name||c)}</button>`).join('')
    +'<button class="chip icon" data-act="add" aria-label="종목 추가"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10 3v14M3 10h14"/></svg></button>';
   view.innerHTML=PICKER==='sheet'
-    ?`${navBar({titleHtml:`<button class="ntitle" id="ntitle" data-act="sheet" aria-haspopup="dialog" tabindex="-1" aria-hidden="true"><span>${esc(stockOf(mine[cur])?.name||mine[cur])}</span></button>`,cls:'snav'})}<div class="top mine picker"><button class="pname" id="pname" data-act="sheet" aria-haspopup="dialog" aria-expanded="false"><span>${esc(stockOf(mine[cur])?.name||mine[cur])}</span><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M5.5 8l4.5 4.5L14.5 8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><div id="body"></div>`
+    ?`${navBar({back:IA_LIST,titleHtml:`<button class="ntitle" id="ntitle"${NAME_PICK?' data-act="sheet" aria-haspopup="dialog"':''} tabindex="-1" aria-hidden="true"><span>${esc(stockOf(curCode())?.name||curCode())}</span></button>`,cls:'snav'})}<div class="top mine picker">${NAME_PICK?`<button class="pname" id="pname" data-act="sheet" aria-haspopup="dialog" aria-expanded="false"><span>${esc(stockOf(curCode())?.name||curCode())}</span><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M5.5 8l4.5 4.5L14.5 8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`:`<h1 class="pname" id="pname"><span>${esc(stockOf(curCode())?.name||curCode())}</span></h1>`}</div><div id="body"></div>`
     :`<div class="top mine"><div class="chips">${chips}</div></div><div id="body"></div>`;
   document.body.classList.toggle('snav',PICKER==='sheet');watchName();
-  const body=document.getElementById('body'),code=mine[cur],st=stockOf(code);
+  const body=document.getElementById('body'),code=curCode(),st=stockOf(code);
   if(st&&st.ready===false){ /* ⑤ 정리 실패: 지난 정리는 안 보여 줌 */
     body.innerHTML=center(`오늘은 ${st.name} 소식을 정리하지 못했어요`,'내일 아침 8시 업데이트에서 다시 정리해요.');
     return;
   }
   try{
     const s=await getJSON(encodeURIComponent(code)+'.json');
-    if(mine[cur]!==code||!document.contains(body))return;
+    if(curCode()!==code||!document.contains(body))return;
     const b=(st?.market||'KR')==='KR'?banner(s.asof):''; /* ④ 주말·공휴일: 한국 시장 기준이라 한국 종목만 (미국은 규칙 정해지면) */
     SRC=[];body.innerHTML=renderStock(s,b);
     document.getElementById('footPrice').hidden=s.lastSession==null; /* 주가 없으면 "주가: …" 빼기 */
   }catch(e){
     if(e instanceof BadKey){badKey();return;}
-    if(mine[cur]===code&&document.contains(body))body.innerHTML=FAIL;
+    if(curCode()===code&&document.contains(body))body.innerHTML=FAIL;
   }
 }
+
+/* I-6 메인 종목 목록: 제목 → 검색 → 즐겨찾기(2줄, large) → 전체(1줄, small). 즐겨찾기 = 내 종목 저장 그대로. 별 = 넣기/빼기, 행 = 소식 화면 */
+let LQ='';
+const SUMM=new Map(); /* 즐겨찾기 둘째 줄: "어제 +1.19%・큰 소식 1개" (종목 파일에서) */
+async function loadSumm(code){
+  if(SUMM.has(code)){paintSumm(code);return;}
+  SUMM.set(code,'&nbsp;');
+  try{
+    const s=await getJSON(encodeURIComponent(code)+'.json'),ls=s.lastSession,st=stockOf(code);
+    let h='';
+    if(ls&&typeof ls.flucRt==='number'){const d=VERB[ls.dir]?ls.dir:'flat';h=`${esc(sessionLabel(ls,s.market||st?.market||'KR'))}&nbsp;<span class="${d==='up'?'up':d==='down'?'down':'flat'}">${ls.flucRt>0?'+':''}${ls.flucRt.toFixed(2)}%</span>`;}
+    const fi=(s.fresh||[]).filter(x=>x.tag!=='unk');
+    const nb=IMPACT?Math.min(2,fi.filter(x=>x.impact==='big'&&(x.tag==='good'||x.tag==='bad')).length):0; /* 화면에 나오는 큰 소식 수(최대 2) */
+    if(nb)h+=`${h?SEP:''}큰 소식 ${nb}개`;
+    SUMM.set(code,h||'&nbsp;');
+  }catch(e){if(e instanceof BadKey){badKey();return;}}
+  paintSumm(code);
+}
+function paintSumm(code){document.querySelectorAll(`.irow[data-code="${CSS.escape(code)}"] .fs`).forEach(el=>el.innerHTML=SUMM.get(code));}
+function irow(x,fav){
+  const r=listRow({title:x.name,sub:fav?'&nbsp;':'',pad:fav?'large':'small',el:'button',attrs:`data-act="open" data-code="${esc(x.code)}"`});
+  const star=`<button class="star" data-act="star" data-code="${esc(x.code)}" aria-pressed="${fav}" aria-label="${esc(x.name)} 즐겨찾기${fav?' 빼기':' 넣기'}">${LUC_STAR}</button>`;
+  return r.replace('<div class="frow">',`<div class="frow irow" data-code="${esc(x.code)}">`).replace(/<\/div>$/,star+'</div>');
+}
+function renderList(){
+  const box=document.getElementById('lrows');if(!box)return;
+  const q=norm(LQ),hit=x=>!q||[x.name,...(x.aliases||[])].some(n=>norm(n).includes(q));
+  const fav=mine.map(stockOf).filter(x=>x&&hit(x)),rest=index.filter(x=>!mine.includes(x.code)&&hit(x));
+  const sec=(t,rows)=>rows.length?`<section class="sec"><h3 class="lhead h-s">${t}</h3>${rows.join('')}</section>`:'';
+  box.innerHTML=sec('즐겨찾기',fav.map(x=>irow(x,true)))+sec('전체',rest.map(x=>irow(x,false)))||'<p class="inone">찾는 종목이 없어요</p>';
+  fav.forEach(x=>loadSumm(x.code));
+}
+function showList(){
+  document.body.classList.remove('snav','adding');document.body.classList.add('ialist');watchName();
+  document.getElementById('foot').hidden=true;
+  view.innerHTML=`<div class="ilist"><h1 class="ihead">오늘은 어떤 종목 볼까요?</h1><div class="sbox ibox"><svg class="sicon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="5.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M13 13l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><input class="search" id="lq" type="search" placeholder="종목 이름 검색" aria-label="종목 이름 검색" autocomplete="off"></div><div id="lrows"></div></div>`;
+  const q=document.getElementById('lq');q.value=LQ;q.addEventListener('input',()=>{LQ=q.value;renderList();});
+  renderList();
+}
+function toList(){if(history.state?.v5==='stock')history.back();else{viewCode=null;show();window.scrollTo(0,0);}}
 
 /* ② 종목 추가 화면: index의 name·aliases로 찾기 */
 const GRID=false; /* 종목 목록: false = 줄 목록(지금), true = 3열 카드 그리드 (12/2 사용자, 그리드는 꺼 둠) */
@@ -703,7 +767,7 @@ function renderItems(){
 function leaveAdd(){if(history.state?.v5==='add')history.back();else show();}
 function commitAdd(){
   if(!pick.length)return;
-  const was=mine[cur];
+  const was=curCode();
   mine=[...pick];save();
   if(PICKER==='sheet'){const i=mine.indexOf(was);setCur(i<0?0:i);} /* I-4: 보던 종목이 남으면 그대로, 빠졌으면 첫 종목 */
   else cur=0; /* 칩 방식: 완료 뒤엔 늘 맨 왼쪽 종목 (12/2 사용자) */
@@ -716,7 +780,7 @@ function toast(msg){
   el.textContent=msg;el.classList.add('on');
   clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),2000);
 }
-window.addEventListener('popstate',()=>{if(document.body.classList.contains('adding'))show();});
+window.addEventListener('popstate',()=>{if(document.body.classList.contains('adding'))show();else if(IA_LIST&&viewCode){viewCode=null;show();}}); /* I-6: 브라우저 뒤로 = 목록 */
 
 /* 종목 빼기 (임시): 칩 × 또는 줄 → 고름에서 빠짐. 0개로 "완료"하면 ① 종목 없음 */
 function removeStock(code){
@@ -731,7 +795,9 @@ view.addEventListener('click',e=>{
   else if(t.dataset.act==='src')openSrcSheet(+t.dataset.s,t);
   else if(t.dataset.act==='jump'){const i=mine.indexOf(t.dataset.code);if(i>=0){setCur(i);show();window.scrollTo(0,0);}}
   else if(t.dataset.act==='add')showAdd();
-  else if(t.dataset.act==='back')leaveAdd();
+  else if(t.dataset.act==='back'){if(IA_LIST&&!document.body.classList.contains('adding'))toList();else leaveAdd();}
+  else if(t.dataset.act==='open'){viewCode=t.dataset.code;const i=mine.indexOf(viewCode);if(i>=0)setCur(i);history.pushState({v5:'stock'},'');show();window.scrollTo(0,0);}
+  else if(t.dataset.act==='star'){const c=t.dataset.code,i=mine.indexOf(c);if(i<0)mine.push(c);else mine.splice(i,1);save();renderList();document.querySelector(`.star[data-code="${CSS.escape(c)}"]`)?.focus({preventScroll:true});}
   else if(t.dataset.act==='done')commitAdd();
   else if(t.dataset.rm)removeStock(t.dataset.rm);
   else if(t.dataset.tog){const c=t.dataset.tog;if(pick.includes(c))removeStock(c);else{pick.push(c);renderItems();}}
@@ -762,6 +828,7 @@ view.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.
   mine=load().filter(c=>ok.has(c));
   save();
   if(PICKER==='sheet'){let l='';try{l=localStorage.getItem(LASTKEY)||'';}catch{}cur=Math.max(0,mine.indexOf(l));} /* I-4: 마지막에 본 종목 */
+  if(IA_LIST)viewCode=mine.length===1?mine[0]:null; /* I-6-2: 즐겨찾기 1개면 그 종목 소식부터, 0개·2개 이상이면 목록 */
   show();
 })();
 }
