@@ -151,6 +151,10 @@ details.arts[open] .chev{transform:rotate(90deg)}
 .sec h3.lhead .pct{font-size:inherit;font-weight:inherit} /* 등락률은 타이틀과 같은 사이즈 */
 /* 09-컴포넌트 13-1 타이틀 사이즈: large 20/700(기본, h-l) · medium 17/600(굵기 기획 초안) · small 15/500 · xsmall 13/500, 줄 높이 모두 125%. 기준 시각·패딩은 그대로 */
 .sec h3.lhead.h-m{font-size:17px;font-weight:600}
+.htr{margin-left:auto;align-self:center;display:inline-flex;align-items:center;white-space:nowrap} /* trailingItems 영역 hug */
+.htx{margin-right:-4px;font:400 15px/1.35 var(--font);color:#3C3C4399}
+.htr.weak .htx{color:#3C3C434D}
+.htr svg{flex:none;width:24px;height:24px;color:#AEAEB2}
 .sec h3.lhead.h-s{font-size:15px;font-weight:500}
 .sec h3.lhead.h-xs{font-size:13px;font-weight:500}
 .frow>summary,.frow>.fsum{display:flex;align-items:center;gap:16px;box-sizing:border-box;min-height:64px;padding:24px 24px;list-style:none}
@@ -433,6 +437,10 @@ function dayCard(items,s,flat,htitle){
   ${srcBlock(all,srcText,first,all.length?regSrc(htitle,all):-1)}</div>`; /* 3-33: 맨 아래 출처 줄을 누르면 시트(제목 = 헤더 "어제 왜 올랐을까?") */
 }
 
+/* 09-컴포넌트 13-2 리스트 헤더 trailingItems: 텍스트 + 오른쪽 화살표, 헤더 세로 가운데·오른쪽 패딩 24 안. 지금은 쓰는 곳 없이 off
+   {text, tone:'default'|'weak'} · 텍스트 15px 135% 400(default #3C3C4399 / weak #3C3C434D) ↔ 화살표 −4 · 화살표 24×24 안 오른쪽 끝, #AEAEB2 (색은 기획 초안) */
+const HEAD_TRAIL={day:null,fresh:null};
+const htrail=({text,tone='default'})=>`<span class="htr${tone==='weak'?' weak':''}"><span class="htx">${esc(text)}</span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18.6 7.66 L23 12 L18.6 16.34"/></svg></span>`;
 function renderStock(s,ban){
   const noPrice=s.lastSession==null; /* 임시 (12/2 기획): 주가 없음(미국 등) → 아래 칸 통째로 숨김 */
   const ls=s.lastSession||{},dir=VERB[ls.dir]?ls.dir:'flat';
@@ -444,9 +452,9 @@ function renderStock(s,ban){
   const htitle=`${sessionLabel(ls,s.market||stockOf(mine[cur])?.market||'KR')} 왜 ${VERB[dir]}`;
   return `<div class="stock">
    ${ban?`<p class="banner">${esc(ban)}</p>`:''}
-   ${noPrice?'':`<section class="sec"><h3 class="lhead h-l">${esc(sessionLabel(ls,s.market||stockOf(mine[cur])?.market||'KR'))} 왜 ${VERB[dir]} <span class="pct ${dir==='up'?'up':dir==='down'?'down':'flat'}">${esc(pct)}</span></h3>
+   ${noPrice?'':`<section class="sec"><h3 class="lhead h-l">${esc(sessionLabel(ls,s.market||stockOf(mine[cur])?.market||'KR'))} 왜 ${VERB[dir]} <span class="pct ${dir==='up'?'up':dir==='down'?'down':'flat'}">${esc(pct)}</span>${HEAD_TRAIL.day?htrail(HEAD_TRAIL.day):''}</h3>
     ${Array.isArray(s.reasons)&&s.reasons.length?reasonCard(s.reasons,s.day):day.length?dayCard(day,s,!want,htitle):`<p class="none">왜 ${VN[dir]} 이유를 말하는 소식이 없어요</p>`}</section>`}
-   <section class="sec"><h3 class="lhead h-l">오늘은 어떻게 될까?<span class="asof">${esc(asofLabel(s.asof))}</span></h3>
+   <section class="sec"><h3 class="lhead h-l">오늘은 어떻게 될까?${HEAD_TRAIL.fresh?htrail(HEAD_TRAIL.fresh):`<span class="asof">${esc(asofLabel(s.asof))}</span>`}</h3>
     ${freshList(fresh.filter(x=>x.tag!=='unk'),'<p class="empty">장이 끝난 뒤 새로 나온 소식이 없어요</p>',s)}</section>
   </div>`;
 }
