@@ -121,8 +121,13 @@ details.arts[open] .chev{transform:rotate(90deg)}
 /* 09-컴포넌트 13 리스트 헤더: 20px 700 125% #000, 왼쪽 24(flat-list 규칙), 아래 0 */
 .sec h3.lhead{font-size:20px;font-weight:700;line-height:1.25;color:#000;padding:24px 24px 8px} /* 패딩 좌우 24·위 24·아래 8, 기준 시각도 오른쪽 24 안 */
 /* 09-컴포넌트 12: 오늘은 어떻게 될까? 행 */
-.kicon{flex:none;align-self:flex-start;width:36px;height:36px;border-radius:12px;background:#8E8E931F;color:#3C3C4399;display:flex;align-items:center;justify-content:center;margin-right:-4px} /* 14: 36×36, 글자 묶음과 12(행 gap 16 − 4), 위쪽을 제목 위쪽에 맞춤 */
-.kicon+.ft{align-self:flex-start}
+/* 09-컴포넌트 12-2 leading 영역: 높이 = 행 글자 높이(가변), 아이콘은 세로 가운데, 오른쪽 패딩 12(행 gap 16 대신) (12/3 사용자) */
+.lead{flex:none;align-self:stretch;display:flex;align-items:center;padding-right:12px;margin-right:-16px}
+.kicon{flex:none;width:36px;height:36px;border-radius:12px;background:#8E8E931F;color:#3C3C4399;display:flex;align-items:center;justify-content:center} /* medium 36×36, r12, 안 아이콘 20, 숫자 17 */
+.kicon svg{width:20px;height:20px}
+.lead.sm .kicon{width:30px;height:30px;border-radius:10px} /* small 30×30, r10, 안 아이콘 18, 숫자 15 (안쪽 수치 기획 초안) */
+.lead.sm .kicon svg{width:18px;height:18px}
+.lead.sm .kicon.rn{font-size:15px}
 .card.fcard{padding:0} /* 3-31: 행이 상하 24·좌우 24를 직접 가짐, 접힌 "그 밖의 소식" 줄 44 */
 /* 3-32 이유 문장 행: 좌우 24, 위아래 12, 아이콘·배지 없음. 번호는 문장과 같은 글꼴, 문장 줄은 번호 뒤에 들여 맞춤 */
 /* 09-컴포넌트 19: 등락 이유 행 = 리스트 행(12) 그대로(좌우·위아래 24, 최소 64), 아이콘 자리에 번호, 배지·화살표 없음. 카드 위아래 0 */
@@ -333,11 +338,12 @@ const KIND_ICON={
 };
 const kindIcon=k=>`<span class="kicon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${KIND_ICON[Object.hasOwn(KIND_ICON,k)?k:'other']}</svg></span>`;
 /* 09-컴포넌트 12-2 리스트 행: 옵션 on/off 컴포넌트 ("없애줘" = 옵션 off). 좌우·위아래 24, 최소 64
-   lead: {icon:topic} 종류 아이콘 36×36 | {num:n} 번호 | 없음 · sub: 둘째 줄 html('' = off) · badge: tag(없으면 off) · trailing: 오른쪽 화살표 영역 40×24
+   lead: {icon:topic} 종류 아이콘 | {num:n} 번호 | 없음, size: 'medium'(36, 기본) | 'small'(30) · sub: 둘째 줄 html('' = off) · badge: tag(없으면 off) · trailing: 오른쪽 화살표 영역 40×24
    el: 'button' | 'a' | 'div'(누를 수 없음) · lines: 0 = 줄바꿈(기본) | 1 = 제목·둘째 줄 모두 1줄 말줄임 … · 순서: lead → 글자 → badge → trailing */
 const TRAIL='<span class="ltr" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span>';
 function listRow({lead=null,title='',sub='',badge=null,trailing=false,el='div',attrs='',lines=0}={}){
-  const L=lead?.num!=null?`<span class="kicon rn">${esc(lead.num)}</span>`:lead&&'icon' in lead?kindIcon(lead.icon):'';
+  const LI=lead?.num!=null?`<span class="kicon rn">${esc(lead.num)}</span>`:lead&&'icon' in lead?kindIcon(lead.icon):'';
+  const L=LI?`<span class="lead${lead.size==='small'?' sm':''}">${LI}</span>`:'';
   const T=`<span class="ft${lines===1?' l1':''}"><span class="fh">${esc(title)}</span>${sub?`<span class="fs">${sub}</span>`:''}</span>`;
   const B=badge?`<span class="tag ftag ${TC[badge]||'t-unk'}">${TL[badge]||'중립'}</span>`:'';
   return `<div class="frow"><${el} class="fsum${el==='div'?'':' rbtn'}"${attrs?' '+attrs:''}>${L}${T}${B}${trailing?TRAIL:''}</${el}></div>`;
@@ -347,7 +353,7 @@ function frow(x){
   const srcText=src.length?`${src[0].outlet}${outlets>1?` 외 ${outlets-1}곳`:''}`:'';
   const tt=timeTag(x.first);
   /* 오늘 칸: 아이콘·둘째 줄·badge on, trailing off. 3-33: 행을 누르면 출처 시트(제목 = 소식 제목). 기사가 없으면 누를 수 없는 행 */
-  return listRow({lead:{icon:x.topic},title:x.title,sub:srcText||tt?`${esc(srcText)}${srcText&&tt?SEP:''}${tt}`:'',badge:x.tag,
+  return listRow({lead:{icon:x.topic,size:'small'},title:x.title,sub:srcText||tt?`${esc(srcText)}${srcText&&tt?SEP:''}${tt}`:'',badge:x.tag,
     el:src.length?'button':'div',attrs:src.length?`data-act="src" data-s="${regSrc(x.title,src.map(a=>({...a,time:a.time||x.first})))}" aria-haspopup="dialog"`:''});
 }
 function freshList(items,emptyHtml,s){
@@ -395,7 +401,7 @@ function reasonCard(reasons,day){
     const n=Number.isFinite(+r.n)&&+r.n>0?+r.n:i+1;
     const si=all.length?regSrc(r.text,all):-1;
     /* 등락 이유: 번호·둘째 줄 on, badge·trailing off */
-    return listRow({lead:{num:n},title:r.text,sub:srcText||tt?`${esc(srcText)}${srcText&&tt?SEP:''}${tt}`:'',
+    return listRow({lead:{num:n,size:'small'},title:r.text,sub:srcText||tt?`${esc(srcText)}${srcText&&tt?SEP:''}${tt}`:'',
       el:all.length?'button':'div',attrs:all.length?`data-act="src" data-s="${si}" aria-haspopup="dialog"`:''});
   }).join('');
   return `<div class="card rcard">${rows}</div>`;
