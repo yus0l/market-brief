@@ -38,7 +38,7 @@ body{background:var(--bg);color:var(--ink);font:16px/1.55 var(--font);overflow-x
 /* 09-컴포넌트 9: 맨 위 종목 이름 + 아래 화살표 (위 24, 첫 칸 제목까지 24, 고정 아님) */
 .top.picker{padding:24px 20px 0}
 .top.picker+#body>.stock{padding-top:24px}
-.pname{position:relative;display:inline-flex;align-items:center;gap:4px;max-width:100%;border:0;background:none;padding:0;font:700 28px/1.2 var(--font);color:#000;cursor:pointer} /* 배치 높이 = 글자 줄 상자(28×1.2), 보조설명은 그 바로 아래 4 (12/3 기획) */
+.pname{position:relative;display:flex;width:fit-content;align-items:center;gap:4px;max-width:100%;border:0;background:none;padding:0;font:700 28px/1.2 var(--font);color:#000;cursor:pointer} /* 배치 높이 = 글자 줄 상자(28×1.2), 보조설명은 그 바로 아래 4 (12/3 기획) */
 button.pname::before{content:"";position:absolute;left:0;right:0;top:50%;height:44px;margin-top:-22px} /* 누르는 영역 44는 위아래로 넘치게 (기존 흐름 ⌄·시트) */
 .pname span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pname svg{flex:none;width:20px;height:20px;color:var(--sub)}
@@ -167,7 +167,7 @@ body.ialist .app{padding-top:0} /* safe-area는 네비 위에 (12/3 사용자) *
 .star[aria-pressed=true]{color:#FFCC00}
 .star[aria-pressed=true] svg{fill:currentColor}
 .inone{margin:0;padding:24px;font:400 15px/1.35 var(--font);color:var(--sub)}
-h1.pname{margin:0;cursor:default} /* I-6: 큰 이름 ⌄ off면 글자만 */
+.top h1.pname{margin:0;font-size:28px;line-height:1.2;letter-spacing:normal;cursor:default} /* I-6: 큰 이름 ⌄ off면 글자만. .top h1(24px)에 안 덮이게 */
 .pbadge{flex:none;margin-right:-10px} /* 배지 → 글자 6 (행 gap 16 − 10) */
 .day1 .drows+*{margin-top:16px} /* 목록 → 출처 줄 16 */
 .frow>.fsum.p-m{padding-top:12px;padding-bottom:12px}
