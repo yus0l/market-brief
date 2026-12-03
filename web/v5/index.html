@@ -516,11 +516,26 @@ const htrSvg=(dir='right',cls='')=>`<svg${cls?` class="${cls}"`:''} viewBox="0 0
 const HTR_SVG=htrSvg();
 const htrail=({text,tone='default',dir='right'})=>`<span class="htr${tone==='weak'?' weak':''}"><span class="htx">${esc(text)}</span>${htrSvg(dir)}</span>`;
 /* 00-방향 3-36 / 09-컴포넌트 21: 맨 아래 "다른 종목 바로 가기". 내 종목 저장 순서에서 지금 종목 뺌, 1개면 칸 전체 숨김. 누르면 시트에서 고른 것과 같이 바뀌고 맨 위로 */
+/* 관련 종목 (미리보기용으로 코드에 박음, 기획 초안 — 나중에 서버 config related로 옮김) */
+const RELATED={'005930':['000660','009150'],'000660':['005930'],'009150':['005930','005380'],'005380':['009150'],'034020':[],'035420':[]};
+/* "와/과": 마지막 글자 받침으로. 영문은 읽는 소리로(READ), 목록에 없으면 끝 글자 l·m·n이면 받침으로 봄 */
+const READ={NAVER:'네이버'};
+function josaWa(name){
+  const t=READ[String(name).trim()]||String(name).trim(),c=t.charCodeAt(t.length-1);
+  if(c>=0xAC00&&c<=0xD7A3)return (c-0xAC00)%28?'과':'와';
+  return /[lmn]$/i.test(t)?'과':'와';
+}
 function jumpSec(){
   if(!JUMP_ON)return '';
-  const others=mine.map((c,i)=>({c,i})).filter(x=>x.c!==curCode()); /* 즐겨찾기에서 지금 종목 뺌(즐겨찾기 밖 종목을 보면 즐겨찾기 전부) */
-  if(!others.length)return '';
-  return `<section class="sec jump"><h3 class="lhead h-m">다른 종목 소식도 확인해 보세요</h3><div class="jchips">${others.map(x=>`<button class="chip jchip" data-act="jump" data-code="${esc(x.c)}">${esc(stockOf(x.c)?.name||x.c)}</button>`).join('')}</div></section>`;
+  const now=curCode(),has=c=>c!==now&&stockOf(c);
+  let title='다른 종목 소식도 확인해 보세요',codes=mine.filter(has); /* 즐겨찾기에서 지금 종목 뺌(즐겨찾기 밖 종목을 보면 즐겨찾기 전부) */
+  if(IA_LIST&&!codes.length){ /* 12/3 사용자: 즐겨찾기 칩 0개면 관련 종목, 그것도 0개면 지금 종목 뺀 전체 */
+    const rel=(RELATED[now]||[]).filter(has);
+    if(rel.length){const n=stockOf(now)?.name||now;title=`${n}${josaWa(n)} 관련 있는 종목`;codes=rel;}
+    else codes=index.map(x=>x.code).filter(has);
+  }
+  if(!codes.length)return '';
+  return `<section class="sec jump"><h3 class="lhead h-m">${esc(title)}</h3><div class="jchips">${codes.map(c=>`<button class="chip jchip" data-act="jump" data-code="${esc(c)}">${esc(stockOf(c)?.name||c)}</button>`).join('')}</div></section>`;
 }
 function renderStock(s,ban){
   const noPrice=s.lastSession==null; /* 임시 (12/2 기획): 주가 없음(미국 등) → 아래 칸 통째로 숨김 */
@@ -831,7 +846,7 @@ view.addEventListener('click',e=>{
   else if(t.dataset.act==='sheet')openSheet();
   else if(t.dataset.act==='src')openSrcSheet(+t.dataset.s,t);
   else if(t.dataset.act==='clear'){const i=t.parentElement.querySelector('.search');if(i){i.value='';i.dispatchEvent(new Event('input',{bubbles:true}));i.focus();}}
-  else if(t.dataset.act==='jump'){const i=mine.indexOf(t.dataset.code);if(i>=0){setCur(i);if(IA_LIST)viewCode=t.dataset.code;show();window.scrollTo(0,0);}} /* ia: 기록 안 쌓음 → 뒤로 = 목록 (기획 초안) */
+  else if(t.dataset.act==='jump'){const c=t.dataset.code,i=mine.indexOf(c);if(IA_LIST){viewCode=c;if(i>=0)setCur(i);show();window.scrollTo(0,0);}else if(i>=0){setCur(i);show();window.scrollTo(0,0);}} /* ia: 즐겨찾기 밖 종목도, 기록 안 쌓음 → 뒤로 = 목록 */ /* ia: 기록 안 쌓음 → 뒤로 = 목록 (기획 초안) */
   else if(t.dataset.act==='add')showAdd();
   else if(t.dataset.act==='back'){if(IA_LIST&&!document.body.classList.contains('adding'))toList();else leaveAdd();}
   else if(t.dataset.act==='open'){viewCode=t.dataset.code;const i=mine.indexOf(viewCode);if(i>=0)setCur(i);history.pushState({v5:'stock'},'');show();window.scrollTo(0,0);}
