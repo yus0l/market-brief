@@ -142,6 +142,7 @@ details.arts[open] .chev{transform:rotate(90deg)}
 .day1 .drows+*{margin-top:16px} /* 목록 → 출처 줄 16 */
 .frow>.fsum.p-m{padding-top:12px;padding-bottom:12px}
 .frow>.fsum.p-l{padding-top:20px;padding-bottom:20px}
+.fh.w6{font-weight:600} /* 제목 굵기 옵션 600 — 등락 이유 행 (시험, 12/3 사용자) */
 .ft.l1 .fh,.ft.l1 .fs{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} /* lines:1 — 출처 시트 기사 행 (12/3 사용자) */
 .kicon.rn{font:600 17px/1 var(--font);color:#3C3C4399} /* 번호 상자: 종류 아이콘과 같은 36×36·r12·바탕, 숫자만 가운데 (크기·굵기 기획 초안, 12/3 사용자) */
 /* 출처 시트: 제목 왼쪽 정렬·줄바꿈, 기사 행 = 리스트 행(12) */
@@ -346,13 +347,13 @@ const KIND_ICON={
 const kindIcon=k=>`<span class="kicon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${KIND_ICON[Object.hasOwn(KIND_ICON,k)?k:'other']}</svg></span>`;
 /* 09-컴포넌트 12-2 리스트 행: 옵션 on/off 컴포넌트 ("없애줘" = 옵션 off). 좌우·위아래 24, 최소 64
    lead: {icon:topic} 종류 아이콘 | {num:n} 번호 | 없음, size: 'medium'(36, 기본) | 'small'(30) · sub: 둘째 줄 html('' = off) · badge: tag(없으면 off) · trailing: 오른쪽 화살표 영역 40×24
-   preBadge: 글자 앞 배지(12-1 보합 날) · 최소 높이: 둘째 줄 on 64 / off 44 · el: 'button' | 'a' | 'div'(누를 수 없음) · pad: 'small' 8 | 'medium' 12 | 'large' 20 | 'xlarge' 24(기본) · lines: 0 = 줄바꿈(기본) | 1 = 제목·둘째 줄 모두 1줄 말줄임 … · 순서: lead → 글자 → badge → trailing */
+   weight: 제목 굵기 500(기본) | 600 · preBadge: 글자 앞 배지(12-1 보합 날) · 최소 높이: 둘째 줄 on 64 / off 44 · el: 'button' | 'a' | 'div'(누를 수 없음) · pad: 'small' 8 | 'medium' 12 | 'large' 20 | 'xlarge' 24(기본) · lines: 0 = 줄바꿈(기본) | 1 = 제목·둘째 줄 모두 1줄 말줄임 … · 순서: lead → 글자 → badge → trailing */
 const TRAIL='<span class="ltr" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span>';
 const PADC={small:' p-s',medium:' p-m',large:' p-l',xlarge:''}; /* 위아래 패딩: small 8 · medium 12 · large 20 · xlarge 24(기본) */
-function listRow({lead=null,title='',sub='',badge=null,trailing=false,el='div',attrs='',lines=0,pad='xlarge',preBadge=null}={}){
+function listRow({lead=null,title='',sub='',badge=null,trailing=false,el='div',attrs='',lines=0,pad='xlarge',preBadge=null,weight=500}={}){
   const LI=lead?.num!=null?`<span class="kicon rn">${esc(lead.num)}</span>`:lead&&'icon' in lead?kindIcon(lead.icon):'';
   const L=LI?`<span class="lead${lead.size==='small'?' sm':''}">${LI}</span>`:'';
-  const T=`<span class="ft${lines===1?' l1':''}"><span class="fh">${esc(title)}</span>${sub?`<span class="fs">${sub}</span>`:''}</span>`;
+  const T=`<span class="ft${lines===1?' l1':''}"><span class="fh${weight===600?' w6':''}">${esc(title)}</span>${sub?`<span class="fs">${sub}</span>`:''}</span>`;
   const B=badge?`<span class="tag ftag ${TC[badge]||'t-unk'}">${TL[badge]||'중립'}</span>`:'';
   const P=preBadge?`<span class="tag pbadge ${TC[preBadge]||'t-unk'}">${TL[preBadge]||'중립'}</span>`:''; /* 12-1 보합 날: 글자 앞 배지, 배지 → 글자 6 */
   return `<div class="frow"><${el} class="fsum${el==='div'?'':' rbtn'}${PADC[pad]||''}${sub?'':' nosub'}"${attrs?' '+attrs:''}>${L}${P}${T}${B}${trailing?TRAIL:''}</${el}></div>`;
@@ -410,7 +411,7 @@ function reasonCard(reasons,day){
     const n=Number.isFinite(+r.n)&&+r.n>0?+r.n:i+1;
     const si=all.length?regSrc(r.text,all):-1;
     /* 등락 이유: 번호·둘째 줄 on, badge·trailing off */
-    return listRow({lead:{num:n,size:'small'},pad:'large',title:r.text,sub:srcText||tt?`${esc(srcText)}${srcText&&tt?SEP:''}${tt}`:'',
+    return listRow({lead:{num:n,size:'small'},pad:'large',weight:600,title:r.text,sub:srcText||tt?`${esc(srcText)}${srcText&&tt?SEP:''}${tt}`:'',
       el:all.length?'button':'div',attrs:all.length?`data-act="src" data-s="${si}" aria-haspopup="dialog"`:''});
   }).join('');
   return `<div class="card rcard">${rows}</div>`;
