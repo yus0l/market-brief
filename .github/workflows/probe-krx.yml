@@ -1,13 +1,13 @@
-# 일회성 시험(12/02~03): KRX OPEN API 아침 반영 시각. 12/3 KST 06:30·07:00·07:30·07:55에 12/2 기준 호출. 결과는 로그로만(커밋 없음). 끝나면 삭제
+# 일회성 시험: KRX OPEN API 아침 반영 시각. 12/3 예약은 GitHub 장애로 안 돌아 12/4 KST 06:30·07:00·07:30·07:55에 12/3 기준으로 다시. 결과는 로그로만(커밋 없음). 끝나면 삭제
 name: probe-krx
 on:
   workflow_dispatch:
     inputs: { basDd: { description: "YYYYMMDD", required: true } }
-  schedule:  # UTC 12/2 = KST 12/3 아침. 시험 끝나면 파일째 삭제
-    - cron: "30 21 2 12 *"
-    - cron: "0 22 2 12 *"
-    - cron: "30 22 2 12 *"
-    - cron: "55 22 2 12 *"
+  schedule:  # UTC 12/3 = KST 12/4 아침. 시험 끝나면 파일째 삭제
+    - cron: "30 21 3 12 *"
+    - cron: "0 22 3 12 *"
+    - cron: "30 22 3 12 *"
+    - cron: "55 22 3 12 *"
 permissions: { contents: read }
 jobs:
   probe:
@@ -15,5 +15,5 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
-      - run: python3 -u pipeline/probe_krx.py "${{ inputs.basDd || '20261202' }}"
+      - run: python3 -u pipeline/probe_krx.py "${{ inputs.basDd || '20261203' }}"
         env: { KRX_API_KEY: "${{ secrets.KRX_API_KEY }}" }
