@@ -204,6 +204,8 @@ body.ialist .app{padding-top:0} /* safe-area는 네비 위에 (12/3 사용자) *
 .flat-list .card.mhd{padding:0 0 10px} /* 카드 아래만 10 (12/3 사용자). 접힘: 헤더 아래 8 + 10 / 펼침: 헤더 아래 8 → 행(16) → 10 */
 .mhd>summary{display:flex;align-items:center;gap:8px;padding:24px 24px 8px;font:700 17px/1.25 var(--font);color:#000;list-style:none;cursor:pointer}
 .mhd>summary::-webkit-details-marker{display:none}
+/* 리스트 헤더 타이틀 굵기 옵션: 사이즈 기본 / 600(hw6). 참고할 소식 헤더만 600 (12/3 사용자). trailing·보조설명은 자기 굵기 */
+.sec h3.lhead.hw6,.mhd>summary.hw6{font-weight:600}
 .sec h3.has-sub,.mhd>summary.has-sub{flex-wrap:wrap;row-gap:2px} /* 타이틀 줄 ↔ 보조설명 간격 2, 모든 사이즈 (12/3 사용자) */
 .hsub{flex:0 0 100%;font:400 13px/1.35 var(--font);color:#3C3C4399} /* secondary, trailing default와 같음 (12/3 사용자) */ /* 보조설명 medium (타이틀 large·medium) */
 .lhead.h-s .hsub{font-size:12px} /* small */
@@ -442,7 +444,7 @@ function freshList(items,emptyHtml,s){
   const rest=items.filter(x=>!big.includes(x));
   /* 09-컴포넌트 8-1(정정): "그 밖의 소식 N개" = 카드 한 장 안에 리스트 헤더(medium) + trailing "자세히 보기"/펼치면 "접기". 누르면 같은 카드 안 헤더 아래에 작은 소식 행 */
   const sub=HEAD_SUB.more;
-  const more=rest.length?`<details class="card mhd"${big.length?'':' open'}><summary class="mhd-h${subCls(sub)}">참고할 소식 ${rest.length}개<span class="htr"><span class="htx"><span class="t-c">자세히 보기</span><span class="t-o">접기</span></span>${htrSvg('right','t-c')}${htrSvg('up','t-o')}</span>${hsub(sub)}</summary>${rest.map(x=>frow(x,'large',600)).join('')}</details>`:'';
+  const more=rest.length?`<details class="card mhd"${big.length?'':' open'}><summary class="mhd-h hw6${subCls(sub)}">참고할 소식 ${rest.length}개<span class="htr"><span class="htx"><span class="t-c">자세히 보기</span><span class="t-o">접기</span></span>${htrSvg('right','t-c')}${htrSvg('up','t-o')}</span>${hsub(sub)}</summary>${rest.map(x=>frow(x,'large',600)).join('')}</details>`:'';
   /* 00-방향 3-29 / 09-컴포넌트 17: 큰 소식은 예전 카드 모양(배지 호재/악재만 → 제목 → 해설 → 출처 줄), 상자 없음, 아이콘 없음 */
   const bigHtml=big.map(x=>card(x,s,false,!String(x.why??'').trim(),true,true) /* 3-30: why가 비면 해설 줄 빼고 제목 → 출처 16 / 3-33: 카드 전체를 누르면 시트 */.replace('<div class="card"','<div class="card bigc"')).join('');
   return (big.length?bigHtml:'')+more; /* 큰 소식 카드 → 이 카드 12. 큰 소식 0개 문구는 오늘 소식 헤더 보조설명으로 (12/3 사용자 정정) */
