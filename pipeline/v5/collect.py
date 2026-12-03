@@ -41,13 +41,23 @@ def gnews1(q, ko):
     return out, None
 BLOCK = set(CFG.get("block_outlets", []))   # 개인 의견 글 매체(네이버 블로그·프리미엄콘텐츠·머니스토리) — AI에 넘기기 전에 뺌 (08-정리규칙 ⓪ · 12/2 기획)
 blocked = [0]
+SPLIT = {True: ["주가", "실적", "AI", "미국"], False: ["stock", "AI", "earnings", "China"]}
+def leaf(q, c, ko, depth=0):
+    """한 날짜 칸이 100건 상한이면 낱말 하나로 '있음/없음' 둘로 나눠 다시 받음(겹치지 않음, 합치면 전체). 최대 4번 나눔 (12/3 기획)"""
+    a, e = gnews1(f"{q} {c}", ko)
+    if len(a) < 100 or depth >= len(SPLIT[ko]): return a, [e] if e else [], [f"{q} {c}"] if len(a) >= 100 else [], 1
+    w = SPLIT[ko][depth]; base = f"({q})" if " OR " in q else q
+    out, errs, full, n = [], [], [], 1
+    for sub in (f"{base} {w}", f"{base} -{w}"):
+        a2, e2, f2, n2 = leaf(sub, c, ko, depth + 1); out += a2; errs += e2; full += f2; n += n2
+    return out, errs, full, n
+calls = [0]
 def gnews(q, ko, parts):
-    """날짜 칸마다 받아 합침. 같은 링크는 한 번. 칸이 100건이면 잘렸다고 표시(full)"""
+    """날짜 칸마다 받아 합침. 같은 링크는 한 번. 칸이 상한이면 나눠 받고(leaf), 그래도 100건인 칸만 full로 표시"""
     arts, seen, errs, full = [], set(), [], []
     for c in parts:
-        a, e = gnews1(f"{q} {c}", ko)
-        if e: errs.append(f"{c}: {e}")
-        if len(a) >= 100: full.append(c)
+        a, e, f, n = leaf(q, c, ko); calls[0] += n
+        errs += [f"{c}: {x}" for x in e]; full += f
         for x in a:
             if x["outlet"] in BLOCK: blocked[0] += 1; continue
             if x["url"] not in seen: seen.add(x["url"]); arts.append(x)
@@ -80,23 +90,23 @@ parts = chunks(W["start"], now)
 res = {"market": MK, "collected": now.isoformat(), "window": {k: v.isoformat() for k, v in W.items()}, "parts": parts,
        "stocks": {}, "sectors": {}, "prices": {}, "log": []}
 for s in CFG[MK]:
-    b0 = blocked[0]; arts, err, full = gnews(s["q"], MK == "KR", parts); q = s["q"]
+    b0, k0 = blocked[0], calls[0]; arts, err, full = gnews(s["q"], MK == "KR", parts); q = s["q"]
     if len(arts) < 3 and s.get("q_alt"):   # 남은 기사가 3건 미만이면 대체 검색어로 넓힘 (12/2 기획)
         q = s["q_alt"]; a2, err, full = gnews(q, MK == "KR", parts)
         have = {x["url"] for x in arts}; arts += [x for x in a2 if x["url"] not in have]
-    d = {"query": q, "articles": arts, "err": err, "full": full, "blocked": blocked[0] - b0}
+    d = {"query": q, "articles": arts, "err": err, "full": full, "blocked": blocked[0] - b0, "calls": calls[0] - k0}
     if MK == "US": d["filings"], d["sec_err"] = sec(s["cik"], W["start"])
     res["stocks"][s["code"]] = d
     print(MK, s["name"], q, len(arts), "뺀 매체글", d["blocked"], err, "100건 찬 칸:" if full else "", *full, flush=True)
 for sec_name in dict.fromkeys(s["sector"] for s in CFG[MK]):
     for q in CFG["sectors"][sec_name]:
-        arts, err, full = gnews(q, bool(re.search(r"[가-힣]", q)), parts)   # 한글 없는 검색어 = 영어 구글 뉴스(미국 소식 → 한국 종목, 12/2 사용자)
-        res["sectors"].setdefault(sec_name, []).append({"query": q, "articles": arts, "err": err, "full": full})
+        k0 = calls[0]; arts, err, full = gnews(q, bool(re.search(r"[가-힣]", q)), parts)   # 한글 없는 검색어 = 영어 구글 뉴스(미국 소식 → 한국 종목, 12/2 사용자)
+        res["sectors"].setdefault(sec_name, []).append({"query": q, "articles": arts, "err": err, "full": full, "calls": calls[0] - k0})
         print("업종", sec_name, q, len(arts), err, "100건 찬 칸:" if full else "", *full, flush=True)
 res["brief"] = []
 for q in CFG.get("brief_queries", []) if MK == "KR" else []:   # 시황 기사: 회차마다 한 번 모아 모든 종목에 (00-방향 4-1-3 · 12/3 사용자)
-    arts, err, full = gnews(q, True, parts)
-    res["brief"].append({"query": q, "articles": arts, "err": err, "full": full})
+    k0 = calls[0]; arts, err, full = gnews(q, True, parts)
+    res["brief"].append({"query": q, "articles": arts, "err": err, "full": full, "calls": calls[0] - k0})
     print("시황", q, len(arts), err, "100건 찬 칸:" if full else "", *full, flush=True)
 t1 = time.time()
 if MK == "KR":   # 오늘 값이 없으면 하루씩 뒤로 (월요일 → 금요일, 쉬는 날 건너뜀)
