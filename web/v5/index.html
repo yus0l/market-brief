@@ -283,6 +283,11 @@ body.adding .app{padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))} /*
 .picked:empty{display:none}
 .note{font-size:13px;color:var(--sub);margin:12px 0 0}
 .banner{font-size:13px;color:var(--sub);margin:0 0 14px} /* 주말 띠: 상자 없이 칩 줄 바로 아래 한 줄 */
+/* 09-컴포넌트 23/23-1 (12/3 사용자): 소식 화면 종목 이름 = 타이틀(22px 700, 패딩 좌우·위·아래 24) + 보조설명 small 기준 시각(아래 4).
+   예전 큰 이름(28px, 위 24·아래 24 따로)을 대체. 타이틀 아래 패딩 24 뒤에 바로 첫 칸 헤더(헤더 위 24 그대로). ⌄·시트는 기존 흐름 옵션(NAME_PICK) */
+.top.picker.ttl{padding:24px}
+.top .ttl-h.pname{margin:0;font:700 22px/1.25 var(--font);letter-spacing:normal;color:#000}
+.top.picker.ttl+#body>.stock{padding-top:0}
 </style>
 </head>
 <body>
@@ -687,7 +692,7 @@ async function show(){
   const chips=mine.map((c,i)=>`<button class="chip${IMG_CHIP?' has-img':''}" aria-pressed="${i===cur}" data-i="${i}">${IMG_CHIP?chipFace(stockOf(c)?.name||c):chipText(stockOf(c)?.name||c)}</button>`).join('')
    +'<button class="chip icon" data-act="add" aria-label="종목 추가"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10 3v14M3 10h14"/></svg></button>';
   view.innerHTML=PICKER==='sheet'
-    ?`${navBar({back:IA_LIST,titleHtml:`<button class="ntitle" id="ntitle"${NAME_PICK?' data-act="sheet" aria-haspopup="dialog"':''} tabindex="-1" aria-hidden="true"><span>${esc(stockOf(curCode())?.name||curCode())}</span></button>`,cls:'snav'})}<div class="top mine picker">${NAME_PICK?`<button class="pname" id="pname" data-act="sheet" aria-haspopup="dialog" aria-expanded="false"><span>${esc(stockOf(curCode())?.name||curCode())}</span><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M5.5 8l4.5 4.5L14.5 8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`:`<h1 class="pname" id="pname"><span>${esc(stockOf(curCode())?.name||curCode())}</span></h1>`}<p class="tsub ts-s" id="pasof" hidden></p></div><div id="body"></div>`
+    ?`${navBar({back:IA_LIST,titleHtml:`<button class="ntitle" id="ntitle"${NAME_PICK?' data-act="sheet" aria-haspopup="dialog"':''} tabindex="-1" aria-hidden="true"><span>${esc(stockOf(curCode())?.name||curCode())}</span></button>`,cls:'snav'})}<div class="top mine picker ttl">${NAME_PICK?`<button class="ttl-h pname" id="pname" data-act="sheet" aria-haspopup="dialog" aria-expanded="false"><span>${esc(stockOf(curCode())?.name||curCode())}</span><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M5.5 8l4.5 4.5L14.5 8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`:`<h1 class="ttl-h pname" id="pname"><span>${esc(stockOf(curCode())?.name||curCode())}</span></h1>`}<p class="tsub ts-s" id="pasof" hidden></p></div><div id="body"></div>`
     :`<div class="top mine"><div class="chips">${chips}</div></div><div id="body"></div>`;
   document.body.classList.toggle('snav',PICKER==='sheet');watchName();
   const body=document.getElementById('body'),code=curCode(),st=stockOf(code);
