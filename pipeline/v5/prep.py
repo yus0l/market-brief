@@ -18,7 +18,7 @@ for s in CFG[mk]:
     for src, lst in lists:
         for a in lst:
             t = dt.datetime.fromisoformat(a["time"]); key = a["title"].strip()
-            if not (W["start"] <= t <= end) or key in seen: continue
+            if not (W["start"] < t <= end) or key in seen: continue
             seen.add(key); arts.append(dict(a, src=src))
     arts.sort(key=lambda a: a["time"])
     for i, a in enumerate(arts, 1): a["id"] = i
