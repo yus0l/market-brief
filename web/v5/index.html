@@ -130,6 +130,7 @@ details.arts[open] .chev{transform:rotate(90deg)}
 .rbtn{width:100%;border:0;background:none;font:inherit;text-align:left;color:inherit;text-decoration:none;cursor:pointer}
 .ltr{flex:none;align-self:center;box-sizing:border-box;width:40px;height:24px;padding-left:16px;margin-left:-16px;display:flex;align-items:center;justify-content:flex-end;color:#3C3C4399} /* trailing 40×24, 왼쪽 16이 간격(행 gap 16 대신), 색·선은 기획 초안 */
 .ltr svg{width:24px;height:24px}
+.ft.l1 .fh,.ft.l1 .fs{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} /* lines:1 — 출처 시트 기사 행 (12/3 사용자) */
 .rn{flex:none;align-self:flex-start;margin-right:-4px;font:500 17px/1.35 var(--font);color:#000} /* 번호 ↔ 문장 12 (행 gap 16 − 4) */
 .rn+.ft{align-self:flex-start}
 /* 출처 시트: 제목 왼쪽 정렬·줄바꿈, 기사 행 = 리스트 행(12) */
@@ -334,11 +335,11 @@ const KIND_ICON={
 const kindIcon=k=>`<span class="kicon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${KIND_ICON[Object.hasOwn(KIND_ICON,k)?k:'other']}</svg></span>`;
 /* 09-컴포넌트 12-2 리스트 행: 옵션 on/off 컴포넌트 ("없애줘" = 옵션 off). 좌우·위아래 24, 최소 64
    lead: {icon:topic} 종류 아이콘 36×36 | {num:n} 번호 | 없음 · sub: 둘째 줄 html('' = off) · badge: tag(없으면 off) · trailing: 오른쪽 화살표 영역 40×24
-   el: 'button' | 'a' | 'div'(누를 수 없음) · 순서: lead → 글자 → badge → trailing */
+   el: 'button' | 'a' | 'div'(누를 수 없음) · lines: 0 = 줄바꿈(기본) | 1 = 제목·둘째 줄 모두 1줄 말줄임 … · 순서: lead → 글자 → badge → trailing */
 const TRAIL='<span class="ltr" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span>';
-function listRow({lead=null,title='',sub='',badge=null,trailing=false,el='div',attrs=''}={}){
+function listRow({lead=null,title='',sub='',badge=null,trailing=false,el='div',attrs='',lines=0}={}){
   const L=lead?.num!=null?`<span class="rn">${esc(lead.num)}.</span>`:lead&&'icon' in lead?kindIcon(lead.icon):'';
-  const T=`<span class="ft"><span class="fh">${esc(title)}</span>${sub?`<span class="fs">${sub}</span>`:''}</span>`;
+  const T=`<span class="ft${lines===1?' l1':''}"><span class="fh">${esc(title)}</span>${sub?`<span class="fs">${sub}</span>`:''}</span>`;
   const B=badge?`<span class="tag ftag ${TC[badge]||'t-unk'}">${TL[badge]||'중립'}</span>`:'';
   return `<div class="frow"><${el} class="fsum${el==='div'?'':' rbtn'}"${attrs?' '+attrs:''}>${L}${T}${B}${trailing?TRAIL:''}</${el}></div>`;
 }
@@ -525,7 +526,7 @@ function openSrcSheet(i,opener){
   const r=SRC[i];if(!r)return;
   /* 시트 기사 행: 둘째 줄·trailing on (12/3 사용자), 아이콘·badge off */
   const list=r.arts.map(a=>{const u=safeUrl(a.url),tt=timeTag(a.time);
-    return listRow({title:a.title,sub:`${esc(a.outlet)}${a.outlet&&tt?SEP:''}${tt}`,trailing:!!u,
+    return listRow({title:a.title,sub:`${esc(a.outlet)}${a.outlet&&tt?SEP:''}${tt}`,trailing:!!u,lines:1,
       el:u?'a':'div',attrs:u?`href="${esc(u)}" target="_blank" rel="noopener noreferrer"`:''});}).join('');
   if(makeSheet({cls:'rsheet',title:r.title,list,opener}))(sheetEl.querySelector('.sheet-list .rbtn')||sheetEl).focus?.({preventScroll:true});
 }
