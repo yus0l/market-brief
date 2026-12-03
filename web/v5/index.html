@@ -73,6 +73,8 @@ button.pname::before{content:"";position:absolute;left:0;right:0;top:50%;height:
 .sec{margin-bottom:40px} /* 칸 사이 40px (09-컴포넌트 2) */
 /* 09-컴포넌트 21 다른 종목 바로 가기: 헤더 아래 8, 좌우 24, 칩 1장 Chip 크기, 사이 4·줄 사이 8, 바탕 #FFF·글자 #000 500 (수치 기획 초안) */
 .jchips{display:flex;flex-wrap:wrap;gap:8px 6px;padding:8px 24px 0} /* 칩 사이 6 (12/3) · 줄 사이 8 */
+.jpct{margin-left:4px;font:500 15px/125.2% var(--font)} /* 칩 등락률: 오름 #FF3B30 · 내림 #007AFF · 0 #3C3C4399 (.up/.down/.flat) */
+.jpct[hidden]{display:none}
 .chip.jchip{background:#FFF;color:#000;font-weight:500;cursor:pointer}
 .sec h3{font-size:18px;font-weight:700;color:var(--ink);margin:0;letter-spacing:-.01em;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
 .sec h3 .pct{font-size:18px;white-space:nowrap}
@@ -525,6 +527,19 @@ function josaWa(name){
   if(c>=0xAC00&&c<=0xD7A3)return (c-0xAC00)%28?'과':'와';
   return /[lmn]$/i.test(t)?'과':'와';
 }
+/* 09-컴포넌트 21 (12/3 사용자, 모양 기획 초안): 맨 아래 칩 이름 뒤 4에 어제 등락률. 종목 파일을 읽어 채움, 못 읽으면 이름만 */
+const PCT=new Map();
+async function loadPct(code){
+  if(PCT.has(code)){if(PCT.get(code)!==undefined)paintPct(code);return;}
+  PCT.set(code,undefined);
+  try{const s=await getJSON(encodeURIComponent(code)+'.json'),ls=s.lastSession;PCT.set(code,ls&&typeof ls.flucRt==='number'?{v:ls.flucRt,d:VERB[ls.dir]?ls.dir:'flat'}:null);}
+  catch(e){if(e instanceof BadKey){badKey();return;}PCT.set(code,null);}
+  paintPct(code);
+}
+function paintPct(code){
+  const p=PCT.get(code);if(!p)return;
+  document.querySelectorAll(`.jchip[data-code="${CSS.escape(code)}"] .jpct`).forEach(e=>{e.textContent=`${p.v>0?'+':''}${p.v.toFixed(2)}%`;e.className='jpct '+(p.d==='up'?'up':p.d==='down'?'down':'flat');e.hidden=false;});
+}
 function jumpSec(){
   if(!JUMP_ON)return '';
   const now=curCode(),has=c=>c!==now&&stockOf(c);
@@ -535,7 +550,7 @@ function jumpSec(){
     else codes=index.map(x=>x.code).filter(has);
   }
   if(!codes.length)return '';
-  return `<section class="sec jump"><h3 class="lhead h-m">${esc(title)}</h3><div class="jchips">${codes.map(c=>`<button class="chip jchip" data-act="jump" data-code="${esc(c)}">${esc(stockOf(c)?.name||c)}</button>`).join('')}</div></section>`;
+  return `<section class="sec jump"><h3 class="lhead h-m">${esc(title)}</h3><div class="jchips">${codes.map(c=>`<button class="chip jchip" data-act="jump" data-code="${esc(c)}"><span>${esc(stockOf(c)?.name||c)}</span><span class="jpct" hidden></span></button>`).join('')}</div></section>`;
 }
 function renderStock(s,ban){
   const noPrice=s.lastSession==null; /* 임시 (12/2 기획): 주가 없음(미국 등) → 아래 칸 통째로 숨김 */
@@ -720,6 +735,7 @@ async function show(){
     if(curCode()!==code||!document.contains(body))return;
     const b=(st?.market||'KR')==='KR'?banner(s.asof):''; /* ④ 주말·공휴일: 한국 시장 기준이라 한국 종목만 (미국은 규칙 정해지면) */
     SRC=[];body.innerHTML=renderStock(s,b);
+    body.querySelectorAll('.jchip').forEach(c=>loadPct(c.dataset.code));
     {const pa=document.getElementById('pasof');if(pa&&TITLE_ASOF){pa.textContent=asofLabel(s.asof);pa.hidden=!pa.textContent;}} /* 23-1: 큰 이름 아래 기준 시각 (small) */
     document.getElementById('footPrice').hidden=s.lastSession==null; /* 주가 없으면 "주가: …" 빼기 */
   }catch(e){
