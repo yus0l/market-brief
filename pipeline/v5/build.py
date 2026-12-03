@@ -11,7 +11,7 @@ mk = col["market"]; asof = col["window"]["end"]; idx = []; stats = {}   # 기준
 new = lambda L: sorted(L, key=lambda i: i["first"], reverse=True)
 def one(code, pool):
     j = json.load(open(f"{D}/judge/{code}.json", encoding="utf-8")); s = pool["stock"]; A = {a["id"]: a for a in pool["articles"]}
-    used, items, skip, mixed, moved, span = set(), {"fresh": [], "day": []}, [], 0, 0, []
+    used, items, skip, mixed, moved, span, wraps = set(), {"fresh": [], "day": []}, [], 0, 0, [], []
     close = datetime.fromisoformat(pool["close"]); T = lambda a: datetime.fromisoformat(a["time"])
     for n, x in enumerate(j["news"], 1):
         if x.get("kind") in ("null", "None", "", "none"): x["kind"] = None   # AI가 글자 "null"로 쓰는 실수
@@ -24,7 +24,8 @@ def one(code, pool):
         # 칸은 코드가 정함 (00-방향 3-9-1 · 12/3 사용자): 첫 기사 ≤ 마지막 장 마감 = day, 뒤 = fresh. AI는 장 마감 정리 기사(wrap)일 때만 fresh → day
         slot = "day" if T(arts[0]) <= close or x.get("wrap") else "fresh"
         if x.get("slot") in items and x["slot"] != slot: moved += 1
-        if T(arts[0]) <= close < T(arts[-1]) and not x.get("wrap"): span.append(x.get("title", "")[:30])   # 마감 앞뒤 기사를 한 카드로 묶음 — 같은 사건인지 검수용
+        if x.get("wrap") and T(arts[0]) > close: wraps.append(f"{code}-{n}")   # AI가 장 마감 정리로 day에 옮긴 카드 (검수용)
+        if T(arts[0]) <= close < T(arts[-1]) and not x.get("wrap"): span.append(f"{code}-{n}")   # 마감 앞뒤 기사를 한 카드로 묶음 — 같은 사건인지 검수용
         imp = "big" if x.get("impact") == "big" and x["tag"] != "unk" else "small"   # 영향 크기 (I-1 · 12/3 기획): 빠지면 small, 중립은 언제나 small
         it = {"id": f"{code}-{n}", "tag": x["tag"], "kind": x.get("kind"), "impact": imp, "sectorNews": all(a["src"] in ("업종", "미국", "시황") for a in arts),
               "first": arts[0]["time"], "title": x["title"].strip(), "why": x["why"].strip(),
@@ -56,7 +57,8 @@ def one(code, pool):
     cw = {k: v for k, v in (j.get("cutWhy") or {}).items() if v not in ("다른 업종", "의견·추천·모음", "주가와 상관없음")}
     if cw: r["cutWhyOther"] = len(cw)   # 정한 세 이유 밖의 값 (검수용 · 12/3 기획)
     r["slotMoved"] = moved   # AI 칸과 코드 칸이 다른 카드 수
-    if span: r["span"] = len(span)   # 마감 앞뒤 기사를 묶은 카드 수
+    if span: r["span"] = span   # 마감 앞뒤 기사를 묶은 카드 id (검사 목록)
+    if wraps: r["wrap"] = wraps
     if skip: r["skipped"] = skip; print("  뺀 소식", code, skip)
     return r
 for code, pool in pools.items():
