@@ -92,6 +92,7 @@ button.pname::before{content:"";position:absolute;left:0;right:0;top:50%;height:
 .flat-list .stock{padding-left:0;padding-right:0;padding-bottom:0} /* 화면 아래 패딩 8 뺌 (12/3 기획) */
 .flat-list .stock>.sec:last-child{margin-bottom:36px} /* 마지막 칸(다른 종목 칩, 없으면 오늘 소식) → 안내 글자 40 = 36 + 안내 줄 위 4 (12/3 기획) */
 .flat-list .top.picker,.flat-list .sec>h3,.flat-list .sec>.none,.flat-list .sec>.empty,.flat-list .sec>.nobig,.flat-list .banner,.flat-list .foot{padding-left:24px;padding-right:24px}
+.t-meta{background:#8E8E9314;color:#3C3C4399} /* 예정·전망·업종·미국 회색 알약 (색 기획 초안) */
 .ctop{display:flex;gap:4px;align-items:center;margin-bottom:16px;flex-wrap:wrap} /* 배지 줄 → 제목 16px */
 .tag{font-size:13px;font-weight:500;border-radius:6px;padding:2px 8px}
 .t-bad{background:var(--badbg);color:var(--bad)}.t-good{background:var(--goodbg);color:var(--good)}.t-unk{background:var(--unkbg);color:var(--unk)} /* 중립(unk) = 회색 (12/2 사용자, 노랑은 되돌림 · 3-19 이름 바꿈) */
@@ -387,7 +388,9 @@ function card(x,s,mini,nw,bare,whole){ /* whole: 카드 전체를 누르면 출�
   const sec=x.sectorNews?`<span class="kind">${esc(s.sector)} 업종</span>`:'';
   const srcText=src.length?`${src[0].outlet}${outlets>1?` 외 ${outlets-1}곳`:''}`:'';
   /* 출처 줄 = "{매체}・{시각} ›" 하나의 펼치기 버튼, 읽기용 "출처 매일경제 외 2곳, 10시간 전" (09-컴포넌트 3) */
-  const head=`<div class="ctop"><span class="tag ${bare?'ftag ':''}${TC[x.tag]||'t-unk'}">${TL[x.tag]||'중립'}</span>${bare?'':`${kind}${sec}`}</div>
+  /* 00-방향 3-25-1 (12/3 사용자): 큰 소식 카드(bare)는 3-14 배지 다시 켬. 호재/악재 → 예정 → 전망 → 업종 → 미국, 모두 .ftag 알약, 개수 제한 없음·넘치면 다음 줄(사이 4) */
+  const meta=bare?[x.kind==='plan'&&'예정',x.kind==='forecast'&&'전망',x.sectorNews&&s.sector&&`${s.sector} 업종`,x.origin==='us'&&'미국'].filter(Boolean).map(t=>`<span class="tag ftag t-meta">${esc(t)}</span>`).join(''):'';
+  const head=`<div class="ctop"><span class="tag ${bare?'ftag ':''}${TC[x.tag]||'t-unk'}">${TL[x.tag]||'중립'}</span>${bare?meta:`${kind}${sec}`}</div>
   <h4${nw?' class="nw"':''}>${esc(x.title)}</h4>`;
   /* 작은 카드: 배지·제목만, 누르면 그 카드만 해설·출처까지 펼침 */
   const si=src.length?regSrc(x.title,src.map(a=>({...a,time:a.time||x.first}))):-1; /* 시트 제목 = 소식 제목 */
