@@ -9,6 +9,22 @@ HANJA = {"美": "미국", "中": "중국", "韓": "한국", "日": "일본", "�
          "車": "자동차", "對": "대", "株": "주식", "銀": "은행", "社": "회사", "野": "야당", "與": "여당", "證": "증권"}   # 제목 한자 풀기 (00-방향 3-34 · 12/3 사용자) — 표에 없는 한자는 hanjaLeft로 보고
 HJ = re.compile(r"[\u3400-\u9fff\uf900-\ufaff]")
 def hj(t): return re.sub("|".join(HANJA), lambda m: HANJA[m.group()], t)
+OUT_OK = re.compile(r"^[가-힣ㄱ-ㅎㅏ-ㅣA-Za-z0-9\u00C0-\u024F\s.,·&'’\-_()/:!?+@#%|\"“”]*$")   # 한글·영문·숫자·기본 기호 (3-37)
+SLD2 = {"co", "com", "or", "ne", "go", "ac", "net", "org", "gov", "edu", "re", "pe"}
+def outlet(a):
+    """매체 이름이 한글·영문 밖 글자면 사이트 주소의 등록 도메인 이름으로 (00-방향 3-37 · 12/3 사용자). 예: twaslnews1.twaslnews.com → twaslnews"""
+    o = a.get("outlet", "")
+    if OUT_OK.match(o): return o
+    h = re.sub(r"^https?://", "", a.get("site", "")).split("/")[0].split(":")[0].lower().split(".")
+    if len(h) < 2: outletNo.append(o); return o   # 주소 없음(12/3 이전 수집분) → 그대로, build-stats에 남김
+    name = h[-3] if len(h) >= 3 and len(h[-1]) == 2 and h[-2] in SLD2 else h[-2]
+    outletFix.append(f"{o}→{name}"); return name
+def src_of(a): return {"outlet": outlet(a), "title": a["title"], "url": a["url"], "time": a["time"], "_ok": OUT_OK.match(a.get("outlet", "")) is not None}
+def lead_first(L):   # 대표 매체(sources[0], 화면 "{매체} 외 N곳") = 원래 이름이 한글·영문인 첫 출처를 앞으로, 나머지 순서 그대로
+    k = next((i for i, s in enumerate(L) if s.pop("_ok", True)), 0)
+    for s in L: s.pop("_ok", None)
+    return [L[k]] + L[:k] + L[k + 1:] if L else L
+outletFix, outletNo = [], []
 CAUSAL = re.compile(r"때문|덕분|영향으로|영향에|영향을 받|[해어아워]서 (\S+ ){0,2}(올랐|내렸)")
 from collections import Counter
 TOPICS = ("earnings", "contract", "mna", "policy", "lawsuit", "analyst", "product", "industry", "overseas", "other")   # 소식 종류 아이콘 (3-28 · 09-컴포넌트 14 · 12/3)
@@ -49,7 +65,7 @@ def one(code, pool):
         imp = "big" if x.get("impact") == "big" and x["tag"] != "unk" else "small"   # 영향 크기 (I-1 · 12/3 기획): 빠지면 small, 중립은 언제나 small
         it = {"id": f"{code}-{n}", "tag": x["tag"], "kind": x.get("kind"), "impact": imp, "sectorNews": all(a["src"] in ("업종", "미국", "시황") for a in arts),
               "first": arts[0]["time"], "title": hj(x["title"].strip()), "why": x["why"].strip(),
-              "sources": [{"outlet": a["outlet"], "title": a["title"], "url": a["url"], "time": a["time"]} for a in arts] + x.get("rule_sources", [])}
+              "sources": [src_of(a) for a in arts] + x.get("rule_sources", [])}
         if any(a["src"] == "미국" for a in arts): it["origin"] = "us"   # 미국 배지 (I-2 · 12/3): 영어 기사가 하나라도 근거면
         if x.get("icon") in ICONS: it["icon"] = x["icon"]   # 목록 밖·빈 값은 버림 → 화면은 topic 아이콘 (3-28-1)
         it["topic"] = "overseas" if it.get("origin") == "us" else x.get("topic") if x.get("topic") in TOPICS else "other"   # 빠지거나 틀리면 other, 미국 근거면 overseas
@@ -59,7 +75,8 @@ def one(code, pool):
     for r, cid, ids in attach:   # 같은 일의 후속 기사: 기존 카드 출처에만 더함 (칸·tag·impact·why 그대로)
         it = byid.get(cid[1:] if cid.startswith("c") else cid); ids = [i for i in ids if i in A and i not in used]
         if not it or not ids: skip.append(f"attach {r}:{cid}"); continue
-        used |= set(ids); it["sources"] += [{"outlet": A[i]["outlet"], "title": A[i]["title"], "url": A[i]["url"], "time": A[i]["time"]} for i in sorted(ids, key=lambda i: A[i]["time"])]
+        used |= set(ids); it["sources"] += [src_of(A[i]) for i in sorted(ids, key=lambda i: A[i]["time"])]
+    for it in items["fresh"] + items["day"]: it["sources"] = lead_first(it["sources"])
     ls = None
     r = col.get("prices", {}).get("rows", {}).get(code)
     if r:
@@ -100,6 +117,8 @@ def one(code, pool):
     if wraps: r["wrap"] = wraps
     if wrapNo: r["wrapRejected"] = wrapNo   # AI가 wrap을 붙였지만 다음 장 시작 뒤 기사라 fresh에 둔 카드
     if usmove: r["usmove"] = usmove
+    if outletFix: r["outletFix"] = sorted(set(outletFix)); outletFix.clear()
+    if outletNo: r["outletNoSite"] = sorted(set(outletNo)); outletNo.clear()
     left = [i["id"] for i in fresh + day if HJ.search(i["title"])] + [f"{code}-r{x['n']}" for x in out["reasons"] if HJ.search(x["text"])]
     if left: r["hanjaLeft"] = left   # 표에 없는 한자가 남은 카드 id (reasons는 {code}-r{n})
     r["reasons"] = len(out["reasons"])

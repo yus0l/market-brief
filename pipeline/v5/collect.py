@@ -36,7 +36,7 @@ def gnews1(q, ko):
     for it in ET.fromstring(body).iter("item"):
         src = it.find("source"); t = it.findtext("title") or ""; outlet = src.text if src is not None else ""
         if outlet and t.endswith(" - " + outlet): t = t[: -len(outlet) - 3]
-        out.append({"title": t, "outlet": outlet, "url": it.findtext("link"),
+        out.append({"title": t, "outlet": outlet, "url": it.findtext("link"), "site": src.get("url", "") if src is not None else "",   # 매체 사이트 주소 (3-37 매체 이름 풀기용)
                     "time": parsedate_to_datetime(it.findtext("pubDate")).astimezone(KST).isoformat()})
     return out, None
 BLOCK = set(CFG.get("block_outlets", []))   # 개인 의견 글 매체(네이버 블로그·프리미엄콘텐츠·머니스토리) — AI에 넘기기 전에 뺌 (08-정리규칙 ⓪ · 12/2 기획)
