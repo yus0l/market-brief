@@ -763,7 +763,7 @@ async function loadSumm(code){
 }
 function paintSumm(code){const h=SUMM.get(code);document.querySelectorAll(`.irow[data-code="${CSS.escape(code)}"] .fs`).forEach(el=>{if(h===''){el.closest('.fsum')?.classList.add('nosub');el.remove();}else if(h!=='&nbsp;')el.innerHTML=h;});}
 function irow(x,fav){
-  const r=listRow({title:x.name,sub:SUMM.get(x.code)===''?'':SUMM.get(x.code)||'&nbsp;',pad:'small', /* 즐겨찾기·전체 모두 2줄, 위아래 small 8·최소 64 (12/3 사용자) */el:'button',attrs:`data-act="open" data-code="${esc(x.code)}"`});
+  const r=listRow({weight:600,title:x.name, /* 종목 이름 600 (12/3 사용자) */sub:SUMM.get(x.code)===''?'':SUMM.get(x.code)||'&nbsp;',pad:'small', /* 즐겨찾기·전체 모두 2줄, 위아래 small 8·최소 64 (12/3 사용자) */el:'button',attrs:`data-act="open" data-code="${esc(x.code)}"`});
   const star=`<button class="star" data-act="star" data-code="${esc(x.code)}" aria-pressed="${fav}" aria-label="${esc(x.name)} 즐겨찾기${fav?' 빼기':' 넣기'}">${LUC_STAR}</button>`;
   return r.replace('<div class="frow">',`<div class="frow irow" data-code="${esc(x.code)}">`).replace(/<\/div>$/,star+'</div>');
 }
