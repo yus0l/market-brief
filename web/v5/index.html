@@ -66,6 +66,9 @@ body{background:var(--bg);color:var(--ink);font:16px/1.55 var(--font);overflow-x
 @media (prefers-reduced-motion:reduce){.sheet,.sheet-bg{transition:none}}
 .asof{font-size:15px;line-height:1.35;font-weight:400;color:var(--sub);margin-left:auto;align-self:center;white-space:nowrap} /* "오늘은 어떻게 될까?" 줄 오른쪽 끝 (12/2 사용자) */
 .sec{margin-bottom:40px} /* 칸 사이 40px (09-컴포넌트 2) */
+/* 09-컴포넌트 21 다른 종목 바로 가기: 헤더 아래 8, 좌우 24, 칩 1장 Chip 크기, 사이 4·줄 사이 8, 바탕 #FFF·글자 #000 500 (수치 기획 초안) */
+.jchips{display:flex;flex-wrap:wrap;gap:8px 4px;padding:8px 24px 0}
+.chip.jchip{background:#FFF;border-color:#FFF;color:#000;font-weight:500;cursor:pointer}
 .sec h3{font-size:18px;font-weight:700;color:var(--ink);margin:0;letter-spacing:-.01em;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
 .sec h3 .pct{font-size:18px;white-space:nowrap}
 .up{color:var(--good)}.down{color:var(--bad)}.flat{color:var(--sub)} /* 보합 등락률 = sub */
@@ -455,6 +458,12 @@ const HEAD_TRAIL={day:null,fresh:null};
 const htrSvg=(dir='right',cls='')=>`<svg${cls?` class="${cls}"`:''} viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${dir==='up'?'M14.32 14.2 L18.66 9.86 L23 14.2':'M18.6 7.66 L23 12 L18.6 16.34'}"/></svg>`;
 const HTR_SVG=htrSvg();
 const htrail=({text,tone='default',dir='right'})=>`<span class="htr${tone==='weak'?' weak':''}"><span class="htx">${esc(text)}</span>${htrSvg(dir)}</span>`;
+/* 00-방향 3-36 / 09-컴포넌트 21: 맨 아래 "다른 종목 바로 가기". 내 종목 저장 순서에서 지금 종목 뺌, 1개면 칸 전체 숨김. 누르면 시트에서 고른 것과 같이 바뀌고 맨 위로 */
+function jumpSec(){
+  const others=mine.map((c,i)=>({c,i})).filter(x=>x.i!==cur);
+  if(!others.length)return '';
+  return `<section class="sec jump"><h3 class="lhead h-m">다른 종목 소식도 확인해 보세요</h3><div class="jchips">${others.map(x=>`<button class="chip jchip" data-act="jump" data-code="${esc(x.c)}">${esc(stockOf(x.c)?.name||x.c)}</button>`).join('')}</div></section>`;
+}
 function renderStock(s,ban){
   const noPrice=s.lastSession==null; /* 임시 (12/2 기획): 주가 없음(미국 등) → 아래 칸 통째로 숨김 */
   const ls=s.lastSession||{},dir=VERB[ls.dir]?ls.dir:'flat';
@@ -470,6 +479,7 @@ function renderStock(s,ban){
     ${Array.isArray(s.reasons)&&s.reasons.length?reasonCard(s.reasons,s.day):day.length?dayCard(day,s,!want,htitle):`<p class="none">왜 ${VN[dir]} 이유를 말하는 소식이 없어요</p>`}</section>`}
    <section class="sec"><h3 class="lhead h-l">오늘은 어떻게 될까?${HEAD_TRAIL.fresh?htrail(HEAD_TRAIL.fresh):`<span class="asof">${esc(asofLabel(s.asof))}</span>`}</h3>
     ${freshList(fresh.filter(x=>x.tag!=='unk'),'<p class="empty">장이 끝난 뒤 새로 나온 소식이 없어요</p>',s)}</section>
+   ${jumpSec()}
   </div>`;
 }
 
@@ -702,6 +712,7 @@ view.addEventListener('click',e=>{
   if(t.dataset.i!=null){cur=+t.dataset.i;show();}
   else if(t.dataset.act==='sheet')openSheet();
   else if(t.dataset.act==='src')openSrcSheet(+t.dataset.s,t);
+  else if(t.dataset.act==='jump'){const i=mine.indexOf(t.dataset.code);if(i>=0){setCur(i);show();window.scrollTo(0,0);}}
   else if(t.dataset.act==='add')showAdd();
   else if(t.dataset.act==='back')leaveAdd();
   else if(t.dataset.act==='done')commitAdd();
