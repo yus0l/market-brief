@@ -144,6 +144,14 @@ body.adding .search{background:#F2F2F7} /* 흰 바탕에서 검색칸이 보이�
 body.adding .top{border-bottom:0} /* 종목 추가 화면: 테두리·구분선 모두 없음 (12/2 사용자) */
 /* 네비 바 위 고정 (09-컴포넌트 4): 안전 영역을 네비 안으로 옮겨, 붙었을 때도 위 여백까지 흰 바탕으로 가림 */
 body.adding .app{padding-top:0}
+/* 09-컴포넌트 15: 소식 화면 네비 — 맨 위 고정, 44, 흰 바탕, 보더 없음, 노치 위도 흰색. 좌우 버튼 없음 */
+body.snav .app{padding-top:0}
+.snav{position:sticky;top:0;z-index:5;box-sizing:content-box;height:44px;padding-top:env(safe-area-inset-top,0px);background:#FFF}
+.ntitle{display:inline-flex;align-items:center;gap:4px;max-width:calc(100% - 48px);height:44px;border:0;background:none;padding:0;font:600 17px/1.2 var(--font);color:#000;cursor:pointer;opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s}
+.ntitle span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ntitle svg{flex:none;width:16px;height:16px;color:var(--sub)}
+.ntitle.on{opacity:1;visibility:visible}
+@media (prefers-reduced-motion:reduce){.ntitle{transition:none}}
 body.adding .nav{position:sticky;top:0;z-index:5;box-sizing:content-box;height:44px;padding-top:env(safe-area-inset-top,0px);background:var(--bg)}
 body.adding .app{padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))} /* 목록 끝·안내 줄이 버튼에 안 가리게 */
 .center{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:10px;padding:80px 20px;min-height:50vh}
@@ -442,9 +450,21 @@ function closeSheet(now){
   if(!now)btn?.focus({preventScroll:true});
 }
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sheetEl)closeSheet();});
+/* 09-컴포넌트 15: 소식 화면 네비. 큰 이름이 네비 밑으로 가려지면 네비 가운데에 이름이 나타남 (페이드·누르기는 기획 초안) */
+let nameObs=null;
+function watchName(){
+  nameObs?.disconnect();nameObs=null;
+  const nav=document.querySelector('.snav'),big=document.getElementById('pname'),t=document.getElementById('ntitle');
+  if(!nav||!big||!t||!('IntersectionObserver' in window))return;
+  nameObs=new IntersectionObserver(([e])=>{
+    const on=!e.isIntersecting&&e.boundingClientRect.top<nav.offsetHeight; /* 위로 지나가 가려졌을 때만 */
+    t.classList.toggle('on',on);t.setAttribute('aria-hidden',on?'false':'true');t.tabIndex=on?0:-1;
+  },{rootMargin:`-${nav.offsetHeight}px 0px 0px 0px`});
+  nameObs.observe(big);
+}
 const EMPTY_SCREEN=false; /* 00-방향 3-18 (12/2 사용자): ① 종목 없음 화면은 안 씀. true면 다시 켜짐 */
 async function show(){
-  document.body.classList.remove('adding');
+  document.body.classList.remove('adding','snav');
   document.getElementById('footPrice').hidden=false;
   if(!mine.length&&!EMPTY_SCREEN){showAdd();return;} /* 3-18: 0개면 언제나 종목 추가 화면 */
   if(!mine.length){ /* ① 종목 없음 (꺼 둠, EMPTY_SCREEN) */
@@ -455,8 +475,9 @@ async function show(){
   const chips=mine.map((c,i)=>`<button class="chip${IMG_CHIP?' has-img':''}" aria-pressed="${i===cur}" data-i="${i}">${IMG_CHIP?chipFace(stockOf(c)?.name||c):chipText(stockOf(c)?.name||c)}</button>`).join('')
    +'<button class="chip icon" data-act="add" aria-label="종목 추가"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10 3v14M3 10h14"/></svg></button>';
   view.innerHTML=PICKER==='sheet'
-    ?`<div class="top mine picker"><button class="pname" id="pname" data-act="sheet" aria-haspopup="dialog" aria-expanded="false"><span>${esc(stockOf(mine[cur])?.name||mine[cur])}</span><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M5.5 8l4.5 4.5L14.5 8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><div id="body"></div>`
+    ?`<div class="nav snav"><button class="ntitle" id="ntitle" data-act="sheet" aria-haspopup="dialog" tabindex="-1" aria-hidden="true"><span>${esc(stockOf(mine[cur])?.name||mine[cur])}</span><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M5.5 8l4.5 4.5L14.5 8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><div class="top mine picker"><button class="pname" id="pname" data-act="sheet" aria-haspopup="dialog" aria-expanded="false"><span>${esc(stockOf(mine[cur])?.name||mine[cur])}</span><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M5.5 8l4.5 4.5L14.5 8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><div id="body"></div>`
     :`<div class="top mine"><div class="chips">${chips}</div></div><div id="body"></div>`;
+  document.body.classList.toggle('snav',PICKER==='sheet');watchName();
   const body=document.getElementById('body'),code=mine[cur],st=stockOf(code);
   if(st&&st.ready===false){ /* ⑤ 정리 실패: 지난 정리는 안 보여 줌 */
     body.innerHTML=center(`오늘은 ${st.name} 소식을 정리하지 못했어요`,'내일 아침 8시 업데이트에서 다시 정리해요.');
@@ -481,6 +502,7 @@ const CHECK='<svg class="ok" viewBox="0 0 18 18" aria-hidden="true" focusable="f
 const XICON='<svg class="ic" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><path d="M5 5l8 8M13 5l-8 8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
 const norm=s=>String(s||'').toLowerCase().replace(/\s+/g,'');
 function showAdd(){
+  document.body.classList.remove('snav');watchName();
   document.body.classList.add('adding');
   pick=[...mine];addStart=setKey(pick); /* 임시 고름 = 열 때의 내 종목에서 시작 (저장은 "완료" 때만) */
   const first=!mine.length; /* 저장된 종목 0개: 나갈 곳 없음 → 뒤로 숨김, 뒤로 가기 기록 안 넣음 (3-18) */
