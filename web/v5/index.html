@@ -100,7 +100,9 @@ details.arts[open] .chev{transform:rotate(90deg)}
 .card.day1{padding-left:0;padding-right:0} /* 09-컴포넌트 11: 목록 행·출처 줄이 좌우 24를 직접 가짐 */
 .blist li{display:flex;align-items:center;box-sizing:border-box;min-height:44px;padding:8px 24px;font:500 17px/1.35 var(--font);color:#000}
 .blist.flat .tag{flex:none;margin-right:6px}
-.day1>.arts,.day1>.srcline{padding:0 24px}
+.day1>.arts,.day1>.srcline,.day1>.srcbtn{padding:0 24px}
+.srcbtn{display:flex;align-items:center;border:0;background:none;margin:0;font:inherit;font-size:13px;color:var(--sub);text-align:left;cursor:pointer} /* 3-33 출처 줄 버튼 */
+.card[role=button]{cursor:pointer}
 .blist .bt{min-width:0}
 .day1 .blist+*{margin-top:16px}
 .arts ul{margin:8px 0 0;padding:0;list-style:none} /* 기사 목록: 선 없이 여백으로만 (12/2 사용자) */
@@ -287,7 +289,7 @@ function list(items,s,emptyHtml,nw,bare){ /* nw: 해설 숨김 · bare: 태그 �
   return (big.length?big.map(x=>card(x,s,false,nw,bare)).join(''):'<p class="nobig">크게 움직일 만한 소식은 없어요</p>')
    +(rest.length?`<details class="more"><summary>그 밖의 소식 ${rest.length}개${CHEV}</summary>${rest.map(x=>card(x,s,true,nw,bare)).join('')}</details>`:'');
 }
-function card(x,s,mini,nw,bare){
+function card(x,s,mini,nw,bare,whole){ /* whole: 카드 전체를 누르면 출처 시트 (3-33, 큰 소식) */
   const src=x.sources||[];
   const outlets=new Set(src.map(a=>a.outlet)).size;
   const kind=x.kind==='plan'?'<span class="kind">예정</span>':x.kind==='forecast'?'<span class="kind">전망</span>':'';
@@ -298,9 +300,11 @@ function card(x,s,mini,nw,bare){
   const head=`<div class="ctop"><span class="tag ${TC[x.tag]||'t-unk'}">${TL[x.tag]||'중립'}</span>${bare?'':`${kind}${sec}`}</div>
   <h4${nw?' class="nw"':''}>${esc(x.title)}</h4>`;
   /* 작은 카드: 배지·제목만, 누르면 그 카드만 해설·출처까지 펼침 */
-  return `${mini?`<details class="card mini"><summary class="mhead">${head}</summary>`:`<div class="card">${head}`}
+  const si=src.length?regSrc(x.title,src.map(a=>({...a,time:a.time||x.first}))):-1; /* 시트 제목 = 소식 제목 */
+  const top=whole&&si>=0?`<div class="card" data-act="src" data-s="${si}" role="button" tabindex="0" aria-haspopup="dialog">`:'<div class="card">';
+  return `${mini?`<details class="card mini"><summary class="mhead">${head}</summary>`:`${top}${head}`}
   ${nw?'':`<p class="why">${esc(endDot(x.why))}</p>`}
-  ${srcBlock(src,srcText,x.first)}${mini?'</details>':'</div>'}`;
+  ${srcBlock(src,srcText,x.first,whole?-1:si)}${mini?'</details>':'</div>'}`;
 }
 /* 00-방향 3-26 / 09-컴포넌트 12: "오늘은 어떻게 될까?" = 카드 하나 안에 행. 3-25(중립·해설 안 보임) 그대로 */
 const artList=src=>`<ul class="alist">${src.map(a=>{const u=safeUrl(a.url);return `<li>${u?`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(a.title)}</a>`:esc(a.title)} <span>· ${esc(a.outlet)}</span></li>`;}).join('')}</ul>`;
@@ -324,8 +328,8 @@ function frow(x){
   const srcText=src.length?`${src[0].outlet}${outlets>1?` 외 ${outlets-1}곳`:''}`:'';
   const tt=timeTag(x.first),tag=TL[x.tag]||'중립';
   const inner=`${kindIcon(x.topic)}<span class="ft"><span class="fh">${esc(x.title)}</span>${srcText||tt?`<span class="fs">${esc(srcText)}${srcText&&tt?SEP:''}${tt}</span>`:''}</span><span class="tag ftag ${TC[x.tag]||'t-unk'}">${tag}</span>`;
-  /* 행을 누르면 그 아래로 기사 목록, 다시 누르면 접힘. 기사가 없으면 누를 수 없는 행 */
-  return src.length?`<details class="frow"><summary>${inner}</summary>${artList(src)}</details>`:`<div class="frow"><div class="fsum">${inner}</div></div>`;
+  /* 3-33: 행을 누르면 출처 시트(제목 = 소식 제목). 기사가 없으면 누를 수 없는 행 */
+  return src.length?`<div class="frow"><button class="fsum rbtn" data-act="src" data-s="${regSrc(x.title,src.map(a=>({...a,time:a.time||x.first})))}" aria-haspopup="dialog">${inner}</button></div>`:`<div class="frow"><div class="fsum">${inner}</div></div>`;
 }
 function freshList(items,emptyHtml,s){
   if(!items.length)return emptyHtml;
@@ -334,25 +338,32 @@ function freshList(items,emptyHtml,s){
   const rest=items.filter(x=>!big.includes(x));
   const more=rest.length?`<details class="more fmore"><summary>그 밖의 소식 ${rest.length}개${CHEV}</summary>${rest.map(frow).join('')}</details>`:'';
   /* 00-방향 3-29 / 09-컴포넌트 17: 큰 소식은 예전 카드 모양(배지 호재/악재만 → 제목 → 해설 → 출처 줄), 상자 없음, 아이콘 없음 */
-  const bigHtml=big.map(x=>card(x,s,false,!String(x.why??'').trim(),true) /* 3-30: why가 비면 해설 줄 빼고 제목 → 출처 16 */.replace('<div class="card">','<div class="card bigc">')).join('');
+  const bigHtml=big.map(x=>card(x,s,false,!String(x.why??'').trim(),true,true) /* 3-30: why가 비면 해설 줄 빼고 제목 → 출처 16 / 3-33: 카드 전체를 누르면 시트 */.replace('<div class="card"','<div class="card bigc"')).join('');
   return (big.length?bigHtml:'<p class="nobig">크게 움직일 만한 소식은 없어요</p>')+(more?`<div class="card fcard">${more}</div>`:'');
 }
 /* 매체와 시각 사이 구분: 가운뎃점 "・"(U+30FB), 앞뒤 띄움 없음, 글자색 그대로 — 앱 전체 하나 (12/3 사용자, 세로선은 되돌림) */
 const SEP='<span aria-hidden="true">・</span>';
 /* 출처 줄 + 펼치는 기사 목록 (카드·장 중 카드 같이 씀) */
-function srcBlock(src,srcText,first){
+/* 00-방향 3-33: 출처 줄 "{매체} 외 N곳・{시각}"(화살표 없음). 누르면 펼치지 않고 출처 시트(SRC[si]). si<0이면 누를 수 없는 줄 */
+function srcBlock(src,srcText,first,si=-1){
   const tt=timeTag(first),rel=relTime(first),line=`${esc(srcText)}${srcText&&tt?SEP:''}${tt}`;
-  return src.length?`<details class="arts"><summary data-src="${esc(srcText)}" aria-label="${esc(srcLabel(srcText,rel))}"><span class="sl">${line}</span>${CHEV}</summary>
-  <ul>${src.map(a=>{const u=safeUrl(a.url);return `<li>${u?`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(a.title)}</a>`:esc(a.title)} <span>· ${esc(a.outlet)}</span></li>`;}).join('')}</ul></details>`:(tt?`<p class="srcline">${tt}</p>`:'');
+  if(!line)return '';
+  return src.length&&si>=0?`<button class="srcbtn" data-act="src" data-s="${si}" data-src="${esc(srcText)}" aria-haspopup="dialog" aria-label="${esc(srcLabel(srcText,rel))}"><span class="sl">${line}</span></button>`:`<p class="srcline" data-src="${esc(srcText)}">${line}</p>`;
 }
 /* 00-방향 3-24 / 09-컴포넌트 11: 장 중 칸 = 카드 하나(큰 카드·접기 안 씀). 2개 이상이면 불렛(보합 날은 배지) 목록 + 출처 줄 하나 */
 /* 00-방향 3-32 / 09-컴포넌트 19(기획 초안): reasons가 있으면 카드 안을 이유 문장 목록으로. 행 = "1." + 문장 / 출처 "{매체} 외 N곳・{시각} ›", 누르면 근거 기사 펼침
    cards = 근거 day 카드 id. 출처 N = 그 카드들 기사의 서로 다른 매체 수 − 1, 시각 = 가장 최근. 맨 아래 카드 전체 출처 줄 없음 */
-let REASONS=[]; /* 지금 그린 등락 이유 행: {text, arts(최신 순)} — 행을 누르면 출처 시트 (09-컴포넌트 19) */
+/* 출처 시트에 줄 목록: {title, arts(같은 url 한 번, 최신 순)}. 화면을 그릴 때마다 show()에서 비움 (09-컴포넌트 19 · 3-33) */
+let SRC=[];
+function regSrc(title,arts){
+  const seen=new Set(),all=[];
+  for(const a of arts||[]){const k=a.url||a.outlet+'|'+a.title;if(!seen.has(k)){seen.add(k);all.push(a);}}
+  all.sort((a,b)=>atime(b)-atime(a));
+  SRC.push({title:String(title||''),arts:all});return SRC.length-1;
+}
 const atime=a=>{const t=Date.parse(a?.time);return isNaN(t)?-Infinity:t;};
 function reasonCard(reasons,day){
   const byId=new Map((day||[]).filter(x=>x&&x.id!=null).map(x=>[String(x.id),x]));
-  REASONS=[];
   const rows=reasons.slice(0,5).map((r,i)=>{
     const items=(r.cards||[]).map(id=>byId.get(String(id))).filter(Boolean);
     const seen=new Set(),all=[];
@@ -363,13 +374,13 @@ function reasonCard(reasons,day){
     const srcText=lead?`${lead}${outlets>1?` 외 ${outlets-1}곳`:''}`:'';
     const tt=all.length&&atime(all[0])>-Infinity?timeTag(all[0].time):''; /* 시각 = 가장 최근 기사 */
     const n=Number.isFinite(+r.n)&&+r.n>0?+r.n:i+1;
-    REASONS.push({text:String(r.text||''),arts:all});
+    const si=all.length?regSrc(r.text,all):-1;
     const inner=`<span class="rn">${n}.</span><span class="ft"><span class="fh">${esc(r.text)}</span>${srcText||tt?`<span class="fs">${esc(srcText)}${srcText&&tt?SEP:''}${tt}</span>`:''}</span>`;
-    return all.length?`<div class="frow rrow"><button class="fsum rbtn" data-act="reason" data-r="${i}" aria-haspopup="dialog">${inner}</button></div>`:`<div class="frow rrow"><div class="fsum">${inner}</div></div>`;
+    return all.length?`<div class="frow rrow"><button class="fsum rbtn" data-act="src" data-s="${si}" aria-haspopup="dialog">${inner}</button></div>`:`<div class="frow rrow"><div class="fsum">${inner}</div></div>`;
   }).join('');
   return `<div class="card rcard">${rows}</div>`;
 }
-function dayCard(items,s,flat){
+function dayCard(items,s,flat,htitle){
   if(items.length===1)return card(items[0],s,false,true); /* 1개면 지금 카드 그대로(해설 없음) */
   const latest=items.reduce((a,b)=>tv(b)>tv(a)?b:a);
   const seen=new Set(),all=[];
@@ -379,7 +390,7 @@ function dayCard(items,s,flat){
   const srcText=lead?`${lead}${outlets>1?` 외 ${outlets-1}곳`:''}`:'';
   const firsts=items.map(tv).filter(t=>t>-Infinity),first=firsts.length?new Date(Math.max(...firsts)).toISOString():null;
   return `<div class="card day1"><ul class="blist${flat?' flat':''}">${items.map(x=>`<li>${flat?`<span class="tag ${TC[x.tag]||'t-unk'}">${TL[x.tag]||'중립'}</span>`:''}<span class="bt">${esc(x.title)}</span></li>`).join('')}</ul>
-  ${srcBlock(all,srcText,first)}</div>`;
+  ${srcBlock(all,srcText,first,all.length?regSrc(htitle,all):-1)}</div>`; /* 3-33: 맨 아래 출처 줄을 누르면 시트(제목 = 헤더 "어제 왜 올랐을까?") */
 }
 
 function renderStock(s,ban){
@@ -390,10 +401,11 @@ function renderStock(s,ban){
   const want={up:'good',down:'bad'}[dir];
   const fresh=sortFresh(s.fresh||[]),day=sortDay((s.day||[]).filter(x=>!want||x.tag===want),dir);
   /* 3-20: 장 중 칸이 먼저, "오늘은 어떻게 될까?"(3-23, 옛 "새로운 소식")가 아래. 기준 시각은 그 줄 오른쪽 그대로 */
+  const htitle=`${sessionLabel(ls,s.market||stockOf(mine[cur])?.market||'KR')} 왜 ${VERB[dir]}`;
   return `<div class="stock">
    ${ban?`<p class="banner">${esc(ban)}</p>`:''}
    ${noPrice?'':`<section class="sec"><h3 class="lhead">${esc(sessionLabel(ls,s.market||stockOf(mine[cur])?.market||'KR'))} 왜 ${VERB[dir]} <span class="pct ${dir==='up'?'up':dir==='down'?'down':'flat'}">${esc(pct)}</span></h3>
-    ${Array.isArray(s.reasons)&&s.reasons.length?reasonCard(s.reasons,s.day):day.length?dayCard(day,s,!want):`<p class="none">왜 ${VN[dir]} 이유를 말하는 소식이 없어요</p>`}</section>`}
+    ${Array.isArray(s.reasons)&&s.reasons.length?reasonCard(s.reasons,s.day):day.length?dayCard(day,s,!want,htitle):`<p class="none">왜 ${VN[dir]} 이유를 말하는 소식이 없어요</p>`}</section>`}
    <section class="sec"><h3 class="lhead">오늘은 어떻게 될까?<span class="asof">${esc(asofLabel(s.asof))}</span></h3>
     ${freshList(fresh.filter(x=>x.tag!=='unk'),'<p class="empty">장이 끝난 뒤 새로 나온 소식이 없어요</p>',s)}</section>
   </div>`;
@@ -488,12 +500,12 @@ function openSheet(){
   if(ok)(sheetEl.querySelector('[aria-current]')||sheetEl.querySelector('.srow')).focus({preventScroll:true});
 }
 /* 09-컴포넌트 19: 등락 이유 출처 시트. 제목 = 이유 문장(번호 없이), 기사 행 = 리스트 행(12) 제목 / "{매체}・{시각}", 누르면 원문 새 탭. 같은 url 한 번, 최신 순 */
-function openReasonSheet(i,opener){
-  const r=REASONS[i];if(!r)return;
+function openSrcSheet(i,opener){
+  const r=SRC[i];if(!r)return;
   const list=r.arts.map(a=>{const u=safeUrl(a.url),tt=timeTag(a.time);
     const inner=`<span class="fh">${esc(a.title)}</span><span class="fs">${esc(a.outlet)}${a.outlet&&tt?SEP:''}${tt}</span>`;
     return u?`<a class="arow" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${inner}</a>`:`<div class="arow">${inner}</div>`;}).join('');
-  if(makeSheet({cls:'rsheet',title:r.text,list,opener}))(sheetEl.querySelector('.arow')||sheetEl).focus?.({preventScroll:true});
+  if(makeSheet({cls:'rsheet',title:r.title,list,opener}))(sheetEl.querySelector('.arow')||sheetEl).focus?.({preventScroll:true});
 }
 function closeSheet(now){
   if(!sheetEl)return;
@@ -549,7 +561,7 @@ async function show(){
     const s=await getJSON(encodeURIComponent(code)+'.json');
     if(mine[cur]!==code||!document.contains(body))return;
     const b=(st?.market||'KR')==='KR'?banner(s.asof):''; /* ④ 주말·공휴일: 한국 시장 기준이라 한국 종목만 (미국은 규칙 정해지면) */
-    body.innerHTML=renderStock(s,b);
+    SRC=[];body.innerHTML=renderStock(s,b);
     document.getElementById('footPrice').hidden=s.lastSession==null; /* 주가 없으면 "주가: …" 빼기 */
   }catch(e){
     if(e instanceof BadKey){badKey();return;}
@@ -625,13 +637,15 @@ view.addEventListener('click',e=>{
   const t=e.target.closest('[data-i],[data-act],[data-rm],[data-tog]');if(!t)return;
   if(t.dataset.i!=null){cur=+t.dataset.i;show();}
   else if(t.dataset.act==='sheet')openSheet();
-  else if(t.dataset.act==='reason')openReasonSheet(+t.dataset.r,t);
+  else if(t.dataset.act==='src')openSrcSheet(+t.dataset.s,t);
   else if(t.dataset.act==='add')showAdd();
   else if(t.dataset.act==='back')leaveAdd();
   else if(t.dataset.act==='done')commitAdd();
   else if(t.dataset.rm)removeStock(t.dataset.rm);
   else if(t.dataset.tog){const c=t.dataset.tog;if(pick.includes(c))removeStock(c);else{pick.push(c);renderItems();}}
 });
+/* 3-33: 카드 전체 버튼(role=button)은 Enter·Space로도 시트 */
+view.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches?.('[role=button][data-act]')){e.preventDefault();e.target.click();}});
 
 (async()=>{
   /* 열쇠 순서: 주소 #열쇠 → 저장된 열쇠 → ⑥. 주소의 #열쇠는 저장하고 주소창에서 지움 */
