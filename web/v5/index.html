@@ -202,6 +202,7 @@ h1.pname{margin:0;cursor:default} /* I-6: 큰 이름 ⌄ off면 글자만 */
 .lhead.h-xs .hsub{display:none} /* xsmall → 자동 off */
 /* 리스트 헤더 아래 패딩 옵션: 8(기본) / 16(pb16). 참고할 소식은 접힘 16, 펼침 8 (12/3 사용자) */
 .sec h3.lhead.pb16,.mhd:not([open])>summary{padding-bottom:16px}
+.sec h3.lhead.pt16{padding-top:16px} /* 리스트 헤더 위 패딩 옵션: 24(기본) / 16(pt16) (12/3 사용자) */
 .mhd[open] .t-c,.mhd:not([open]) .t-o{display:none} /* 펼치면 "접기"(초안), 화살표는 그대로 */
 .foot{font-size:13px;color:var(--sub);padding:4px 20px calc(22px + env(safe-area-inset-bottom,0px))}
 /* 상태 화면 — 02-UX-시안/상태화면-5개.html */
@@ -725,9 +726,9 @@ function renderList(){
   const q=norm(LQ),hit=x=>!q||[x.name,...(x.aliases||[])].some(n=>norm(n).includes(q));
   const fav=mine.map(stockOf).filter(x=>x&&hit(x)),rest=index.filter(x=>!mine.includes(x.code)&&hit(x));
   const head=!q; /* 검색어가 있으면 헤더 둘 다 off, 한 목록(즐겨찾기 먼저) (12/3 사용자) */
-  const sec=(t,rows)=>rows.length?`<section class="sec">${head?`<h3 class="lhead h-s c-2">${t}</h3>`:''}${rows.join('')}</section>`:'';
+  const sec=(t,rows,pt)=>rows.length?`<section class="sec">${head?`<h3 class="lhead h-s c-2${pt?' '+pt:''}">${t}</h3>`:''}${rows.join('')}</section>`:'';
   box.classList.toggle('nohead',!head);
-  box.innerHTML=sec('즐겨찾기',fav.map(x=>irow(x,true)))+sec('전체',rest.map(x=>irow(x,false)))||'<p class="inone">찾는 종목이 없어요.<br>더 많은 종목을 볼 수 있게 준비 중이에요.</p>';
+  box.innerHTML=sec('즐겨찾기',fav.map(x=>irow(x,true)))+sec('전체',rest.map(x=>irow(x,false)),fav.length?'pt16':'')|| /* 즐겨찾기 다음이면 위 16(행 아래 16 + 16 = 32), 첫 헤더면 24 (12/3 사용자) */'<p class="inone">찾는 종목이 없어요.<br>더 많은 종목을 볼 수 있게 준비 중이에요.</p>';
   /* 둘째 줄은 행이 화면 가까이 오면 그 종목 파일을 읽음(종목이 많아져도 한꺼번에 안 읽게) */
   rowObs?.disconnect();
   const rows=box.querySelectorAll('.irow');
