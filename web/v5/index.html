@@ -41,6 +41,10 @@ body{background:var(--bg);color:var(--ink);font:16px/1.55 var(--font);overflow-x
 .pname{display:inline-flex;align-items:center;gap:4px;max-width:100%;height:44px;border:0;background:none;padding:0;font:700 28px/1.2 var(--font);color:#000;cursor:pointer}
 .pname span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pname svg{flex:none;width:20px;height:20px;color:var(--sub)}
+/* 09-컴포넌트 23-1 타이틀 보조설명: 타이틀 바로 아래 4, 너비 채움·높이 hug, 400 #3C3C4399. large 17/25.5 · medium 15/22.5 · small 13/19.5 (12/3 사용자) */
+.tsub{margin:4px 0 0;font-weight:400;color:#3C3C4399}
+.tsub[hidden]{display:none}
+.ts-l{font-size:17px;line-height:25.5px}.ts-m{font-size:15px;line-height:22.5px}.ts-s{font-size:13px;line-height:19.5px}
 /* 09-컴포넌트 10: 내 종목 시트 */
 .sheet-bg{position:fixed;inset:0;background:#00000066;opacity:0;transition:opacity .3s;z-index:20}
 .sheet-bg.on{opacity:1}
@@ -148,7 +152,8 @@ body.ialist{background:#FFF}
 body.ialist .app{padding-top:0} /* safe-area는 네비 위에 (12/3 사용자) */
 .nav.lnav{background:#FFF} /* 메인 목록 네비: 16장 틀, back off·제목 없음 */
 /* 09-컴포넌트 23 타이틀: 너비 채움·높이 hug, 패딩 좌우 24·위 24·아래 24, 22px 700 125% #000 keep-all (12/3 사용자) */
-.ttl{margin:0;padding:24px;font:700 22px/1.25 var(--font);color:#000;word-break:keep-all}
+.ttl{padding:24px}
+.ttl-h{margin:0;font:700 22px/1.25 var(--font);color:#000;word-break:keep-all}
 .ibox{margin:0 24px} /* 타이틀 아래 패딩 24 뒤에 바로 (기획 초안) */
 .ialist .search{background:#F2F2F7}
 .ilist{padding-bottom:40px}
@@ -493,6 +498,8 @@ function dayCard(items,s,flat,htitle){
 /* 09-컴포넌트 13-2 리스트 헤더 trailingItems: 텍스트 + 오른쪽 화살표, 헤더 세로 가운데·오른쪽 패딩 24 안. 지금은 쓰는 곳 없이 off
    {text, tone:'default'|'weak'} · 텍스트 15px 135% 400(default #3C3C4399 / weak #3C3C434D) ↔ 화살표 −4 · 화살표 24×24 안 오른쪽 끝, #AEAEB2 (색은 기획 초안) */
 const HEAD_TRAIL={day:null,fresh:null};
+/* 09-컴포넌트 23-1 (12/3 사용자): 기준 시각은 소식 화면 큰 이름 아래 보조설명(small)으로. 오늘 소식 헤더 오른쪽 기준 시각은 off(코드 남김) */
+const TITLE_ASOF=true,FRESH_ASOF=false;
 /* 09-컴포넌트 13-3 리스트 헤더 보조설명(on/off): [타이틀 + trailing] 바로 아래(간격 0), 너비 채움·높이 hug. 지금은 쓰는 곳 없이 off
    타이틀 large·medium → 13px 135% 400 / small → 12px / xsmall → 자동 off. 색 #3C3C4399(trailing default와 같음). 헤더 패딩 안쪽 */
 const HEAD_SUB={day:null,fresh:null,more:null};
@@ -525,7 +532,7 @@ function renderStock(s,ban){
    ${ban?`<p class="banner">${esc(ban)}</p>`:''}
    ${noPrice?'':`<section class="sec"><h3 class="lhead h-l${subCls(HEAD_SUB.day)}">${esc(sessionLabel(ls,s.market||stockOf(curCode())?.market||'KR'))} 왜 ${VERB[dir]} <span class="pct ${dir==='up'?'up':dir==='down'?'down':'flat'}">${esc(pct)}</span>${HEAD_TRAIL.day?htrail(HEAD_TRAIL.day):''}${hsub(HEAD_SUB.day)}</h3>
     ${Array.isArray(s.reasons)&&s.reasons.length?reasonCard(s.reasons,s.day):day.length?dayCard(day,s,!want,htitle):`<p class="none">왜 ${VN[dir]} 이유를 말하는 소식이 없어요</p>`}</section>`}
-   <section class="sec"><h3 class="lhead h-l${subCls(fSub)}">오늘은 어떻게 될까?${HEAD_TRAIL.fresh?htrail(HEAD_TRAIL.fresh):`<span class="asof">${esc(asofLabel(s.asof))}</span>`}${hsub(fSub)}</h3>
+   <section class="sec"><h3 class="lhead h-l${subCls(fSub)}">오늘은 어떻게 될까?${HEAD_TRAIL.fresh?htrail(HEAD_TRAIL.fresh):FRESH_ASOF?`<span class="asof">${esc(asofLabel(s.asof))}</span>`:''}${hsub(fSub)}</h3>
     ${freshList(fItems,'<p class="empty">장이 끝난 뒤 새로 나온 소식이 없어요</p>',s)}</section>
    ${jumpSec()}
   </div>`;
@@ -679,7 +686,7 @@ async function show(){
   const chips=mine.map((c,i)=>`<button class="chip${IMG_CHIP?' has-img':''}" aria-pressed="${i===cur}" data-i="${i}">${IMG_CHIP?chipFace(stockOf(c)?.name||c):chipText(stockOf(c)?.name||c)}</button>`).join('')
    +'<button class="chip icon" data-act="add" aria-label="종목 추가"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10 3v14M3 10h14"/></svg></button>';
   view.innerHTML=PICKER==='sheet'
-    ?`${navBar({back:IA_LIST,titleHtml:`<button class="ntitle" id="ntitle"${NAME_PICK?' data-act="sheet" aria-haspopup="dialog"':''} tabindex="-1" aria-hidden="true"><span>${esc(stockOf(curCode())?.name||curCode())}</span></button>`,cls:'snav'})}<div class="top mine picker">${NAME_PICK?`<button class="pname" id="pname" data-act="sheet" aria-haspopup="dialog" aria-expanded="false"><span>${esc(stockOf(curCode())?.name||curCode())}</span><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M5.5 8l4.5 4.5L14.5 8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`:`<h1 class="pname" id="pname"><span>${esc(stockOf(curCode())?.name||curCode())}</span></h1>`}</div><div id="body"></div>`
+    ?`${navBar({back:IA_LIST,titleHtml:`<button class="ntitle" id="ntitle"${NAME_PICK?' data-act="sheet" aria-haspopup="dialog"':''} tabindex="-1" aria-hidden="true"><span>${esc(stockOf(curCode())?.name||curCode())}</span></button>`,cls:'snav'})}<div class="top mine picker">${NAME_PICK?`<button class="pname" id="pname" data-act="sheet" aria-haspopup="dialog" aria-expanded="false"><span>${esc(stockOf(curCode())?.name||curCode())}</span><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M5.5 8l4.5 4.5L14.5 8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`:`<h1 class="pname" id="pname"><span>${esc(stockOf(curCode())?.name||curCode())}</span></h1>`}<p class="tsub ts-s" id="pasof" hidden></p></div><div id="body"></div>`
     :`<div class="top mine"><div class="chips">${chips}</div></div><div id="body"></div>`;
   document.body.classList.toggle('snav',PICKER==='sheet');watchName();
   const body=document.getElementById('body'),code=curCode(),st=stockOf(code);
@@ -692,6 +699,7 @@ async function show(){
     if(curCode()!==code||!document.contains(body))return;
     const b=(st?.market||'KR')==='KR'?banner(s.asof):''; /* ④ 주말·공휴일: 한국 시장 기준이라 한국 종목만 (미국은 규칙 정해지면) */
     SRC=[];body.innerHTML=renderStock(s,b);
+    {const pa=document.getElementById('pasof');if(pa&&TITLE_ASOF){pa.textContent=asofLabel(s.asof);pa.hidden=!pa.textContent;}} /* 23-1: 큰 이름 아래 기준 시각 (small) */
     document.getElementById('footPrice').hidden=s.lastSession==null; /* 주가 없으면 "주가: …" 빼기 */
   }catch(e){
     if(e instanceof BadKey){badKey();return;}
@@ -737,7 +745,7 @@ function renderList(){
   else rows.forEach(r=>loadSumm(r.dataset.code));
 }
 let rowObs=null;
-const titleBlock=t=>`<h1 class="ttl">${esc(t)}</h1>`; /* 09-컴포넌트 23 타이틀 */
+const titleBlock=(t,sub='',size='s')=>`<div class="ttl"><h1 class="ttl-h">${esc(t)}</h1>${sub?`<p class="tsub ts-${size}">${esc(sub)}</p>`:''}</div>`; /* 09-컴포넌트 23 타이틀 + 23-1 보조설명(sub, size l/m/s, 없으면 off) */
 function showList(){
   document.body.classList.remove('snav','adding');document.body.classList.add('ialist');watchName();
   document.getElementById('foot').hidden=true;
