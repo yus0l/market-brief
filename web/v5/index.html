@@ -175,7 +175,7 @@ details.arts[open] .chev{transform:rotate(90deg)}
 .mhd>summary{display:flex;align-items:center;gap:8px;padding:24px 24px 8px;font:600 17px/1.25 var(--font);color:#000;list-style:none;cursor:pointer}
 .mhd>summary::-webkit-details-marker{display:none}
 .sec h3.has-sub,.mhd>summary.has-sub{flex-wrap:wrap;row-gap:0} /* 타이틀 줄 ↔ 보조설명 간격 0 */
-.hsub{flex:0 0 100%;font:400 13px/1.35 var(--font);color:#3C3C434D} /* 보조설명 medium (타이틀 large·medium) */
+.hsub{flex:0 0 100%;font:400 13px/1.35 var(--font);color:#3C3C4399} /* secondary, trailing default와 같음 (12/3 사용자) */ /* 보조설명 medium (타이틀 large·medium) */
 .lhead.h-s .hsub{font-size:12px} /* small */
 .lhead.h-xs .hsub{display:none} /* xsmall → 자동 off */
 /* 리스트 헤더 아래 패딩 옵션: 8(기본) / 16(pb16). 참고할 소식은 접힘 16, 펼침 8 (12/3 사용자) */
@@ -461,7 +461,7 @@ function dayCard(items,s,flat,htitle){
    {text, tone:'default'|'weak'} · 텍스트 15px 135% 400(default #3C3C4399 / weak #3C3C434D) ↔ 화살표 −4 · 화살표 24×24 안 오른쪽 끝, #AEAEB2 (색은 기획 초안) */
 const HEAD_TRAIL={day:null,fresh:null};
 /* 09-컴포넌트 13-3 리스트 헤더 보조설명(on/off): [타이틀 + trailing] 바로 아래(간격 0), 너비 채움·높이 hug. 지금은 쓰는 곳 없이 off
-   타이틀 large·medium → 13px 135% 400 / small → 12px / xsmall → 자동 off. 색 #3C3C434D(trailing weak와 같음). 헤더 패딩 안쪽 */
+   타이틀 large·medium → 13px 135% 400 / small → 12px / xsmall → 자동 off. 색 #3C3C4399(trailing default와 같음). 헤더 패딩 안쪽 */
 const HEAD_SUB={day:null,fresh:null,more:null};
 const hsub=t=>t?`<span class="hsub">${esc(t)}</span>`:'';
 const subCls=t=>t?' has-sub':'';
