@@ -112,11 +112,11 @@ def one(code, pool):
          "brief": sum(any(A[x]["src"] == "시황" for x in n.get("ids", []) if x in A) for n in allnews if not n.get("mixed")),   # 시황 기사로 만든·묶인 카드 (4-1-3)
          "us": {"got": len(us), "cut": len(us - used), "cards": sum(any(a["src"] == "미국" for a in [A[x] for x in n.get("ids", []) if x in A]) for n in allnews if not n.get("mixed"))}}
     cw = {k: v for k, v in (j.get("cutWhy") or {}).items() if v not in ("다른 업종", "의견·추천·모음", "주가와 상관없음")}
-    if cw: r["cutWhyOther"] = len(cw)   # 정한 세 이유 밖의 값 (검수용 · 12/3 기획)
+    r["cutWhyOther"] = len(cw)   # 정한 세 이유 밖의 값 (검수용 · 12/3 기획) — 0이어도 적음
     r["slotMoved"] = moved   # AI 칸과 코드 칸이 다른 카드 수
-    if span: r["span"] = span   # 마감 앞뒤 기사를 묶은 카드 id (검사 목록)
-    if wraps: r["wrap"] = wraps
-    if wrapNo: r["wrapRejected"] = wrapNo   # AI가 wrap을 붙였지만 다음 장 시작 뒤 기사라 fresh에 둔 카드
+    r["span"] = span   # 마감 앞뒤 기사를 묶은 카드 id (검사 목록) — 비어도 적음 (12/4 검수)
+    r["wrap"] = wraps
+    r["wrapRejected"] = wrapNo   # AI가 wrap을 붙였지만 다음 장 시작 뒤 기사라 fresh에 둔 카드
     if usmove: r["usmove"] = usmove
     r["pressArts"] = sum("press" in a for a in A.values())   # 언론사 RSS 본문을 맞춘 기사 수 (3-30 · 12/4)
     r["pressBig"] = [i["id"] for i in fresh + day if i["impact"] == "big" and any(press_t.get(s["title"]) for s in i["sources"])]   # 본문이 있던 큰 카드
