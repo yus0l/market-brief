@@ -131,8 +131,7 @@ details.arts[open] .chev{transform:rotate(90deg)}
 .ltr{flex:none;align-self:center;box-sizing:border-box;width:40px;height:24px;padding-left:16px;margin-left:-16px;display:flex;align-items:center;justify-content:flex-end;color:#3C3C4399} /* trailing 40×24, 왼쪽 16이 간격(행 gap 16 대신), 색·선은 기획 초안 */
 .ltr svg{width:24px;height:24px}
 .ft.l1 .fh,.ft.l1 .fs{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} /* lines:1 — 출처 시트 기사 행 (12/3 사용자) */
-.rn{flex:none;align-self:flex-start;margin-right:-4px;font:500 17px/1.35 var(--font);color:#000} /* 번호 ↔ 문장 12 (행 gap 16 − 4) */
-.rn+.ft{align-self:flex-start}
+.kicon.rn{font:600 17px/1 var(--font);color:#3C3C4399} /* 번호 상자: 종류 아이콘과 같은 36×36·r12·바탕, 숫자만 가운데 (크기·굵기 기획 초안, 12/3 사용자) */
 /* 출처 시트: 제목 왼쪽 정렬·줄바꿈, 기사 행 = 리스트 행(12) */
 /* 리스트 헤더 바로 아래: 헤더 아래 8 뒤 카드(카드 밖) / 빈 문구 위 0 — 두 칸 모두 */
 .sec>h3.lhead+.none,.sec>h3.lhead+.empty,.sec>h3.lhead+.nobig{margin-top:0}
@@ -338,7 +337,7 @@ const kindIcon=k=>`<span class="kicon" aria-hidden="true"><svg viewBox="0 0 24 2
    el: 'button' | 'a' | 'div'(누를 수 없음) · lines: 0 = 줄바꿈(기본) | 1 = 제목·둘째 줄 모두 1줄 말줄임 … · 순서: lead → 글자 → badge → trailing */
 const TRAIL='<span class="ltr" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span>';
 function listRow({lead=null,title='',sub='',badge=null,trailing=false,el='div',attrs='',lines=0}={}){
-  const L=lead?.num!=null?`<span class="rn">${esc(lead.num)}.</span>`:lead&&'icon' in lead?kindIcon(lead.icon):'';
+  const L=lead?.num!=null?`<span class="kicon rn">${esc(lead.num)}</span>`:lead&&'icon' in lead?kindIcon(lead.icon):'';
   const T=`<span class="ft${lines===1?' l1':''}"><span class="fh">${esc(title)}</span>${sub?`<span class="fs">${sub}</span>`:''}</span>`;
   const B=badge?`<span class="tag ftag ${TC[badge]||'t-unk'}">${TL[badge]||'중립'}</span>`:'';
   return `<div class="frow"><${el} class="fsum${el==='div'?'':' rbtn'}"${attrs?' '+attrs:''}>${L}${T}${B}${trailing?TRAIL:''}</${el}></div>`;
