@@ -131,7 +131,7 @@ details.arts[open] .chev{transform:rotate(90deg)}
 .card.fcard{padding:0} /* 3-31: 행이 상하 24·좌우 24를 직접 가짐, 접힌 "그 밖의 소식" 줄 44 */
 /* 3-32 이유 문장 행: 좌우 24, 위아래 12, 아이콘·배지 없음. 번호는 문장과 같은 글꼴, 문장 줄은 번호 뒤에 들여 맞춤 */
 /* 09-컴포넌트 19: 등락 이유 행 = 리스트 행(12) 그대로(좌우·위아래 24, 최소 64), 아이콘 자리에 번호, 배지·화살표 없음. 카드 위아래 0 */
-.card.rcard{padding:0}
+.card.rcard{padding:10px 0} /* 카드 위아래 10 → 행(위아래 large 20) (12/3 사용자) */
 .rbtn{width:100%;border:0;background:none;font:inherit;text-align:left;color:inherit;text-decoration:none;cursor:pointer}
 .ltr{flex:none;align-self:center;box-sizing:border-box;width:40px;height:24px;padding-left:16px;margin-left:-16px;display:flex;align-items:center;justify-content:flex-end;color:#3C3C4399} /* trailing 40×24, 왼쪽 16이 간격(행 gap 16 대신), 색·선은 기획 초안 */
 .ltr svg{width:24px;height:24px}
@@ -409,7 +409,7 @@ function reasonCard(reasons,day){
     const n=Number.isFinite(+r.n)&&+r.n>0?+r.n:i+1;
     const si=all.length?regSrc(r.text,all):-1;
     /* 등락 이유: 번호·둘째 줄 on, badge·trailing off */
-    return listRow({lead:{num:n,size:'small'},title:r.text,sub:srcText||tt?`${esc(srcText)}${srcText&&tt?SEP:''}${tt}`:'',
+    return listRow({lead:{num:n,size:'small'},pad:'large',title:r.text,sub:srcText||tt?`${esc(srcText)}${srcText&&tt?SEP:''}${tt}`:'',
       el:all.length?'button':'div',attrs:all.length?`data-act="src" data-s="${si}" aria-haspopup="dialog"`:''});
   }).join('');
   return `<div class="card rcard">${rows}</div>`;
