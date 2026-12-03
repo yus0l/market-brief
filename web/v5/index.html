@@ -153,6 +153,7 @@ body.ialist .app{padding-top:0} /* safe-area는 네비 위에 (12/3 사용자) *
 .ialist .search{background:#F2F2F7}
 .ilist{padding-bottom:40px}
 .ilist .sec{margin-bottom:0}
+#lrows.nohead{padding-top:8px} /* 헤더 off: 검색창 → 결과 8 (기획 초안 밖, 프론트 정함) */
 .irow{display:flex;align-items:center}
 .irow>.fsum{flex:1;min-width:0}
 .star{flex:none;display:flex;align-items:center;justify-content:center;width:44px;height:44px;margin:0 14px 0 -10px;padding:0;border:0;background:none;color:#C7C7CC;cursor:pointer} /* 별 24×24, 누르는 영역 44, 오른쪽 끝 24 */
@@ -715,7 +716,9 @@ function renderList(){
   const box=document.getElementById('lrows');if(!box)return;
   const q=norm(LQ),hit=x=>!q||[x.name,...(x.aliases||[])].some(n=>norm(n).includes(q));
   const fav=mine.map(stockOf).filter(x=>x&&hit(x)),rest=index.filter(x=>!mine.includes(x.code)&&hit(x));
-  const sec=(t,rows)=>rows.length?`<section class="sec"><h3 class="lhead h-s">${t}</h3>${rows.join('')}</section>`:'';
+  const head=!q; /* 검색어가 있으면 헤더 둘 다 off, 한 목록(즐겨찾기 먼저) (12/3 사용자) */
+  const sec=(t,rows)=>rows.length?`<section class="sec">${head?`<h3 class="lhead h-s">${t}</h3>`:''}${rows.join('')}</section>`:'';
+  box.classList.toggle('nohead',!head);
   box.innerHTML=sec('즐겨찾기',fav.map(x=>irow(x,true)))+sec('전체',rest.map(x=>irow(x,false)))||'<p class="inone">찾는 종목이 없어요</p>';
   /* 둘째 줄은 행이 화면 가까이 오면 그 종목 파일을 읽음(종목이 많아져도 한꺼번에 안 읽게) */
   rowObs?.disconnect();
