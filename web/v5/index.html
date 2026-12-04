@@ -222,7 +222,6 @@ body.ialist .app{padding-top:0} /* safe-area는 네비 위에 (12/3 사용자) *
 /* 09-컴포넌트 16 네비게이션 (종목 편집·소식 화면 같이 씀): 높이 54 = 안쪽 줄 40(위쪽 정렬) + 아래 14. 노치 위는 따로 흰색
    왼쪽: 뒤로 있으면 0, 없으면 제목이 24에서 시작 / 오른쪽: 아이콘 버튼 있으면 12, 없으면 24(제가 정함) */
 .nav{position:sticky;top:0;z-index:5;box-sizing:content-box;height:40px;padding:env(safe-area-inset-top,0px) 24px 14px 24px;display:flex;align-items:flex-start;background:var(--bg)} /* 화면 바탕과 같음: 소식 #F2F2F7, 종목 편집 #FFF */
-.nav.snav{background:#FFF} /* 소식 화면 네비 바탕 #FFF, 위 safe-area(패딩)도 같이 #FFF, 보더 없음. 아래 화면 바탕은 #F2F2F7 그대로 (12/4 사용자) */
 .nav.has-back{padding-left:0}
 .nav.has-back .back{margin-left:5.25px} /* 화살표 보이는 왼쪽 끝(선 포함) = 24 줄: 버튼 안 아이콘 8 + 선 시작 12 − 선 반 1.25 = 18.75 → +5.25. 누르는 영역 40은 그대로, 왼쪽으로 넘침 (12/3 사용자) */
 .nav.has-right{padding-right:12px}
