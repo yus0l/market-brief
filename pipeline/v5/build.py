@@ -2,6 +2,7 @@
 # 판단 파일이 없거나 틀리면 그 종목은 ready:false, 종목 파일 안 만듦 (지난 정리 안 보여 줌)
 # 사용: python3 pipeline/v5/build.py <날짜 폴더(collected.json·pool.json·judge/)> <출력 폴더>
 import glob, json, os, sys
+sys.path.insert(0, os.path.dirname(__file__)); import prevday
 from datetime import datetime, timedelta
 import re
 ICONS = set(json.load(open(os.path.join(os.path.dirname(__file__), "../../config/v5/icons.json"), encoding="utf-8"))["icons"])
@@ -95,14 +96,28 @@ def one(code, pool):
     if j.get("cutWhat"): out["cutWhat"] = j["cutWhat"]
     # "어제 왜…?" 이유 문장 (00-방향 3-32·3-32-1 · 12/3): AI가 judge news 번호로 근거를 댐 → 코드가 day 카드 id로 바꾸고 3-21 방향 거르기, 원인(cause) 문장 먼저, 최대 5개
     want = {"up": "good", "down": "bad"}.get(ls["dir"] if ls else "flat"); dayids = {i["id"]: i for i in day}; rs = []
+    prev = dict(prevday.cards(D, code)); pr = []
     word = {"up": "올랐", "down": "내렸"}.get(ls["dir"] if ls else "flat")
     for x in j.get("reasons") or []:
         ids = [f"{code}-{k}" for k in x.get("news", []) if f"{code}-{k}" in dayids and (want is None or dayids[f"{code}-{k}"]["tag"] == want)]
+        pids = [k for k in x.get("news", []) if str(k) in prev and (want is None or prev[str(k)]["tag"] == want)]   # 전날 판 fresh 카드 ([3-32] · 12/4)
         t = hj((x.get("text") or "").strip()); cause = bool(x.get("cause"))
+        if not ids and pids and not t: rskip.append(f"근거:{t[:15]}"); continue
+        if not ids and pids: pr.append({"text": t, "cause": cause, "pids": pids}); continue
         if not ids or not t: rskip.append(f"근거:{t[:15]}"); continue
         if cause and word and word not in t: rskip.append(f"방향:{t[:15]}"); continue   # 원인 문장 방향이 그날 등락과 다르면 뺌
         if not cause and CAUSAL.search(t): rskip.append(f"인과:{t[:15]}"); continue   # 원인이 아닌 문장에 원인 말 (3-32-3)
         rs.append({"text": t, "cause": cause, "cards": ids})
+    if not rs:   # 그날 근거가 0개일 때만 전날 판 '오늘 소식' 근거 문장을 씀 — 그 카드를 day 끝에 prev 표시로 붙여 출처가 보이게
+        for x in pr:
+            if x["cause"] and word and word not in x["text"]: rskip.append(f"방향:{x['text'][:15]}"); continue
+            if not x["cause"] and CAUSAL.search(x["text"]): rskip.append(f"인과:{x['text'][:15]}"); continue
+            cid = []
+            for k in x["pids"]:
+                c = dict(prev[str(k)], id=f"{code}-{k}", prev=True); cid.append(c["id"])
+                if c["id"] not in dayids: day.append(c); dayids[c["id"]] = c
+            rs.append({"text": x["text"], "cause": x["cause"], "cards": cid, "prev": True})
+    else: rskip += [f"전날:{x['text'][:15]}" for x in pr]
     rs = ([x for x in rs if x["cause"]] + [x for x in rs if not x["cause"]])[:5]
     out["reasons"] = [dict(n=k, **x) for k, x in enumerate(rs, 1)]
     json.dump(out, open(f"{OUT}/{code}.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
@@ -126,6 +141,7 @@ def one(code, pool):
     left = [i["id"] for i in fresh + day if HJ.search(i["title"])] + [f"{code}-r{x['n']}" for x in out["reasons"] if HJ.search(x["text"])]
     if left: r["hanjaLeft"] = left   # 표에 없는 한자가 남은 카드 id (reasons는 {code}-r{n})
     r["reasons"] = len(out["reasons"])
+    r["reasonsPrev"] = sum(bool(x.get("prev")) for x in out["reasons"])   # 전날 판 '오늘 소식'을 근거로 쓴 문장 수 ([3-32] · 12/4)
     if rskip: r["reasonsSkipped"] = rskip
     if skip: r["skipped"] = skip; print("  뺀 소식", code, skip)
     return r
