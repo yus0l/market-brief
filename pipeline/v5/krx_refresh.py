@@ -1,9 +1,12 @@
 # v5 지난 거래일 KRX 값 다시 받기 (08-정리규칙 3장 ② · 12/4 사용자): 아침 모으기 때 값이 아직 없으면 봉인 전에 기다렸다가 다시 받음
-# 사용: python3 pipeline/v5/krx_refresh.py <날짜 폴더> [횟수=1] [간격초=300]   (env: KRX_API_KEY)
+# 사용: python3 pipeline/v5/krx_refresh.py <날짜 폴더> [횟수=1] [간격초=300] [마감 HH:MM 한국]   (env: KRX_API_KEY)
+# 마감을 주면 그 시각이 지나면 더 기다리지 않음 — 08:00 업데이트를 늦추지 않음 (12/4 사용자)
 # 지난 거래일 = pool.json의 마지막 장 마감 날짜(시장 달력). 그 전날 값으로 대신하지 않음
 # 결과: collected.json의 prices를 그 날짜 값으로 채움 · 표준 출력 마지막 줄 = "KRX 있음 {날짜}" 또는 "KRX 없음 {날짜}" · 종료 코드 0(있음)/4(없음)
 import json, os, sys, time, datetime as dt, urllib.request
 D = sys.argv[1]; N = int(sys.argv[2]) if len(sys.argv) > 2 else 1; GAP = int(sys.argv[3]) if len(sys.argv) > 3 else 300
+KST = dt.timezone(dt.timedelta(hours=9)); DL = sys.argv[4] if len(sys.argv) > 4 else None
+def late(): return DL and dt.datetime.now(KST).strftime("%H:%M") >= DL
 CFG = json.load(open(os.path.join(os.path.dirname(__file__), "../../config/v5/stocks.json"), encoding="utf-8"))
 col = json.load(open(f"{D}/collected.json", encoding="utf-8")); pool = json.load(open(f"{D}/pool.json", encoding="utf-8"))
 bas = dt.datetime.fromisoformat(next(iter(pool.values()))["close"]).strftime("%Y%m%d")
@@ -24,5 +27,6 @@ for i in range(1, N + 1):
         json.dump(col, open(f"{D}/collected.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
         print("KRX 있음", bas, f"({i}번째)"); sys.exit(0)
     print(f"{i}/{N} KRX {bas} 아직 없음", flush=True)
-    if i < N: time.sleep(GAP)
+    if i < N and not late() and not (DL and (dt.datetime.now(KST) + dt.timedelta(seconds=GAP)).strftime("%H:%M") > DL): time.sleep(GAP)
+    else: break
 print("KRX 없음", bas); sys.exit(4)
