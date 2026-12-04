@@ -598,7 +598,7 @@ const IMG_CHIP=false; /* 12/2 사용자: 종목 아이콘 뺌 (코드는 남겨 
 const chipText=n=>`<span class="chip-t" data-t="${esc(n)}">${esc(n)}</span>`;
 const chipFace=name=>`<span class="chip-img ph" aria-hidden="true">${esc(([...String(name).trim()][0]||'').toUpperCase())}</span>`+chipText(name);
 const center=(b,p,btn,icon)=>`<div class="center">${icon||''}<b>${esc(b)}</b>${p?`<p>${p}</p>`:''}${btn||''}</div>`;
-const FAIL=center('소식을 불러오지 못했어요','잠시 뒤 다시 열어 주세요.'); /* 기획 짐작 문구 */
+const FAIL=center('소식을 불러오지 못했어요','잠시 후 다시 시도해주세요.'); /* 둘째 줄 사용자 문구 그대로, 종목 목록·소식 화면 같이 씀 (문서/30-기능/에러-화면.md, 12/4) */
 const full=html=>html; /* "내 종목" 제목 없음 → 상태 화면은 머리 없이 (12/2 사용자) */
 const KEYICON='<svg class="icon" width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3 20 3"/><path d="m16 7 3 3"/><path d="m18.5 4.5 2 2"/></svg>';
 const NOKEY=center('받은 링크로 열어 주세요','이 서비스는 함께 쓰는 사람에게 받은<br>링크로만 들어올 수 있어요.','',KEYICON); /* ⑥ 열쇠 아이콘 (12/2 사용자) */
