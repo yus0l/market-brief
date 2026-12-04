@@ -565,7 +565,7 @@ function renderStock(s,ban){
   const pct=typeof ls.flucRt==='number'?`${ls.flucRt>0?'+':''}${ls.flucRt.toFixed(2)}%`:'';
   /* 3-21: 오름이면 호재만, 내림이면 악재만, 보합이면 다 (정렬은 그대로) */
   const want={up:'good',down:'bad'}[dir];
-  const fresh=sortFresh(s.fresh||[]),day=sortDay((s.day||[]).filter(x=>!want||x.tag===want),dir);
+  const fresh=sortFresh(s.fresh||[]),day=sortDay((s.day||[]).filter(x=>!x.prev&&(!want||x.tag===want)),dir); /* prev 카드(전날 판 근거, id {코드}-p{n})는 출처 시트용이라 칸에 안 보임 (문서/40-소식규칙.md 결과 JSON, 12/4) */
   /* 3-20: 장 중 칸이 먼저, "오늘은 어떻게 될까?"(3-23, 옛 "새로운 소식")가 아래. 기준 시각은 그 줄 오른쪽 그대로 */
   /* 큰 소식 0개면 오늘 소식 헤더 보조설명 "주가를 크게 움직일 만한 소식은 안 보여요.", 1개 이상이면 off (12/3 사용자 정정) */
   const fItems=fresh.filter(x=>x.tag!=='unk');
