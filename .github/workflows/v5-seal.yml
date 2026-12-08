@@ -5,10 +5,12 @@
 name: v5-seal
 on:
   schedule:
-    - cron: "50 22 * * 0-4"   # 한국 월~금 07:50 → 08:00 업데이트
+    - cron: "50 22 * * 0-4"   # 한국 월~금 07:50 → 08:00 업데이트 — 예비. 정기 회차는 클라우드 예약이 06:20에 auto로 깨움 (12/8 사용자)
     - cron: "30 0 * * 1-5"    # 백업 09:30 — 오늘 잠그기(회차 기록)가 이미 있으면 건너뜀 (12/4 사용자)
   workflow_dispatch:
-    inputs: { wait_market: { description: "기다릴 시장 KR/US (비우면 안 기다림)", required: false, default: "" } }
+    inputs:
+      wait_market: { description: "기다릴 시장 KR/US (비우면 안 기다림)", required: false, default: "" }
+      auto: { description: "true = 클라우드 예약(06:20)이 깨운 정기 회차 — 정리가 일찍 끝나도 07:50 전에는 배포하지 않음 (08:00 업데이트)", required: false, default: "false" }
 permissions: { contents: read, actions: write }
 concurrency: { group: v5-seal }
 jobs:
@@ -35,6 +37,11 @@ jobs:
           d=$(python3 -c "import sys,datetime as t;sys.path.insert(0,'pipeline/v5');import window as w;print(w.of('$MK',t.datetime.now(w.KST))['date'])")
           for i in $(seq 180); do git -C data pull -q; ok=; [ -f "data/$MK/$d/done.json" ] && ok=1; for a in data/$MK/$d/add/*/; do [ -d "$a" ] && [ ! -f "$a/done.json" ] && ok=; done; [ -n "$ok" ] && { echo "정리 끝 확인 ($i분 기다림, 추가 회차 포함)"; exit 0; }; sleep 60; done
           echo "$MK $d 정리가 3시간 안에 안 끝남 — 배포 안 함(지난 결과 그대로)"; exit 1
+      - name: 07:50까지 기다리기 (클라우드가 깨운 정기 회차 — 08:00 업데이트보다 일찍 내보내지 않음)
+        if: inputs.auto == 'true' && env.SKIP != '1'
+        run: |
+          s=$(python3 -c "import datetime as t;K=t.timezone(t.timedelta(hours=9));n=t.datetime.now(K);print(max(0,int((n.replace(hour=7,minute=50,second=0,microsecond=0)-n).total_seconds())))")
+          echo "$s초 기다림"; sleep "$s"
       - name: 지난 거래일 주가 다시 받기 (아침 모으기 때 없었으면 5분 간격 최대 7번, 단 07:57까지 — 08:00 업데이트는 늦추지 않음 · 문서/40-소식규칙 · 12/4 사용자)
         if: env.SKIP != '1'
         env: { KRX_API_KEY: "${{ secrets.KRX_API_KEY }}" }

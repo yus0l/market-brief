@@ -4,10 +4,12 @@
 name: v5-collect
 on:
   schedule:
-    - cron: "30 21 * * 0-4"   # 한국 월~금 06:30
+    - cron: "30 21 * * 0-4"   # 한국 월~금 06:30 — 예비. 정기 회차는 클라우드 예약 "v5 정리 KR"이 06:20에 깨움 (GitHub 예약이 몇 시간씩 늦거나 빠져서 · 12/8 사용자)
     - cron: "20 22 * * 0-4"   # 백업 07:20 — 06:30 모으기가 안 돌았을 때만 (이미 있으면 건너뜀 · 12/4 사용자)
   workflow_dispatch:
-    inputs: { market: { description: "KR 또는 US", required: true, default: KR } }
+    inputs:
+      market: { description: "KR 또는 US", required: true, default: KR }
+      auto: { description: "true = 클라우드 예약(06:20)이 깨운 정기 회차 (손으로 돌린 것 아님)", required: false, default: "false" }
 permissions: { contents: read }
 concurrency: { group: "v5-collect-${{ inputs.market || 'KR' }}" }   # 06:30과 백업 07:20이 겹치면 줄 서서 차례로 (백업은 앞 회차 결과를 보고 건너뜀)
 jobs:
@@ -22,12 +24,12 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - name: 모으기 (손으로 다시 돌렸는데 그날 정리가 이미 있으면 추가 회차 — 저장한 기사는 두고 새 기사만, 00-방향 3-5-5)
-        env: { PRESS_STASH: data/press/KR, KRX_API_KEY: "${{ secrets.KRX_API_KEY }}", SEC_USER_AGENT: "${{ secrets.SEC_USER_AGENT }}", MANUAL: "${{ github.event_name == 'workflow_dispatch' }}" }   # 손으로 돌리면 마감 = min(돌린 시각, 15:30) (3-5-4)
+        env: { PRESS_STASH: data/press/KR, KRX_API_KEY: "${{ secrets.KRX_API_KEY }}", SEC_USER_AGENT: "${{ secrets.SEC_USER_AGENT }}", MANUAL: "${{ github.event_name == 'workflow_dispatch' && inputs.auto != 'true' }}" }   # 손으로 돌리면 마감 = min(돌린 시각, 15:30) (3-5-4)
         run: |
           d=$(python3 -c "import sys,os,datetime as t;sys.path.insert(0,'pipeline/v5');import window as w;print(w.of('$MK',t.datetime.now(w.KST),os.environ['MANUAL']=='true')['date'])")
           dir="data/$MK/$d"; echo "dir=$dir" >> "$GITHUB_ENV"
           if [ "${{ github.event.schedule }}" = "20 22 * * 0-4" ] && [ -f "$dir/pool.json" ]; then echo "백업 07:20: 오늘 모으기가 이미 있음 — 건너뜀"; echo "NOTHING=1" >> "$GITHUB_ENV"; exit 0; fi
-          if [ "$MANUAL" != true ] && [ -f "$dir/done.json" ]; then echo "예약이 늦게 돌았는데 오늘 정리가 이미 있음 — 덮어쓰지 않고 건너뜀 (12/4 19:44 사례)"; echo "NOTHING=1" >> "$GITHUB_ENV"; exit 0; fi
+          if [ "$MANUAL" != true ] && [ -f "$dir/pool.json" ]; then echo "정기 회차: 오늘 모으기가 이미 있음 — 덮어쓰지 않고 건너뜀 (클라우드가 깨운 회차·GitHub 예약이 겹치거나 늦게 돈 경우 · 12/4 19:44 사례)"; echo "NOTHING=1" >> "$GITHUB_ENV"; exit 0; fi
           if [ "$MANUAL" = true ] && [ -f "$dir/done.json" ]; then
             echo "추가 회차"; echo "ADD=1" >> "$GITHUB_ENV"
             set +e; PREV="$dir/collected.json" python3 -u pipeline/v5/collect.py "$MK" new.json; rc=$?; set -e
