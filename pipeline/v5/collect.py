@@ -86,6 +86,8 @@ def sec(cik, since):
     return out, None
 MK, OUT = sys.argv[1], sys.argv[2]
 t0 = time.time(); now = dt.datetime.now(KST); W = window.of(MK, now, os.environ.get("MANUAL") == "true")
+for k in ("start", "end"):   # 한 번만 범위를 바꿔 다시 받을 때 (12/8 사용자: 예약 지연으로 빠진 12/4~12/7 소식을 12/8 판에)
+    if os.environ.get(f"V5_{k.upper()}"): W[k] = dt.datetime.fromisoformat(os.environ[f"V5_{k.upper()}"]); print("범위 바꿈", k, W[k])
 PREV = os.environ.get("PREV")   # 추가 회차 (00-방향 3-5-5 · 12/3 사용자): 저장한 기사는 두고 지난 마감 뒤 ~ 새 마감만 받음
 if PREV:
     pw = json.load(open(PREV, encoding="utf-8"))["window"]

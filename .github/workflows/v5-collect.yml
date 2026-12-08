@@ -10,12 +10,14 @@ on:
     inputs:
       market: { description: "KR 또는 US", required: true, default: KR }
       auto: { description: "true = 클라우드 예약(06:20)이 깨운 정기 회차 (손으로 돌린 것 아님)", required: false, default: "false" }
+      start: { description: "한 번만: 받기 시작 시각 ISO (비우면 규칙대로)", required: false, default: "" }
+      end: { description: "한 번만: 받기 마감 시각 ISO (비우면 규칙대로)", required: false, default: "" }
 permissions: { contents: read }
 concurrency: { group: "v5-collect-${{ inputs.market || 'KR' }}" }   # 06:30과 백업 07:20이 겹치면 줄 서서 차례로 (백업은 앞 회차 결과를 보고 건너뜀)
 jobs:
   collect:
     runs-on: ubuntu-latest
-    timeout-minutes: 90   # 월요일은 주말 사흘치라 40분을 넘김 (12/7 취소)
+    timeout-minutes: ${{ inputs.start && 150 || 90 }}   # 범위를 넓혀 다시 받으면 150분. 월요일은 주말 사흘치라 40분을 넘김 (12/7 취소)
     env: { MK: "${{ inputs.market || 'KR' }}" }
     steps:
       - uses: actions/checkout@v4
@@ -24,7 +26,7 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - name: 모으기 (손으로 다시 돌렸는데 그날 정리가 이미 있으면 추가 회차 — 저장한 기사는 두고 새 기사만, 00-방향 3-5-5)
-        env: { PRESS_STASH: data/press/KR, KRX_API_KEY: "${{ secrets.KRX_API_KEY }}", SEC_USER_AGENT: "${{ secrets.SEC_USER_AGENT }}", MANUAL: "${{ github.event_name == 'workflow_dispatch' && inputs.auto != 'true' }}" }   # 손으로 돌리면 마감 = min(돌린 시각, 15:30) (3-5-4)
+        env: { PRESS_STASH: data/press/KR, V5_START: "${{ inputs.start }}", V5_END: "${{ inputs.end }}", KRX_API_KEY: "${{ secrets.KRX_API_KEY }}", SEC_USER_AGENT: "${{ secrets.SEC_USER_AGENT }}", MANUAL: "${{ github.event_name == 'workflow_dispatch' && inputs.auto != 'true' }}" }   # 손으로 돌리면 마감 = min(돌린 시각, 15:30) (3-5-4)
         run: |
           d=$(python3 -c "import sys,os,datetime as t;sys.path.insert(0,'pipeline/v5');import window as w;print(w.of('$MK',t.datetime.now(w.KST),os.environ['MANUAL']=='true')['date'])")
           dir="data/$MK/$d"; echo "dir=$dir" >> "$GITHUB_ENV"
