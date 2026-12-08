@@ -24,7 +24,7 @@ REIDX = {k for k, v in _od.items() if len(v) >= 20 and sum(len(t) <= 20 for t in
 if REIDX: print("옛 기사 다시 올림으로 뺌:", sorted(REIDX))
 # 지난 장보다 앞선 장의 등락 기사 거르기 ([3-9] · 12/8 검수): 마지막 장이 열리기(그날 09:00) 전 시각의 종목·업종 기사 중 마감·등락률 제목은 그 앞 장 이야기 → 이번 업데이트 아님
 OPEN = close.replace(hour=9, minute=0)
-OLDMOVE = re.compile(r"마감|\d+(\.\d+)?\s*%\s*(대\s*)?(하락|상승|급락|급등|폭락|폭등|약세|강세|내려|내린|올라|오른|떨어|뛰)")
+OLDMOVE = re.compile(r"마감|추락|후퇴|사이드카|폭락|급락|급등|와르르|검은 금요일|하락 전환|상승 전환|휘청|출렁|요동|[↓↑]|\d+(\.\d+)?\s*%\s*(대\s*)?(하락|상승|급락|급등|폭락|폭등|약세|강세|내려|내린|올라|오른|떨어|뛰)")
 USW = re.compile(r"뉴욕|미국|나스닥|다우|S&P|필라델피아|월가|Nasdaq|Dow|Wall")
 dropped = defaultdict(int)
 for s in CFG[mk]:
