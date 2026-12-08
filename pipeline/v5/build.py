@@ -108,7 +108,7 @@ def one(code, pool):
         if cause and word and word not in t: rskip.append(f"방향:{t[:15]}"); continue   # 원인 문장 방향이 그날 등락과 다르면 뺌
         if not cause and CAUSAL.search(t): rskip.append(f"인과:{t[:15]}"); continue   # 원인이 아닌 문장에 원인 말 (3-32-3)
         rs.append({"text": t, "cause": cause, "cards": ids})
-    if not rs:   # 그날 근거가 0개일 때만 전날 판 '오늘 소식' 근거 문장을 씀 — 그 카드를 day 끝에 prev 표시로 붙여 출처가 보이게
+    if not rs and not any(i["tag"] == want for i in day if not i.get("prev")):   # 같은 방향 장 중 카드가 하나도 없을 때만 ([3-32] · 12/8 검수: 현대차 day 악재 4개인데 p카드로 씀) 전날 판 '오늘 소식' 근거 문장을 씀 — 그 카드를 day 끝에 prev 표시로 붙여 출처가 보이게
         for x in pr:
             if x["cause"] and word and word not in x["text"]: rskip.append(f"방향:{x['text'][:15]}"); continue
             if not x["cause"] and CAUSAL.search(x["text"]): rskip.append(f"인과:{x['text'][:15]}"); continue

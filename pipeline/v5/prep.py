@@ -37,6 +37,10 @@ for s in CFG[mk]:
         if pc:   # 전날 판 '오늘 소식' — 카드로 만들지 않음. 등락 이유 근거가 0개일 때만 ⑦에서 씀 ([3-32] · 12/4 사용자)
             f.write("# 전날 판 '오늘 소식' (카드 만들지 말 것 · ⑦ 이유 근거가 0개일 때만): p번호|tag|제목\n")
             for pid, c in pc: f.write(f"{pid}|{c.get('tag')}|{c.get('title')}\n")
+        pt = prevday.titles(out, s["code"])
+        if pt:   # 지난 판에 이미 나온 일 — 같은 일이면 새 카드 만들지 않음 ([3-9] · 12/8 검수)
+            f.write("# 지난 판 카드 (이미 나온 일 · 같은 일의 되풀이 기사면 새 카드 만들지 말 것): 날짜|제목\n")
+            for d, t in pt: f.write(f"{d}|{t}\n")
     body = [(a, PIX[press.key(a["title"])]) for a in arts if press.key(a["title"]) in PIX]
     for a, (n, _) in body: a["press"] = n   # 본문 맞춘 기사 표시 (회차 기록용, 본문은 pool에 안 넣음)
     os.makedirs(f"{out}/body", exist_ok=True)
