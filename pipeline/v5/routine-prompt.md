@@ -13,8 +13,9 @@
 ## 1. 순서
 1. 시작 시각을 적어 둔다: `TZ=Asia/Seoul date -Iseconds`.
    - **아침 깨우기 (KR, 06:00~06:59에 시작했을 때만 · 12/8 사용자):** GitHub 예약이 몇 시간씩 늦거나 빠져서, 이 예약이 06:20에 모으기와 잠그기를 직접 깨운다. 아래 두 줄을 한 번씩만 실행한다. 공개 저장소에 쓰는 일이 아니라 거기 있는 작업을 실행만 하는 것이다.
-     `gh workflow run v5-collect.yml -R yus0l/market-brief -f market=KR -f auto=true`
-     `gh workflow run v5-seal.yml -R yus0l/market-brief -f wait_market=KR -f auto=true`
+     `gh api -X POST repos/yus0l/market-brief/actions/workflows/v5-collect.yml/dispatches -f ref=main -f 'inputs[market]=KR' -f 'inputs[auto]=true'`
+     `gh api -X POST repos/yus0l/market-brief/actions/workflows/v5-seal.yml/dispatches -f ref=main -f 'inputs[wait_market]=KR' -f 'inputs[auto]=true'`
+     (`gh workflow run`은 이 환경에서 GraphQL이 막혀 안 됨 — REST `gh api`만 씀 · 12/8 시험)
      잠그기는 정리 끝(done.json)을 기다렸다가 07:50 전에는 내보내지 않는다. 실패하면 오류 첫 줄을 마지막 요약에 적고 그대로 2번으로 간다(06:30 GitHub 예약이 예비). 그 밖의 시각(손으로 다시 돌림)에는 깨우지 않는다.
 2. market-brief-data에서 `{시장}/` 아래 **가장 최근 날짜 폴더**를 찾는다. `pool.json`이 있고 `done.json`이 없어야 한다. **또는** `done.json`이 있어도 `add/{n}/in/`이 있고 `add/{n}/done.json`이 없으면 **추가 회차**다 → 아래 "1-2. 추가 회차"대로 한다.
    - 없으면 기다린다. Bash 한 번에 9분까지만(예: `for i in $(seq 9); do git pull -q; [찾으면 break]; sleep 60; done`) 쓰고, 이걸 되풀이해 최대 2시간. 그래도 없으면 아무것도 쓰지 않고 끝낸다. 늦어도 끝나는 대로 배포된다 (12/3 사용자).
