@@ -15,6 +15,18 @@ def mv(code):   # 마지막 장 등락 (3-32 이유 문장 방향용)
     if mk == "KR" and col.get("prices", {}).get("basDd") != f"{close:%Y%m%d}": return " · 마지막 장 등락 아직 없음"   # KRX 값이 아직 안 옴 (12/4)
     if not r: return ""
     f = float(r["FLUC_RT"]); return f" · 마지막 장 등락 {f:+.2f}% ({'올랐음' if f > 0 else '내렸음' if f < 0 else '그대로'})"
+# 옛 기사 다시 올림 거르기 (12/8 검수: 이투데이 12/06 75건 — 잘린 제목·옛 일): 한 매체가 하루에 고유 제목 20개 이상이고 그중 30% 이상이 20자 이하로 잘렸으면 그 매체·날짜를 뺌
+from collections import defaultdict
+_od = defaultdict(set)
+for _l in [x["articles"] for x in col["stocks"].values()] + [x["articles"] for v in col["sectors"].values() for x in v] + [x["articles"] for x in col.get("brief", [])]:
+    for a in _l: _od[(a.get("outlet"), a["time"][:10])].add(a["title"].strip())
+REIDX = {k for k, v in _od.items() if len(v) >= 20 and sum(len(t) <= 20 for t in v) >= 0.3 * len(v)}
+if REIDX: print("옛 기사 다시 올림으로 뺌:", sorted(REIDX))
+# 지난 장보다 앞선 장의 등락 기사 거르기 ([3-9] · 12/8 검수): 마지막 장이 열리기(그날 09:00) 전 시각의 종목·업종 기사 중 마감·등락률 제목은 그 앞 장 이야기 → 이번 업데이트 아님
+OPEN = close.replace(hour=9, minute=0)
+OLDMOVE = re.compile(r"마감|\d+(\.\d+)?\s*%\s*(대\s*)?(하락|상승|급락|급등|폭락|폭등|약세|강세|내려|내린|올라|오른|떨어|뛰)")
+USW = re.compile(r"뉴욕|미국|나스닥|다우|S&P|필라델피아|월가|Nasdaq|Dow|Wall")
+dropped = defaultdict(int)
 for s in CFG[mk]:
     st = col["stocks"][s["code"]]; arts, seen = [], set()
     lists = [("종목", st["articles"])] + [("업종" if re.search(r"[가-힣]", x["query"]) else "미국", x["articles"]) for x in col["sectors"].get(s["sector"], [])]
@@ -25,6 +37,8 @@ for s in CFG[mk]:
         for a in lst:
             t = dt.datetime.fromisoformat(a["time"]); key = a["title"].strip()
             if not (W["start"] < t <= end) or key in seen: continue
+            if (a.get("outlet"), a["time"][:10]) in REIDX: dropped["옛 기사 다시 올림"] += 1; continue
+            if src in ("종목", "업종", "시황") and t < OPEN and OLDMOVE.search(key) and not USW.search(key): dropped["앞 장 등락"] += 1; continue   # 미국 장 마감은 다음 한국 장에 영향 → 남김
             seen.add(key); arts.append(dict(a, src=src))
     arts.sort(key=lambda a: a["time"])
     for i, a in enumerate(arts, 1): a["id"] = i
@@ -49,3 +63,4 @@ for s in CFG[mk]:
         for a, (n, b) in body: f.write(f"{a['id']}|{n}|{b}\n")
     print(s["code"], s["name"], {k: sum(a["src"] == k for a in arts) for k in ("종목", "업종", "미국", "공시")}, "본문", len(body))
 json.dump(pool, open(f"{out}/pool.json", "w", encoding="utf-8"), ensure_ascii=False)
+if dropped: print("prep에서 뺌", dict(dropped))
