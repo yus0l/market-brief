@@ -65,7 +65,7 @@ jobs:
         with: { name: v5-sealed, path: sealed, retention-days: 30 }
       - env: { GH_TOKEN: "${{ github.token }}" }
         if: env.SKIP != '1'
-        run: gh workflow run daily.yml -R "$GITHUB_REPOSITORY"
+        run: gh workflow run daily.yml -R "$GITHUB_REPOSITORY" -f seal_run="$GITHUB_RUN_ID"   # 이 run이 아직 안 끝나도 이 결과물로 배포 (12/11 사고: 앞 run을 골랐음)
       - name: 회차 기록
         if: env.WM != '' && env.SKIP != '1'
         env: { MK: "${{ env.WM }}" }

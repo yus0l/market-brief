@@ -2,7 +2,9 @@
 name: deploy-pages
 on:
   push: { paths: ["web/**"] }
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      seal_run: { description: "넣을 v5-seal run id (seal이 끝나며 자기 id를 줌). 비우면 v5-sealed 결과물이 있는 최근 성공 run", required: false, default: "" }
 concurrency: { group: pages, cancel-in-progress: false }   # 배포가 겹치면 차례로
 permissions: { contents: read, pages: write, id-token: write, actions: read }
 jobs:
@@ -16,11 +18,19 @@ jobs:
           for f in web/index.html web/v4.html web/v5/index.html; do
             sed -n '/<script>/,/<\/script>/p' "$f" | sed '1d;$d' > /tmp/page.js && node --check /tmp/page.js || { echo "문법 오류: $f"; exit 1; }
           done
-      - name: v5 잠긴 결과 넣기 (가장 최근 v5-seal 실행 결과 → web/v5/data/, 없으면 건너뜀. 결과는 커밋하지 않음 · 결정 D)
-        env: { GH_TOKEN: "${{ github.token }}" }
+      - name: v5 잠긴 결과 넣기 (seal이 넘긴 run 또는 결과물 있는 최근 성공 v5-seal → web/v5/data/, 없으면 건너뜀. 결과는 커밋하지 않음 · 결정 D)
+        env: { GH_TOKEN: "${{ github.token }}", SEAL_RUN: "${{ inputs.seal_run }}" }
         run: |
-          id=$(gh run list -R "$GITHUB_REPOSITORY" --workflow v5-seal.yml --status success -L 1 --json databaseId -q '.[0].databaseId')
-          if [ -n "$id" ]; then gh run download "$id" -R "$GITHUB_REPOSITORY" -n v5-sealed -D web/v5/data && ls web/v5/data | wc -l || echo "v5 잠긴 결과 받기 실패(만료 등) — v5 데이터 없이 배포"; else echo "v5 잠긴 결과 없음"; fi
+          # seal이 자기 run id를 넘겨줌 → 그 결과물. 아니면 v5-sealed 결과물이 남아 있는 최근 성공 run (건너뛴 회차는 결과물이 없음 · 12/11 사고)
+          id="$SEAL_RUN"
+          if [ -z "$id" ]; then
+            for r in $(gh run list -R "$GITHUB_REPOSITORY" --workflow v5-seal.yml --status success -L 30 --json databaseId -q '.[].databaseId'); do
+              n=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$r/artifacts" -q '[.artifacts[]|select(.name=="v5-sealed" and .expired==false)]|length')
+              [ "${n:-0}" -gt 0 ] && { id=$r; break; }
+            done
+          fi
+          echo "v5 결과물: seal run $id"
+          if [ -n "$id" ]; then gh run download "$id" -R "$GITHUB_REPOSITORY" -n v5-sealed -D web/v5/data && ls web/v5/data | wc -l || { echo "v5 잠긴 결과 받기 실패 — 배포 안 함(지금 화면 그대로)"; exit 1; }; else echo "v5 잠긴 결과 없음"; fi
       - uses: actions/upload-pages-artifact@v3
         with: { path: web }
       - id: d1
