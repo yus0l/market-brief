@@ -16,7 +16,7 @@ concurrency: { group: v5-seal }
 jobs:
   seal:
     runs-on: ubuntu-latest
-    timeout-minutes: 200
+    timeout-minutes: 360   # 06:20 시작 → 주가 늦게 채우기 12:00까지 (12/14 사용자)
     env: { WM: "${{ inputs.wait_market || (github.event.schedule && 'KR') || '' }}" }
     steps:
       - uses: actions/checkout@v4
@@ -25,11 +25,16 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - run: pip install -q cryptography
-      - name: 백업이면 오늘 이미 잠갔는지 보기
-        if: github.event.schedule == '30 0 * * 1-5'
+      - name: 예비 예약이면 오늘 이미 잠갔는지 보기 (잠갔고 주가도 있으면 건너뜀 · 주가가 빠졌으면 한 번 더 받아 보고 있으면 다시 잠금)
+        if: github.event.schedule
+        env: { KRX_API_KEY: "${{ secrets.KRX_API_KEY }}" }
         run: |
           d=$(python3 -c "import sys,datetime as t;sys.path.insert(0,'pipeline/v5');import window as w;print(w.of('KR',t.datetime.now(w.KST))['date'])")
-          [ -d "data/KR/$d/out" ] && { echo "백업 09:30: KR $d 이미 잠금·기록됨 — 건너뜀"; echo "SKIP=1" >> "$GITHUB_ENV"; } || echo "KR $d 잠금 없음 — 백업 실행"
+          if [ -d "data/KR/$d/out" ]; then
+            echo "SKIP=1" >> "$GITHUB_ENV"   # 아침 판은 이미 나감 — 회차 기록·배포 다시 안 함
+            r=$(python3 pipeline/v5/krx_refresh.py "data/KR/$d" 1 | tail -1); echo "$r"
+            case "$r" in *"이미 받음"*|*"KRX 없음"*) echo "예비: KR $d 이미 잠금 — 건너뜀";; "KRX 있음"*) echo "KRX_LATE=1" >> "$GITHUB_ENV"; echo "예비: 주가가 이제 나옴 → 채워 다시 잠금";; esac
+          else echo "KR $d 잠금 없음 — 예비 실행"; fi
       - name: 정리 끝 기다리기
         if: env.WM != '' && env.SKIP != '1'
         env: { MK: "${{ env.WM }}" }
@@ -42,12 +47,12 @@ jobs:
         run: |
           s=$(python3 -c "import datetime as t;K=t.timezone(t.timedelta(hours=9));n=t.datetime.now(K);print(max(0,int((n.replace(hour=7,minute=50,second=0,microsecond=0)-n).total_seconds())))")
           echo "$s초 기다림"; sleep "$s"
-      - name: 지난 거래일 주가 다시 받기 (아침 모으기 때 없었으면 5분 간격 최대 7번, 단 07:57까지 — 08:00 업데이트는 늦추지 않음 · 문서/40-소식규칙 · 12/4 사용자)
+      - name: 지난 거래일 주가 다시 받기 (아침 모으기 때 없었으면 5분 간격, 08:50까지 기다렸다 나오면 바로 잠가 배포 · 12/14 사용자)
         if: env.SKIP != '1'
         env: { KRX_API_KEY: "${{ secrets.KRX_API_KEY }}" }
         run: |
           dir=$(ls -d data/KR/*/done.json 2>/dev/null | sort | tail -1 | xargs -r dirname)
-          [ -n "$dir" ] && { python3 pipeline/v5/krx_refresh.py "$dir" $([ -n "$WM" ] && echo 7 || echo 1) 300 07:57 || echo "주가 없이 잠금 → 화면은 '오늘은 어떻게 될까?'만 (08 3장 ②)"; } || true
+          [ -n "$dir" ] && { python3 pipeline/v5/krx_refresh.py "$dir" $([ -n "$WM" ] && echo 13 || echo 1) 300 08:50 || { echo "주가 없이 잠금 → 화면은 '오늘은 어떻게 될까?'만, 12:00까지 계속 보고 나오면 채워 다시 배포 (08 3장 ② · 12/14 사용자)"; echo "PRICES_MISSING=1" >> "$GITHUB_ENV"; }; } || true
       - name: 결과 만들기 (시장마다 가장 최근 정리)
         if: env.SKIP != '1'
         run: |
@@ -77,3 +82,26 @@ jobs:
           mkdir -p "$dir/out" && cp plain/index-$MK.json "$dir/out/" && for c in $(python3 -c "import json;print(*[s['code'] for s in json.load(open('plain/index-$MK.json'))['stocks'] if s['ready']])"); do cp "plain/$c.json" "$dir/out/"; done   # 검수용 평문 결과는 비공개 저장소에만
           cd data && git config user.name collect-bot && git config user.email collect-bot@users.noreply.github.com
           git add stats "${dir#data/}/out" "${dir#data/}/build-stats.json" "${dir#data/}/collected.json" && { [ -d "${dir#data/}/add" ] && git add "${dir#data/}/add" || true; } && git commit -qm "회차 기록 $dir" && ok=; for i in 1 2 3; do git pull -q --rebase --autostash && git push -q && { ok=1; break; }; sleep 5; done; [ -n "$ok" ] || { echo "회차 기록 push 실패"; exit 1; }
+      - name: 주가 늦게 채우기 (08:50까지 없었으면 5분마다 12:00까지 → 나오면 '어제 왜' 칸 채워 다시 잠그고 배포, updated = 그 시각 · 12/14 사용자)
+        if: env.PRICES_MISSING == '1' && env.WM != '' && (inputs.auto == 'true' || github.event.schedule)
+        env: { KRX_API_KEY: "${{ secrets.KRX_API_KEY }}" }
+        run: |
+          dir=$(grep "/KR/" built.txt)
+          python3 pipeline/v5/krx_refresh.py "$dir" 60 300 12:00 && echo "KRX_LATE=1" >> "$GITHUB_ENV" || { cd data && git add stats && git commit -qm "KRX 끝내 없음 $dir" && for i in 1 2 3; do git pull -q --rebase --autostash && git push -q && break; sleep 5; done; true; }
+      - name: 늦게 채운 판 만들기·잠그기
+        if: env.KRX_LATE == '1'
+        env: { V5_PAGE_KEY: "${{ secrets.V5_PAGE_KEY }}" }
+        run: |
+          dir=$(ls -d data/KR/*/done.json | sort | tail -1 | xargs dirname); rm -rf plain sealed; mkdir plain
+          python3 pipeline/v5/build.py "$dir" plain && python3 pipeline/v5/seal.py plain sealed && echo "$dir" > late.txt
+      - uses: actions/upload-artifact@v4
+        if: env.KRX_LATE == '1'
+        with: { name: v5-sealed-late, path: sealed, retention-days: 30 }
+      - name: 늦게 채운 판 배포·기록
+        if: env.KRX_LATE == '1'
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          gh workflow run daily.yml -R "$GITHUB_REPOSITORY" -f seal_run="$GITHUB_RUN_ID" -f artifact=v5-sealed-late
+          dir=$(cat late.txt); mkdir -p "$dir/out" && cp plain/index-KR.json "$dir/out/" && for c in $(python3 -c "import json;print(*[s['code'] for s in json.load(open('plain/index-KR.json'))['stocks'] if s['ready']])"); do cp "plain/$c.json" "$dir/out/"; done
+          cd data && git config user.name collect-bot && git config user.email collect-bot@users.noreply.github.com
+          git add stats "${dir#data/}/out" "${dir#data/}/build-stats.json" "${dir#data/}/collected.json" && git commit -qm "주가 늦게 채움 $dir" && ok=; for i in 1 2 3; do git pull -q --rebase --autostash && git push -q && { ok=1; break; }; sleep 5; done; [ -n "$ok" ] || { echo "기록 push 실패"; exit 1; }

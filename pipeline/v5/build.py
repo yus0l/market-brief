@@ -32,6 +32,7 @@ TOPICS = ("earnings", "contract", "mna", "policy", "lawsuit", "analyst", "produc
 D, OUT = sys.argv[1], sys.argv[2]; os.makedirs(OUT, exist_ok=True)
 col = json.load(open(f"{D}/collected.json", encoding="utf-8")); pools = json.load(open(f"{D}/pool.json", encoding="utf-8"))
 mk = col["market"]; asof = col["window"]["end"]; idx = []; stats = {}; addstats = {}   # 기준 시각 = 받기 마감 (정기 07:00 · 수동은 돌린 시각, 최대 15:30 · 3-5-4)
+import datetime as _dt; updated = _dt.datetime.now(_dt.timezone(_dt.timedelta(hours=9))).isoformat(timespec="seconds")   # 이 판을 만든(잠근) 시각 = 화면 업데이트 시각. 주가가 늦게 나와 다시 잠그면 그 시각 (12/14 사용자)
 new = lambda L: sorted(L, key=lambda i: i["first"], reverse=True)
 def one(code, pool):
     j = json.load(open(f"{D}/judge/{code}.json", encoding="utf-8")); s = pool["stock"]; A = {a["id"]: a for a in pool["articles"]}
@@ -91,7 +92,7 @@ def one(code, pool):
     mid = [i for i in day if not i["top"] and i["tag"] != "unk"]
     mid = sum((new([i for i in mid if i["tag"] == t]) for t in order), []) if order else new(mid)
     day = new([i for i in day if i["top"]]) + mid + new([i for i in day if not i["top"] and i["tag"] == "unk"])
-    out = {"code": code, "name": s["name"], "market": mk, "sector": s["sector"], "asof": asof, "lastSession": ls,
+    out = {"code": code, "name": s["name"], "market": mk, "sector": s["sector"], "asof": asof, "updated": updated, "lastSession": ls,
            "fresh": fresh, "day": day, "cut": len(A) - len(used & set(A))}
     if j.get("cutWhat"): out["cutWhat"] = j["cutWhat"]
     # "어제 왜…?" 이유 문장 (00-방향 3-32·3-32-1 · 12/3): AI가 judge news 번호로 근거를 댐 → 코드가 day 카드 id로 바꾸고 3-21 방향 거르기, 원인(cause) 문장 먼저, 최대 5개
@@ -152,6 +153,6 @@ for code, pool in pools.items():
     print(code, s["name"], "OK" if ok else "실패", stats[code])
     idx.append({"code": code, "name": s["name"], "sector": s["sector"], "aliases": s.get("aliases", []), "ready": ok})
 idx.sort(key=lambda x: x["name"])
-json.dump({"market": mk, "asof": asof, "stocks": idx}, open(f"{OUT}/index-{mk}.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+json.dump({"market": mk, "asof": asof, "updated": updated, "stocks": idx}, open(f"{OUT}/index-{mk}.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 json.dump(stats, open(f"{D}/build-stats.json", "w"), ensure_ascii=False)
 for r, v in addstats.items(): json.dump(v, open(f"{D}/add/{r}/build-stats.json", "w"), ensure_ascii=False)   # 추가 회차 검수용 (cutWhy·새 카드·attach 수)
