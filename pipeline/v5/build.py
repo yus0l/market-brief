@@ -99,7 +99,12 @@ def one(code, pool):
     want = {"up": "good", "down": "bad"}.get(ls["dir"] if ls else "flat"); dayids = {i["id"]: i for i in day}; rs = []
     prev = dict(prevday.cards(D, code)); pr = []
     word = {"up": "올랐", "down": "내렸"}.get(ls["dir"] if ls else "flat")
-    for x in j.get("reasons") or []:
+    # 정리 때 KRX 값이 아직 없었으면 AI가 올랐다면/내렸다면 이유를 둘 다 써 둠(reasonsUp·reasonsDown) → 봉인 때 KRX 방향 쪽만 (12/15 사용자: 삼성전기 마감 기사 없어 빈 칸)
+    if "reasonsUp" in j or "reasonsDown" in j:
+        d0 = ls["dir"] if ls else None
+        cand = j.get("reasonsUp") or [] if d0 == "up" else j.get("reasonsDown") or [] if d0 == "down" else (j.get("reasonsUp") or []) + (j.get("reasonsDown") or []) if d0 else []
+    else: cand = j.get("reasons") or []
+    for x in cand:
         ids = [f"{code}-{k}" for k in x.get("news", []) if f"{code}-{k}" in dayids and (want is None or dayids[f"{code}-{k}"]["tag"] == want)]
         pids = [k for k in x.get("news", []) if str(k) in prev and (want is None or prev[str(k)]["tag"] == want)]   # 전날 판 fresh 카드 ([3-32] · 12/4)
         t = hj((x.get("text") or "").strip()); cause = bool(x.get("cause"))
