@@ -1,0 +1,30 @@
+{
+ "date": "2026-12-18",
+ "close": "2026-12-18T15:30:00+09:00",
+ "series": {
+  "6": {
+   "last_before": null,
+   "first_after": "20261218601020"
+  },
+  "8": {
+   "last_before": null,
+   "first_after": "20261218800944"
+  },
+  "9": {
+   "last_before": null,
+   "first_after": "20261218900923"
+  },
+  "0": {
+   "last_before": null,
+   "first_after": "20261218000459"
+  }
+ },
+ "polls": [
+  {
+   "at": "2026-12-18T20:32:06+09:00",
+   "items": 50
+  }
+ ],
+ "items_seen": 50,
+ "ok": false
+}
