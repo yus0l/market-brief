@@ -37,10 +37,14 @@ jobs:
           else echo "KR $d 잠금 없음 — 예비 실행"; fi
       - name: 정리 끝 기다리기
         if: env.WM != '' && env.SKIP != '1'
-        env: { MK: "${{ env.WM }}" }
+        env: { MK: "${{ env.WM }}", GH_TOKEN: "${{ github.token }}" }
         run: |
           d=$(python3 -c "import sys,datetime as t;sys.path.insert(0,'pipeline/v5');import window as w;print(w.of('$MK',t.datetime.now(w.KST))['date'])")
-          for i in $(seq 180); do git -C data pull -q; ok=; [ -f "data/$MK/$d/done.json" ] && ok=1; for a in data/$MK/$d/add/*/; do [ -d "$a" ] && [ ! -f "$a/done.json" ] && ok=; done; [ -n "$ok" ] && { echo "정리 끝 확인 ($i분 기다림, 추가 회차 포함)"; exit 0; }; sleep 60; done
+          for i in $(seq 180); do git -C data pull -q; ok=; [ -f "data/$MK/$d/done.json" ] && ok=1; for a in data/$MK/$d/add/*/; do [ -d "$a" ] && [ ! -f "$a/done.json" ] && ok=; done; [ -n "$ok" ] && { echo "정리 끝 확인 ($i분 기다림, 추가 회차 포함)"; exit 0; }
+            # 모으기가 아직 시작도 안 됐고 돌고 있는 모으기도 없으면 기다려도 안 옴 → 실패 대신 조용히 끝냄 (12/16 01:17 실패)
+            if [ "$i" -ge 5 ] && [ ! -d "data/$MK/$d" ] && [ -z "$(gh run list -R "$GITHUB_REPOSITORY" --workflow v5-collect.yml -L 5 --json status -q '.[]|select(.status!="completed")|.status')" ]; then
+              echo "$MK $d 모으기가 아직 없음 — 기다리지 않고 끝냄(지난 결과 그대로)"; echo "SKIP=1" >> "$GITHUB_ENV"; exit 0; fi
+            sleep 60; done
           echo "$MK $d 정리가 3시간 안에 안 끝남 — 배포 안 함(지난 결과 그대로)"; exit 1
       - name: 07:50까지 기다리기 (클라우드가 깨운 정기 회차 — 08:00 업데이트보다 일찍 내보내지 않음)
         if: inputs.auto == 'true' && env.SKIP != '1'
