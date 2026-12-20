@@ -1,11 +1,11 @@
 # v5 모으기 (매일 운영 설계 12/2 승인): 기사·주가·공시 모으기 + 정리 준비(코드만) → 비공개 저장소 market-brief-data/{시장}/{날짜}/
-# 결과는 공개 저장소에 남기지 않음 (결정 D). 예약 12/2 사용자 승인: 한국 월~금 06:30. 미국 종목은 MVP에서 뺌(12/2 사용자) — 미국 뉴스는 한국 업종 검색어(영어)로 받음
+# 결과는 공개 저장소에 남기지 않음 (결정 D). 예약 12/2 사용자 승인: 한국 월~금 06:30 → 12/20 사용자: 매일 (토 = 금요일 장 판, 일 = 토요일 판에 주말 소식 추가 회차). 미국 종목은 MVP에서 뺌(12/2 사용자) — 미국 뉴스는 한국 업종 검색어(영어)로 받음
 # 다음: Claude 예약 실행이 {시장}/{날짜}/in/*.txt를 읽고 judge/·done.json을 씀 → v5-seal이 잠가 배포
 name: v5-collect
 on:
   schedule:
-    - cron: "30 21 * * 0-4"   # 한국 월~금 06:30 — 예비. 정기 회차는 클라우드 예약 "v5 정리 KR"이 06:20에 깨움 (GitHub 예약이 몇 시간씩 늦거나 빠져서 · 12/8 사용자)
-    - cron: "20 22 * * 0-4"   # 백업 07:20 — 06:30 모으기가 안 돌았을 때만 (이미 있으면 건너뜀 · 12/4 사용자)
+    - cron: "30 21 * * *"     # 한국 매일 06:30 — 예비. 정기 회차는 클라우드 예약 "v5 정리 KR"이 06:20에 깨움 (GitHub 예약이 몇 시간씩 늦거나 빠져서 · 12/8 사용자)
+    - cron: "20 22 * * *"     # 백업 07:20 — 06:30 모으기가 안 돌았을 때만 (이미 있으면 건너뜀 · 12/4 사용자)
   workflow_dispatch:
     inputs:
       market: { description: "KR 또는 US", required: true, default: KR }
@@ -26,14 +26,20 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - name: 모으기 (손으로 다시 돌렸는데 그날 정리가 이미 있으면 추가 회차 — 저장한 기사는 두고 새 기사만, 00-방향 3-5-5)
-        env: { PRESS_STASH: data/press/KR, V5_START: "${{ inputs.start }}", V5_END: "${{ inputs.end }}", KRX_API_KEY: "${{ secrets.KRX_API_KEY }}", SEC_USER_AGENT: "${{ secrets.SEC_USER_AGENT }}", MANUAL: "${{ github.event_name == 'workflow_dispatch' && inputs.auto != 'true' }}" }   # 손으로 돌리면 마감 = min(돌린 시각, 15:30) (3-5-4)
+        env: { PRESS_STASH: data/press/KR, V5_DATA: "data/${{ inputs.market || 'KR' }}", V5_START: "${{ inputs.start }}", V5_END: "${{ inputs.end }}", KRX_API_KEY: "${{ secrets.KRX_API_KEY }}", SEC_USER_AGENT: "${{ secrets.SEC_USER_AGENT }}", MANUAL: "${{ github.event_name == 'workflow_dispatch' && inputs.auto != 'true' }}" }   # 손으로 돌리면 마감 = min(돌린 시각, 15:30) (3-5-4)
         run: |
-          d=$(python3 -c "import sys,os,datetime as t;sys.path.insert(0,'pipeline/v5');import window as w;print(w.of('$MK',t.datetime.now(w.KST),os.environ['MANUAL']=='true')['date'])")
+          read d addday today < <(python3 pipeline/v5/window.py "$MK" data)   # 판 날짜 · 일요일(토요일 판에 추가) · 오늘 모은 회차가 이미 있나
+          [ -n "$d" ] || { echo "판 날짜 계산 실패"; exit 1; }   # 빈 날짜로 data/$MK/를 지우지 않게
           dir="data/$MK/$d"; echo "dir=$dir" >> "$GITHUB_ENV"
-          if [ "${{ github.event.schedule }}" = "20 22 * * 0-4" ] && [ -f "$dir/pool.json" ]; then echo "백업 07:20: 오늘 모으기가 이미 있음 — 건너뜀"; echo "NOTHING=1" >> "$GITHUB_ENV"; exit 0; fi
-          if [ "$MANUAL" != true ] && [ -f "$dir/pool.json" ]; then echo "정기 회차: 오늘 모으기가 이미 있음 — 덮어쓰지 않고 건너뜀 (클라우드가 깨운 회차·GitHub 예약이 겹치거나 늦게 돈 경우 · 12/4 19:44 사례)"; echo "NOTHING=1" >> "$GITHUB_ENV"; exit 0; fi
-          if [ "$MANUAL" = true ] && [ -f "$dir/done.json" ]; then
-            echo "추가 회차"; echo "ADD=1" >> "$GITHUB_ENV"
+          # 일요일 정기 회차 (12/20 사용자): 토요일 판이 정리돼 있으면(done.json) 토 07:00 뒤 주말 소식을 추가 회차로 붙임. 오늘 이미 붙였으면 건너뜀. 토요일 판 정리가 없으면 금 07:00부터 새로 받음
+          if [ "$addday" = 1 ] && [ "$MANUAL" != true ]; then
+            if [ "$today" = 1 ]; then echo "일요일: 오늘 주말 소식 회차가 이미 있음 — 건너뜀"; echo "NOTHING=1" >> "$GITHUB_ENV"; exit 0; fi
+          else
+            if [ "${{ github.event.schedule }}" = "20 22 * * *" ] && [ -f "$dir/pool.json" ]; then echo "백업 07:20: 오늘 모으기가 이미 있음 — 건너뜀"; echo "NOTHING=1" >> "$GITHUB_ENV"; exit 0; fi
+            if [ "$MANUAL" != true ] && [ -f "$dir/pool.json" ]; then echo "정기 회차: 오늘 모으기가 이미 있음 — 덮어쓰지 않고 건너뜀 (클라우드가 깨운 회차·GitHub 예약이 겹치거나 늦게 돈 경우 · 12/4 19:44 사례)"; echo "NOTHING=1" >> "$GITHUB_ENV"; exit 0; fi
+          fi
+          if [ -f "$dir/done.json" ] && { [ "$MANUAL" = true ] || [ "$addday" = 1 ]; }; then
+            echo "추가 회차$([ "$addday" = 1 ] && echo ' (일요일 주말 소식)')"; echo "ADD=1" >> "$GITHUB_ENV"
             set +e; PREV="$dir/collected.json" python3 -u pipeline/v5/collect.py "$MK" new.json; rc=$?; set -e
             [ $rc = 3 ] && { echo "NOTHING=1" >> "$GITHUB_ENV"; exit 0; }; [ $rc = 0 ]
           else

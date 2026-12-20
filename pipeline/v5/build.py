@@ -2,7 +2,7 @@
 # 판단 파일이 없거나 틀리면 그 종목은 ready:false, 종목 파일 안 만듦 (지난 정리 안 보여 줌)
 # 사용: python3 pipeline/v5/build.py <날짜 폴더(collected.json·pool.json·judge/)> <출력 폴더>
 import glob, json, os, sys
-sys.path.insert(0, os.path.dirname(__file__)); import prevday
+sys.path.insert(0, os.path.dirname(__file__)); import prevday, window
 from datetime import datetime, timedelta
 import re
 ICONS = set(json.load(open(os.path.join(os.path.dirname(__file__), "../../config/v5/icons.json"), encoding="utf-8"))["icons"])
@@ -34,6 +34,24 @@ col = json.load(open(f"{D}/collected.json", encoding="utf-8")); pools = json.loa
 mk = col["market"]; asof = col["window"]["end"]; idx = []; stats = {}; addstats = {}   # 기준 시각 = 받기 마감 (정기 07:00 · 수동은 돌린 시각, 최대 15:30 · 3-5-4)
 import datetime as _dt; updated = _dt.datetime.now(_dt.timezone(_dt.timedelta(hours=9))).isoformat(timespec="seconds")   # 이 판을 만든(잠근) 시각 = 화면 업데이트 시각. 주가가 늦게 나와 다시 잠그면 그 시각 (12/14 사용자)
 new = lambda L: sorted(L, key=lambda i: i["first"], reverse=True)
+def _sid(code, cid): return f"{code}-s{cid.split('-', 1)[1]}"   # 지난 판에서 가져온 카드 id: {코드}-s{원래 번호} (이 판 카드 id와 안 겹치게)
+def carry_day(code, prev_out):
+    """지난 판(같은 마지막 장)의 장 중 칸 카드 — id만 바꿈, prev(전날 판 근거) 표시는 그대로"""
+    return [dict(c, id=_sid(code, c["id"]), carried=True) for c in prev_out.get("day", [])]
+def carry_reasons(code, carry, ls, day):
+    """지난 판 이유 문장. 그 판에 주가가 늦어 이유가 비었으면 그 판 judge의 reasonsUp·reasonsDown에서 지금 방향 쪽을 골라 씀 (12/15 규칙과 같음)"""
+    pout, pj, _ = carry; dayids = {c["id"]: c for c in day}
+    if pout.get("reasons"):
+        return [{k: v for k, v in dict(x, cards=[_sid(code, c) for c in x.get("cards", [])]).items() if k != "n"} for x in pout["reasons"]]
+    d0 = ls["dir"] if ls else None; want = {"up": "good", "down": "bad"}.get(d0); word = {"up": "올랐", "down": "내렸"}.get(d0)
+    cand = (pj.get("reasonsUp") or []) if d0 == "up" else (pj.get("reasonsDown") or []) if d0 == "down" else []
+    rs = []
+    for x in cand:
+        ids = [f"{code}-s{k}" for k in x.get("news", []) if f"{code}-s{k}" in dayids and dayids[f"{code}-s{k}"]["tag"] == want and not dayids[f"{code}-s{k}"].get("prev")]
+        t = hj((x.get("text") or "").strip()); cause = bool(x.get("cause"))
+        if not ids or not t or (cause and word not in t) or (not cause and CAUSAL.search(t)): continue
+        rs.append({"text": t, "cause": cause, "cards": ids})
+    return rs
 def one(code, pool):
     j = json.load(open(f"{D}/judge/{code}.json", encoding="utf-8")); s = pool["stock"]; A = {a["id"]: a for a in pool["articles"]}
     used, items, skip, mixed, moved, span, wraps, usmove, rskip, wrapNo = set(), {"fresh": [], "day": []}, [], 0, 0, [], [], [], [], []
@@ -42,15 +60,19 @@ def one(code, pool):
     nopen = (close + timedelta(days=1)).replace(hour=9, minute=0)   # 다음 장 시작(평일 09:00, 휴장일은 셈 안 함)
     while nopen.weekday() >= 5: nopen += timedelta(days=1)
     # 추가 회차 (00-방향 3-5-5 · 12/3): add/{r}/judge의 새 카드는 id {code}-a{r}-{순번}, attach는 기존 카드 sources 뒤에만 붙임
-    entries = [(str(n), x) for n, x in enumerate(j["news"], 1)]; attach = []
+    # 마지막 장을 다룬 판이 이미 나간 뒤 범위(월요일 판·일요일 추가 회차 · 12/20 사용자)면 그 범위 카드는 wrap(장 중 칸으로 옮기기)을 안 받음
+    cov = window.covered(mk, datetime.fromisoformat(col["window"]["start"]), close)
+    entries = [(str(n), x, cov) for n, x in enumerate(j["news"], 1)]; attach = []
     for r in sorted(int(os.path.basename(p)) for p in glob.glob(f"{D}/add/*") if os.path.basename(p).isdigit() and os.path.exists(f"{p}/done.json")):
         aj = json.load(open(f"{D}/add/{r}/judge/{code}.json", encoding="utf-8")) if os.path.exists(f"{D}/add/{r}/judge/{code}.json") else {}
-        entries += [(f"a{r}-{n}", x) for n, x in enumerate(aj.get("news", []), 1)]
+        try: acov = window.covered(mk, datetime.fromisoformat(json.load(open(f"{D}/add/{r}/collected.json", encoding="utf-8"))["window"]["start"]), close)
+        except Exception: acov = False
+        entries += [(f"a{r}-{n}", x, acov) for n, x in enumerate(aj.get("news", []), 1)]
         attach += [(r, cid, ids) for cid, ids in (aj.get("attach") or {}).items()]
         addstats.setdefault(r, {})[code] = {"news": len(aj.get("news", [])), "attach": sum(len(v) for v in (aj.get("attach") or {}).values()),
                                             "cutWhy": aj.get("cutWhy", {}), "cutWhyOther": sum(v not in ("다른 업종", "의견·추천·모음", "주가와 상관없음") for v in (aj.get("cutWhy") or {}).values())}
-    allnews = [x for _, x in entries]; byid = {}
-    for n, x in entries:
+    allnews = [x for _, x, _ in entries]; byid = {}
+    for n, x, xcov in entries:
         if x.get("kind") in ("null", "None", "", "none"): x["kind"] = None   # AI가 글자 "null"로 쓰는 실수
         bad = ("태그" if not (x.get("tag") in ("good", "bad", "unk") and x.get("kind") in (None, "plan", "forecast")) else
                "기사 번호" if not (x.get("ids") and all(i in A for i in x["ids"])) else
@@ -59,7 +81,7 @@ def one(code, pool):
         if bad: skip.append(f"{n}:{bad}"); continue   # 틀린 소식 하나만 뺌 (종목 전체 실패 X)
         arts = sorted((A[i] for i in x["ids"]), key=lambda a: a["time"]); used |= set(x["ids"])
         # 칸은 코드가 정함 (00-방향 3-9-1 · 12/3 사용자): 첫 기사 ≤ 마지막 장 마감 = day, 뒤 = fresh. AI는 장 마감 정리 기사(wrap)일 때만 fresh → day
-        wrap = bool(x.get("wrap")) and T(arts[0]) < nopen   # 마감 정리는 다음 장 열리기 전 기사만 (12/3 오판: 다음 날 장중 [특징주]를 wrap으로 day에 넣음)
+        wrap = bool(x.get("wrap")) and T(arts[0]) < nopen and not xcov   # 마감 정리는 다음 장 열리기 전 기사만 (12/3 오판: 다음 날 장중 [특징주]를 wrap으로 day에 넣음)
         if x.get("wrap") and not wrap: wrapNo.append(f"{code}-{n}")
         slot = "day" if T(arts[0]) <= close or wrap else "fresh"
         if x.get("slot") in items and x["slot"] != slot: moved += 1
@@ -92,6 +114,9 @@ def one(code, pool):
     mid = [i for i in day if not i["top"] and i["tag"] != "unk"]
     mid = sum((new([i for i in mid if i["tag"] == t]) for t in order), []) if order else new(mid)
     day = new([i for i in day if i["top"]]) + mid + new([i for i in day if not i["top"] and i["tag"] == "unk"])
+    carry = prevday.carried(D, code, close) if cov else None   # 월요일 판: 금요일 장 칸·이유는 토요일 판 것 그대로 (12/20 사용자: "금요일에 등락 이유는 있어야 함")
+    if cov:
+        day = carry_day(code, carry[0]) if carry else []
     out = {"code": code, "name": s["name"], "market": mk, "sector": s["sector"], "asof": asof, "updated": updated, "lastSession": ls,
            "fresh": fresh, "day": day, "cut": len(A) - len(used & set(A))}
     if j.get("cutWhat"): out["cutWhat"] = j["cutWhat"]
@@ -104,6 +129,7 @@ def one(code, pool):
         d0 = ls["dir"] if ls else None
         cand = j.get("reasonsUp") or [] if d0 == "up" else j.get("reasonsDown") or [] if d0 == "down" else (j.get("reasonsUp") or []) + (j.get("reasonsDown") or []) if d0 else []
     else: cand = j.get("reasons") or []
+    if cov: cand = []   # 아래 지난 판 이유로 바꿈
     for x in cand:
         ids = [f"{code}-{k}" for k in x.get("news", []) if f"{code}-{k}" in dayids and (want is None or dayids[f"{code}-{k}"]["tag"] == want)]
         pids = [k for k in x.get("news", []) if str(k) in prev and (want is None or prev[str(k)]["tag"] == want)]   # 전날 판 fresh 카드 ([3-32] · 12/4)
@@ -124,6 +150,8 @@ def one(code, pool):
                 if c["id"] not in dayids: day.append(c); dayids[c["id"]] = c
             rs.append({"text": x["text"], "cause": x["cause"], "cards": cid, "prev": True})
     else: rskip += [f"전날:{x['text'][:15]}" for x in pr]
+    if cov:   # 이 판의 AI 이유·전날 판 근거는 안 씀 — 마지막 장 뒤 소식은 그 장의 이유가 될 수 없음. 지난 판(같은 장) 이유를 카드 id만 바꿔 씀
+        rs = carry_reasons(code, carry, ls, day) if carry else []; rskip = [f"지난 판 이유 씀:{os.path.basename(carry[2])}"] if carry else ["지난 판 없음: 이유 비움"]
     rs = ([x for x in rs if x["cause"]] + [x for x in rs if not x["cause"]])[:5]
     out["reasons"] = [dict(n=k, **x) for k, x in enumerate(rs, 1)]
     json.dump(out, open(f"{OUT}/{code}.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)

@@ -24,6 +24,8 @@ REIDX = {k for k, v in _od.items() if len(v) >= 20 and sum(len(t) <= 20 for t in
 if REIDX: print("옛 기사 다시 올림으로 뺌:", sorted(REIDX))
 # 지난 장보다 앞선 장의 등락 기사 거르기 ([3-9] · 12/8 검수): 마지막 장이 열리기(그날 09:00) 전 시각의 종목·업종 기사 중 마감·등락률 제목은 그 앞 장 이야기 → 이번 업데이트 아님
 OPEN = close.replace(hour=9, minute=0)
+# 마지막 장을 다룬 판이 이미 나갔으면(월요일 판 = 토 07:00부터 · 12/20 사용자) 다음 장 시작 전 한국 장 등락 기사는 모두 그 장(이미 다룸) 이야기 → 뺌. 이유 문장도 안 씀(build.py가 지난 판 것을 씀)
+COVERED = window.covered(mk, W["start"], close); NOPEN = window.next_open(close)
 OLDMOVE = re.compile(r"마감|추락|후퇴|사이드카|폭락|급락|급등|와르르|검은 금요일|하락 전환|상승 전환|휘청|출렁|요동|[↓↑]|\d+(\.\d+)?\s*%\s*(대\s*)?(하락|상승|급락|급등|폭락|폭등|약세|강세|내려|내린|올라|오른|떨어|뛰)")
 USW = re.compile(r"뉴욕|미국|나스닥|다우|S&P|필라델피아|월가|Nasdaq|Dow|Wall")
 dropped = defaultdict(int)
@@ -38,20 +40,20 @@ for s in CFG[mk]:
             t = dt.datetime.fromisoformat(a["time"]); key = a["title"].strip()
             if not (W["start"] < t <= end) or key in seen: continue
             if (a.get("outlet"), a["time"][:10]) in REIDX: dropped["옛 기사 다시 올림"] += 1; continue
-            if src in ("종목", "업종", "시황") and t < OPEN and OLDMOVE.search(key) and not USW.search(key): dropped["앞 장 등락"] += 1; continue   # 미국 장 마감은 다음 한국 장에 영향 → 남김
+            if src in ("종목", "업종", "시황") and (t < OPEN or COVERED and t < NOPEN) and OLDMOVE.search(key) and not USW.search(key): dropped["앞 장 등락"] += 1; continue   # 미국 장 마감은 다음 한국 장에 영향 → 남김
             seen.add(key); arts.append(dict(a, src=src))
     arts.sort(key=lambda a: a["time"])
     for i, a in enumerate(arts, 1): a["id"] = i
     pool[s["code"]] = {"stock": s, "market": mk, "close": close.isoformat(), "articles": arts}
     with open(f"{out}/in/{s['code']}.txt", "w", encoding="utf-8") as f:
-        f.write(f"# {s['name']} ({s['sector']}) {mk} · 받은 범위 {W['start']:%m/%d %H:%M}~{end:%m/%d %H:%M} · 마지막 장 마감 {close:%m/%d %H:%M} (한국 시간){mv(s['code'])}\n")
+        f.write(f"# {s['name']} ({s['sector']}) {mk} · 받은 범위 {W['start']:%m/%d %H:%M}~{end:%m/%d %H:%M} · 마지막 장 마감 {close:%m/%d %H:%M} (한국 시간){mv(s['code'])}{' · 마지막 장은 지난 판에서 다룸(wrap·이유 안 씀)' if COVERED else ''}\n")
         f.write("# 번호|시각(한국)|종류(종목·업종·미국·시황·공시)|매체|제목\n")
         for a in arts: f.write(f"{a['id']}|{a['time'][5:16].replace('T', ' ')}|{a['src']}|{a['outlet']}|{a['title']}\n")
-        pc = prevday.cards(out, s["code"])
+        pc = [] if COVERED else prevday.cards(out, s["code"])   # 이유를 안 쓰는 판이면 전날 판 근거도 안 줌
         if pc:   # 전날 판 '오늘 소식' — 카드로 만들지 않음. 등락 이유 근거가 0개일 때만 ⑦에서 씀 ([3-32] · 12/4 사용자)
             f.write("# 전날 판 '오늘 소식' (카드 만들지 말 것 · ⑦ 이유 근거가 0개일 때만): p번호|tag|제목\n")
             for pid, c in pc: f.write(f"{pid}|{c.get('tag')}|{c.get('title')}\n")
-        pt = prevday.titles(out, s["code"])
+        pt = prevday.titles(out, s["code"], start=W["start"])   # 이번 범위 안에서 붙인 추가 회차(일요일 주말 소식)는 빼고 — 월요일 판에 다시 나옴
         if pt:   # 지난 판에 이미 나온 일 — 같은 일이면 새 카드 만들지 않음 ([3-9] · 12/8 검수)
             f.write("# 지난 판 카드 (이미 나온 일 · 같은 일의 되풀이 기사면 새 카드 만들지 말 것): 날짜|제목\n")
             for d, t in pt: f.write(f"{d}|{t}\n")
