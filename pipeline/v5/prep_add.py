@@ -3,7 +3,7 @@
 # 결과: pool.json에 새 기사를 이어 번호로 붙임 · add/{n}/in/{코드}.txt(기존 카드 목록 + 새 기사) · add/{n}/collected.json · 날짜 폴더 collected.json의 마감(window.end) 갱신
 # 새 기사가 하나도 없으면 아무것도 안 바꾸고 종료 코드 3
 import json, os, re, sys, glob, datetime as dt
-sys.path.insert(0, os.path.dirname(__file__)); import alias
+sys.path.insert(0, os.path.dirname(__file__)); import alias, window
 D, NEW = sys.argv[1], sys.argv[2]
 CFG = json.load(open(os.path.join(os.path.dirname(__file__), "../../config/v5/stocks.json"), encoding="utf-8"))
 ld = lambda p: json.load(open(p, encoding="utf-8"))
@@ -24,9 +24,13 @@ def cards(code):
             out += [(f"a{r}-{i}", x.get("title", "")) for i, x in enumerate(ld(j).get("news", []), 1) if not x.get("mixed")]
     return out
 
-added, total = {}, 0
+# 마지막 장을 다룬 판이 이미 나간 뒤 범위면(일요일 주말 소식 · 손으로 돌린 추가 회차) 다음 장 시작 전 한국 장 등락 기사는 그 장 되풀이 → 뺌 (prep.py와 같은 거르기 · [3-9] · 12/20)
+OLDMOVE = re.compile(r"마감|추락|후퇴|사이드카|폭락|급락|급등|와르르|검은 금요일|하락 전환|상승 전환|휘청|출렁|요동|[↓↑]|\d+(\.\d+)?\s*%\s*(대\s*)?(하락|상승|급락|급등|폭락|폭등|약세|강세|내려|내린|올라|오른|떨어|뛰)")
+USW = re.compile(r"뉴욕|미국|나스닥|다우|S&P|필라델피아|월가|Nasdaq|Dow|Wall")
+added, total, dropped = {}, 0, 0
 for s in CFG[mk]:
     code = s["code"]; p = pool[code]; st = new["stocks"].get(code, {"articles": []})
+    close = dt.datetime.fromisoformat(p["close"]); cov = window.covered(mk, start, close); nopen = window.next_open(close)
     seen = {a["title"].strip() for a in p["articles"]}; nid = max([a["id"] for a in p["articles"]] or [0])
     lists = [("종목", st["articles"])] + [("업종" if re.search(r"[가-힣]", x["query"]) else "미국", x["articles"]) for x in new["sectors"].get(s["sector"], [])]
     lists.insert(1, ("종목", alias.hits(s, new)))   # 줄임말 기사 (4-1-6)
@@ -36,17 +40,19 @@ for s in CFG[mk]:
         for a in lst:
             t = dt.datetime.fromisoformat(a["time"]); key = a["title"].strip()
             if not (start < t <= end) or key in seen: continue
+            if cov and src in ("종목", "업종", "시황") and t < nopen and OLDMOVE.search(key) and not USW.search(key): dropped += 1; continue
             seen.add(key); arts.append(dict(a, src=src, round=n))
     arts.sort(key=lambda a: a["time"])
     for a in arts: nid += 1; a["id"] = nid
     added[code] = arts; total += len(arts)
+if dropped: print("지난 판에서 다룬 장 등락 기사 뺌", dropped)
 if not total: print("새 기사 없음 — 추가 회차 안 만듦"); sys.exit(3)
 
 os.makedirs(f"{A}/in", exist_ok=True)
 for s in CFG[mk]:
     code = s["code"]; pool[code]["articles"] += added[code]
     with open(f"{A}/in/{code}.txt", "w", encoding="utf-8") as f:
-        f.write(f"# {s['name']} ({s['sector']}) {mk} · 추가 회차 {n} · 새로 받은 범위 {start:%m/%d %H:%M}~{end:%m/%d %H:%M} · 마지막 장 마감 {dt.datetime.fromisoformat(pool[code]['close']):%m/%d %H:%M} (한국 시간)\n")
+        f.write(f"# {s['name']} ({s['sector']}) {mk} · 추가 회차 {n} · 새로 받은 범위 {start:%m/%d %H:%M}~{end:%m/%d %H:%M} · 마지막 장 마감 {dt.datetime.fromisoformat(pool[code]['close']):%m/%d %H:%M} (한국 시간){' · 마지막 장은 지난 판에서 다룸(wrap 안 씀)' if window.covered(mk, start, dt.datetime.fromisoformat(pool[code]['close'])) else ''}\n")
         f.write("# 기존 카드 (번호|제목) — 바꾸지 않음. 같은 일의 후속 기사면 attach로 이 번호에 붙임\n")
         for cid, title in cards(code): f.write(f"{cid}|{title}\n")
         f.write("# 새 기사: 번호|시각(한국)|종류(종목·업종·미국·시황·공시)|매체|제목\n")

@@ -5,8 +5,8 @@
 name: v5-seal
 on:
   schedule:
-    - cron: "50 22 * * 0-4"   # 한국 월~금 07:50 → 08:00 업데이트 — 예비. 정기 회차는 클라우드 예약이 06:20에 auto로 깨움 (12/8 사용자)
-    - cron: "30 0 * * 1-5"    # 백업 09:30 — 오늘 잠그기(회차 기록)가 이미 있으면 건너뜀 (12/4 사용자)
+    - cron: "50 22 * * *"     # 한국 매일 07:50 → 08:00 업데이트 (토 = 금요일 장 판, 일 = 주말 소식 추가 · 12/20 사용자) — 예비. 정기 회차는 클라우드 예약이 06:20에 auto로 깨움 (12/8 사용자)
+    - cron: "30 0 * * *"      # 백업 09:30 — 오늘 잠그기(회차 기록)가 이미 있으면 건너뜀 (12/4 사용자)
   workflow_dispatch:
     inputs:
       wait_market: { description: "기다릴 시장 KR/US (비우면 안 기다림)", required: false, default: "" }
@@ -29,21 +29,27 @@ jobs:
         if: github.event.schedule
         env: { KRX_API_KEY: "${{ secrets.KRX_API_KEY }}" }
         run: |
-          d=$(python3 -c "import sys,datetime as t;sys.path.insert(0,'pipeline/v5');import window as w;print(w.of('KR',t.datetime.now(w.KST))['date'])")
-          if [ -d "data/KR/$d/out" ]; then
+          read d addday today < <(python3 pipeline/v5/window.py KR data); [ -n "$d" ] || { echo "판 날짜 계산 실패"; exit 1; }
+          stale=0   # 일요일: 토요일 판 폴더는 이미 잠겼어도 오늘 붙인 주말 소식(추가 회차)이 아직 안 잠겼으면 잠금 (잠근 판의 기준 시각 ≠ 받기 마감 · 12/20 사용자)
+          [ "$addday" = 1 ] && [ "$today" = 1 ] && [ -f "data/KR/$d/out/index-KR.json" ] && stale=$(python3 -c "import json,sys;d=sys.argv[1];print(int(json.load(open(d+'/out/index-KR.json'))['asof']!=json.load(open(d+'/collected.json'))['window']['end']))" "data/KR/$d")
+          if [ -d "data/KR/$d/out" ] && [ "$stale" != 1 ]; then
             echo "SKIP=1" >> "$GITHUB_ENV"   # 아침 판은 이미 나감 — 회차 기록·배포 다시 안 함
             r=$(python3 pipeline/v5/krx_refresh.py "data/KR/$d" 1 | tail -1); echo "$r"
             case "$r" in *"이미 받음"*|*"KRX 없음"*) echo "예비: KR $d 이미 잠금 — 건너뜀";; "KRX 있음"*) echo "KRX_LATE=1" >> "$GITHUB_ENV"; echo "예비: 주가가 이제 나옴 → 채워 다시 잠금";; esac
+          elif [ "$stale" = 1 ]; then echo "KR $d 주말 소식 회차가 아직 안 잠김 — 예비 실행"
           else echo "KR $d 잠금 없음 — 예비 실행"; fi
       - name: 정리 끝 기다리기
         if: env.WM != '' && env.SKIP != '1'
         env: { MK: "${{ env.WM }}", GH_TOKEN: "${{ github.token }}" }
         run: |
-          d=$(python3 -c "import sys,datetime as t;sys.path.insert(0,'pipeline/v5');import window as w;print(w.of('$MK',t.datetime.now(w.KST))['date'])")
-          for i in $(seq 180); do git -C data pull -q; ok=; [ -f "data/$MK/$d/done.json" ] && ok=1; for a in data/$MK/$d/add/*/; do [ -d "$a" ] && [ ! -f "$a/done.json" ] && ok=; done; [ -n "$ok" ] && { echo "정리 끝 확인 ($i분 기다림, 추가 회차 포함)"; exit 0; }
-            # 모으기가 아직 시작도 안 됐고 돌고 있는 모으기도 없으면 기다려도 안 옴 → 실패 대신 조용히 끝냄 (12/16 01:17 실패)
-            if [ "$i" -ge 5 ] && [ ! -d "data/$MK/$d" ] && [ -z "$(gh run list -R "$GITHUB_REPOSITORY" --workflow v5-collect.yml -L 5 --json status -q '.[]|select(.status!="completed")|.status')" ]; then
-              echo "$MK $d 모으기가 아직 없음 — 기다리지 않고 끝냄(지난 결과 그대로)"; echo "SKIP=1" >> "$GITHUB_ENV"; exit 0; fi
+          read d addday today < <(python3 pipeline/v5/window.py "$MK" data); [ -n "$d" ] || { echo "판 날짜 계산 실패"; exit 1; }
+          for i in $(seq 180); do git -C data pull -q; ok=; [ -f "data/$MK/$d/done.json" ] && ok=1; for a in data/$MK/$d/add/*/; do [ -d "$a" ] && [ ! -f "$a/done.json" ] && ok=; done
+            # 일요일: 토요일 판 폴더에 오늘 모은 주말 소식 회차가 있어야 끝 (토요일 판 done.json만 보고 바로 잠그지 않게 · 12/20 사용자)
+            [ "$addday" = 1 ] && { read _ _ today < <(python3 pipeline/v5/window.py "$MK" data); [ "$today" = 1 ] || ok=; }
+            [ -n "$ok" ] && { echo "정리 끝 확인 ($i분 기다림, 추가 회차 포함)"; exit 0; }
+            # 모으기가 아직 시작도 안 됐고 돌고 있는 모으기도 없으면 기다려도 안 옴 → 실패 대신 조용히 끝냄 (12/16 01:17 실패). 일요일은 오늘 회차가 없으면(새 소식 없음 등) 같은 처리
+            if [ "$i" -ge 5 ] && { if [ "$addday" = 1 ]; then [ "$today" != 1 ]; else [ ! -d "data/$MK/$d" ]; fi; } && [ -z "$(gh run list -R "$GITHUB_REPOSITORY" --workflow v5-collect.yml -L 5 --json status -q '.[]|select(.status!="completed")|.status')" ]; then
+              echo "$MK $d 오늘 모으기가 아직 없음 — 기다리지 않고 끝냄(지난 결과 그대로)"; echo "SKIP=1" >> "$GITHUB_ENV"; exit 0; fi
             sleep 60; done
           echo "$MK $d 정리가 3시간 안에 안 끝남 — 배포 안 함(지난 결과 그대로)"; exit 1
       - name: 07:50까지 기다리기 (클라우드가 깨운 정기 회차 — 08:00 업데이트보다 일찍 내보내지 않음)

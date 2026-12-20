@@ -349,7 +349,7 @@ const isOff=k=>k.wd===0||k.wd===6||HOLIDAYS.has(ymd(k));
 function banner(asof){
   const a=kst(asof),n=now();
   if(!a||a.day===n.day)return '';
-  if(n.wd===0||n.wd===6)return '주말엔 장이 쉬어요. 다음 업데이트는 월요일 아침 8시예요';
+  if(n.wd===0||n.wd===6)return `주말엔 장이 쉬어요. 다음 업데이트는 ${+n.hh<8?'오늘':n.wd===6?'내일':'월요일'} 아침 8시예요`; /* 12/20 사용자: 토요일 판(금요일 장)·일요일 주말 소식도 8시에 나옴 */
   if(HOLIDAYS.has(ymd(n))){
     let d=n.day+1;while(isOff(kst(new Date(d*864e5-9*3600e3).toISOString())))d++;
     return `오늘은 장이 쉬어요. 다음 업데이트는 ${WEEK[new Date(d*864e5).getUTCDay()]}요일 아침 8시예요`;
