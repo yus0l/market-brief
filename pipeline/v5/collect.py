@@ -92,9 +92,9 @@ DATA = os.environ.get("V5_DATA")   # 비공개 저장소 {시장} 폴더 (예: d
 if DATA and not os.environ.get("PREV") and not os.environ.get("V5_START") and W["start"].weekday() == 5:
     # 월요일 판은 토 07:00부터(12/20 사용자)인데 토요일 판이 없으면(토요일 판을 처음 시작하는 주 · 토요일 회차 실패) 금요일 장·금요일 밤 소식이 빠짐 → 마지막 판 마감부터 받음 (그러면 이 판이 금요일 장 이유도 씀)
     import glob as _g
-    last = [f for f in sorted(_g.glob(f"{DATA}/*/collected.json")) if os.path.basename(os.path.dirname(f)) < str(W["date"])][-1:]
-    if last:
-        pe = dt.datetime.fromisoformat(json.load(open(last[0], encoding="utf-8"))["window"]["end"])
+    prev_cols = [f for f in sorted(_g.glob(f"{DATA}/*/collected.json")) if os.path.basename(os.path.dirname(f)) < str(W["date"])][-1:]   # 이름 주의: fetch()가 쓰는 last와 겹치면 안 됨 (12/21 실패)
+    if prev_cols:
+        pe = dt.datetime.fromisoformat(json.load(open(prev_cols[0], encoding="utf-8"))["window"]["end"])
         if pe < W["start"]: print("토요일 판 없음 → 받기 시작을 마지막 판 마감으로", W["start"], "→", pe); W["start"] = pe
 PREV = os.environ.get("PREV")   # 추가 회차 (00-방향 3-5-5 · 12/3 사용자): 저장한 기사는 두고 지난 마감 뒤 ~ 새 마감만 받음
 if PREV:
