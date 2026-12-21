@@ -4,16 +4,17 @@
 name: v5-collect
 on:
   schedule:
-    - cron: "30 21 * * *"     # 한국 매일 06:30 — 예비. 정기 회차는 클라우드 예약 "v5 정리 KR"이 06:20에 깨움 (GitHub 예약이 몇 시간씩 늦거나 빠져서 · 12/8 사용자)
-    - cron: "20 22 * * *"     # 백업 07:20 — 06:30 모으기가 안 돌았을 때만 (이미 있으면 건너뜀 · 12/4 사용자)
+    - cron: "45 22 * * *"     # 한국 매일 07:45 — 예비. 정기 회차는 클라우드 예약 "v5 정리 KR"이 07:15에 깨움 (12/21 사용자: 아침 모으기 07:15 한 번). 돌고 있으면 줄 서고, 끝나 있으면 건너뜀
+    - cron: "30 23 * * *"     # 백업 08:30 — 앞 회차가 다 안 돌았을 때만 (이미 있으면 건너뜀 · 12/4 사용자)
   workflow_dispatch:
     inputs:
       market: { description: "KR 또는 US", required: true, default: KR }
-      auto: { description: "true = 클라우드 예약(06:20)이 깨운 정기 회차 (손으로 돌린 것 아님)", required: false, default: "false" }
+      auto: { description: "true = 클라우드 예약(07:15)이 깨운 정기 회차 (손으로 돌린 것 아님)", required: false, default: "false" }
+      retry: { description: "true = 실패해서 자동으로 다시 돈 회차 (또 실패하면 더 안 돎)", required: false, default: "false" }
       start: { description: "한 번만: 받기 시작 시각 ISO (비우면 규칙대로)", required: false, default: "" }
       end: { description: "한 번만: 받기 마감 시각 ISO (비우면 규칙대로)", required: false, default: "" }
-permissions: { contents: read }
-concurrency: { group: "v5-collect-${{ inputs.market || 'KR' }}" }   # 06:30과 백업 07:20이 겹치면 줄 서서 차례로 (백업은 앞 회차 결과를 보고 건너뜀)
+permissions: { contents: read, actions: write }   # actions: 실패하면 한 번 다시 돌리기
+concurrency: { group: "v5-collect-${{ inputs.market || 'KR' }}" }   # 07:15 회차와 예비 07:45·08:30이 겹치면 줄 서서 차례로 (백업은 앞 회차 결과를 보고 건너뜀)
 jobs:
   collect:
     runs-on: ubuntu-latest
@@ -35,7 +36,7 @@ jobs:
           if [ "$addday" = 1 ] && [ "$MANUAL" != true ]; then
             if [ "$today" = 1 ]; then echo "일요일·휴장일: 오늘 추가 회차가 이미 있음 — 건너뜀"; echo "NOTHING=1" >> "$GITHUB_ENV"; exit 0; fi
           else
-            if [ "${{ github.event.schedule }}" = "20 22 * * *" ] && [ -f "$dir/pool.json" ]; then echo "백업 07:20: 오늘 모으기가 이미 있음 — 건너뜀"; echo "NOTHING=1" >> "$GITHUB_ENV"; exit 0; fi
+            if [ "${{ github.event.schedule }}" = "30 23 * * *" ] && [ -f "$dir/pool.json" ]; then echo "백업 08:30: 오늘 모으기가 이미 있음 — 건너뜀"; echo "NOTHING=1" >> "$GITHUB_ENV"; exit 0; fi
             if [ "$MANUAL" != true ] && [ -f "$dir/pool.json" ]; then echo "정기 회차: 오늘 모으기가 이미 있음 — 덮어쓰지 않고 건너뜀 (클라우드가 깨운 회차·GitHub 예약이 겹치거나 늦게 돈 경우 · 12/4 19:44 사례)"; echo "NOTHING=1" >> "$GITHUB_ENV"; exit 0; fi
           fi
           if [ -f "$dir/done.json" ] && { [ "$MANUAL" = true ] || [ "$addday" = 1 ]; }; then
@@ -57,3 +58,7 @@ jobs:
           fi
           d=$(basename "$dir"); cd data && git config user.name collect-bot && git config user.email collect-bot@users.noreply.github.com
           git add -A && git commit -qm "$MK $d $msg" && for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 5; done
+      - name: 실패하면 한 번 더 (12/21 사용자 · 사람이 고칠 때까지 기다리지 않게 — 두 번째도 실패하면 그대로 끝, 잠그기는 지난 판 그대로)
+        if: failure() && inputs.retry != 'true' && (github.event_name == 'schedule' || inputs.auto == 'true')
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: gh workflow run v5-collect.yml -R "$GITHUB_REPOSITORY" -f market="$MK" -f auto=true -f retry=true && echo "모으기 실패 → 한 번 더 돌림"

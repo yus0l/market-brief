@@ -5,18 +5,18 @@
 name: v5-seal
 on:
   schedule:
-    - cron: "50 22 * * *"     # 한국 매일 07:50 → 08:00 업데이트 (토 = 금요일 장 판, 일 = 주말 소식 추가 · 12/20 사용자) — 예비. 정기 회차는 클라우드 예약이 06:20에 auto로 깨움 (12/8 사용자)
-    - cron: "30 0 * * *"      # 백업 09:30 — 오늘 잠그기(회차 기록)가 이미 있으면 건너뜀 (12/4 사용자)
+    - cron: "0 23 * * *"      # 한국 매일 08:00 — 예비 (토 = 금요일 장 판, 일 = 주말 소식 추가 · 12/20 사용자). 정기 회차는 클라우드 예약이 07:15에 auto로 깨움 (12/21 사용자)
+    - cron: "0 1 * * *"       # 백업 10:00 — 오늘 잠그기(회차 기록)가 이미 있으면 건너뜀 (12/4 사용자)
   workflow_dispatch:
     inputs:
       wait_market: { description: "기다릴 시장 KR/US (비우면 안 기다림)", required: false, default: "" }
-      auto: { description: "true = 클라우드 예약(06:20)이 깨운 정기 회차 — 정리가 일찍 끝나도 07:50 전에는 배포하지 않음 (08:00 업데이트)", required: false, default: "false" }
+      auto: { description: "true = 클라우드 예약(07:15)이 깨운 정기 회차 — 정리가 일찍 끝나도 07:50 전에는 배포하지 않음 (08:00 업데이트)", required: false, default: "false" }
 permissions: { contents: read, actions: write }
 concurrency: { group: v5-seal }
 jobs:
   seal:
     runs-on: ubuntu-latest
-    timeout-minutes: 360   # 06:20 시작 → 주가 늦게 채우기 12:00까지 (12/14 사용자)
+    timeout-minutes: 360   # 07:15 시작 → 주가 늦게 채우기 12:00까지 (12/14·12/21 사용자)
     env: { WM: "${{ inputs.wait_market || (github.event.schedule && 'KR') || '' }}" }
     steps:
       - uses: actions/checkout@v4
