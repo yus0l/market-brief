@@ -6,7 +6,7 @@ sys.path.insert(0, os.path.dirname(__file__)); import window, alias, press, prev
 CFG = json.load(open(os.path.join(os.path.dirname(__file__), "../../config/v5/stocks.json"), encoding="utf-8"))
 col = json.load(open(sys.argv[1], encoding="utf-8")); out = sys.argv[2]; os.makedirs(f"{out}/in", exist_ok=True)
 mk = col["market"]; W = {k: dt.datetime.fromisoformat(v) for k, v in col["window"].items() if k != "date"}
-end = min(dt.datetime.fromisoformat(col["collected"]), W["end"])   # 늦게 돌아도 받기 마감은 그날 마감(한국 07:00) 고정 (08-정리규칙 1장 · 12/3 검수)
+end = min(dt.datetime.fromisoformat(col["collected"]), W["end"])   # 받기 마감 = collect가 정한 끝(정기 = 모은 시각 · 12/21 사용자, 손으로 = min(돌린 시각, 15:30))
 close = W["close"]   # 마지막 장 = 시장 달력(전 평일) 15:30 — KRX 값 날짜로 정하지 않음 (08 3장 ② · 12/4 사용자: 값이 늦게 와도 칸 나누기는 맞게)
 pool = {}
 PIX = press.index(col.get("press"))   # 언론사 RSS 본문: 제목으로 맞춤 (3-30 · 12/4)
