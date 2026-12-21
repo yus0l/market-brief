@@ -4,16 +4,21 @@
 #       일요일 = 토요일 판에 추가 회차 (토 07:00 뒤 주말 소식을 오늘 소식칸에 더함 · 12/20 사용자)
 #       월요일 판 = 토 07:00 ~ 월 07:00 (12/20 사용자: "월요일은 판은 토요일부터로 해도 좋아"). 금요일 장은 토요일 판에서 다뤘으니 이유는 그 판 것을 그대로 씀(build.py)
 # 미국(겨울): 화~토 21:30 마감 → 22:30 업데이트. 장 마감 = 그날 06:00 / 여름(서머타임)은 한 시간씩 이르게
-# 쉬는 날(공휴일)은 아직 안 다룸 — 평일 장만 셈
-import datetime as dt
+# 쉬는 날(공휴일, config/holidays.json kr · 12/21 사용자: "공휴일은 일요일처럼"): 장날 = 평일이고 휴장일이 아닌 날
+#   새 판 = 전날이 장날(그 장 등락·이유 · 토요일 판과 같음) 또는 오늘이 장날(월요일 판처럼 쉬는 동안 소식 + 지난 판 이유 그대로)
+#   그 밖의 날(일요일, 휴장일이 이어진 날) = 바로 앞 판 폴더에 추가 회차 — 예: 12/24(목) 장 → 12/25(금) 판, 12/26·12/27 추가, 12/28 새 판
+import datetime as dt, json as _json, os as _os
 from zoneinfo import ZoneInfo
 KST = dt.timezone(dt.timedelta(hours=9))
+try: HOL_KR = {dt.date.fromisoformat(x) for x in _json.load(open(_os.path.join(_os.path.dirname(__file__), "../../config/holidays.json"), encoding="utf-8"))["kr"]}
+except Exception as e: print("holidays.json 못 읽음 — 휴장일 없이 셈", e); HOL_KR = set()
+def trading(d): return d.weekday() < 5 and d not in HOL_KR   # 한국 장날
 def _us_summer(d): return bool(dt.datetime(d.year, d.month, d.day, 12, tzinfo=ZoneInfo("America/New_York")).dst())
 def cutoff(mk, d):
     if mk == "KR": return dt.datetime(d.year, d.month, d.day, 7, 0, tzinfo=KST)
     return dt.datetime(d.year, d.month, d.day, 20 if _us_summer(d) else 21, 30, tzinfo=KST)
-def run_day(mk, d): return d.weekday() <= 5 if mk == "KR" else 1 <= d.weekday() <= 5   # 한국 월~토(토 = 금요일 장 판), 미국 화~토(한국 날짜)
-def add_day(mk, d): return mk == "KR" and d.weekday() == 6   # 한국 일요일 = 토요일 판 폴더에 추가 회차 (12/20 사용자)
+def run_day(mk, d): return (trading(d - dt.timedelta(days=1)) or trading(d)) if mk == "KR" else 1 <= d.weekday() <= 5   # 한국: 전날 장날(장 등락 판) 또는 오늘 장날 — 휴장 없으면 월~토, 미국 화~토(한국 날짜)
+def add_day(mk, d): return mk == "KR" and not run_day(mk, d)   # 한국 일요일·이어진 휴장일 = 앞 판 폴더에 추가 회차 (12/20·12/21 사용자)
 def prev_run(mk, d):
     d = d - dt.timedelta(days=1)
     while not run_day(mk, d): d -= dt.timedelta(days=1)
@@ -23,9 +28,9 @@ def covered(mk, start, close):
     if mk != "KR": return False
     return start >= cutoff(mk, close.astimezone(KST).date() + dt.timedelta(days=1))
 def next_open(close):
-    """마지막 장 다음 장 시작 (평일 09:00, 휴장일은 셈 안 함)"""
+    """마지막 장 다음 장 시작 (장날 09:00, 휴장일 뺌)"""
     n = (close + dt.timedelta(days=1)).replace(hour=9, minute=0)
-    while n.weekday() >= 5: n += dt.timedelta(days=1)
+    while not trading(n.date()): n += dt.timedelta(days=1)
     return n
 def of(mk, now, manual=False):
     """now 시각에 도는 업데이트의 범위: start(지난 마감) · end(이번 마감) · close(마지막 장 마감)
@@ -37,9 +42,9 @@ def of(mk, now, manual=False):
     if add: end = cutoff(mk, n.date())
     if mk == "KR":
         p = d - dt.timedelta(days=1)
-        while p.weekday() >= 5: p -= dt.timedelta(days=1)
+        while not trading(p): p -= dt.timedelta(days=1)   # 마지막 장 = 휴장일 뺀 장날
         close = dt.datetime(p.year, p.month, p.day, 15, 30, tzinfo=KST)
-        if manual: end = n if n.weekday() >= 5 else min(n, dt.datetime(d.year, d.month, d.day, 15, 30, tzinfo=KST))
+        if manual: end = n if not trading(n.date()) else min(n, dt.datetime(d.year, d.month, d.day, 15, 30, tzinfo=KST))
     else:
         close = dt.datetime(d.year, d.month, d.day, 5 if _us_summer(d - dt.timedelta(days=1)) else 6, 0, tzinfo=KST)
     return {"date": d, "start": start, "end": end, "close": close}

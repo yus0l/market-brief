@@ -57,8 +57,7 @@ def one(code, pool):
     used, items, skip, mixed, moved, span, wraps, usmove, rskip, wrapNo = set(), {"fresh": [], "day": []}, [], 0, 0, [], [], [], [], []
     close = datetime.fromisoformat(pool["close"]); T = lambda a: datetime.fromisoformat(a["time"])
     press_t = {a["title"]: a["press"] for a in A.values() if "press" in a}
-    nopen = (close + timedelta(days=1)).replace(hour=9, minute=0)   # 다음 장 시작(평일 09:00, 휴장일은 셈 안 함)
-    while nopen.weekday() >= 5: nopen += timedelta(days=1)
+    nopen = window.next_open(close)   # 다음 장 시작(장날 09:00, 휴장일 뺌 · 12/21)
     # 추가 회차 (00-방향 3-5-5 · 12/3): add/{r}/judge의 새 카드는 id {code}-a{r}-{순번}, attach는 기존 카드 sources 뒤에만 붙임
     # 마지막 장을 다룬 판이 이미 나간 뒤 범위(월요일 판·일요일 추가 회차 · 12/20 사용자)면 그 범위 카드는 wrap(장 중 칸으로 옮기기)을 안 받음
     cov = window.covered(mk, datetime.fromisoformat(col["window"]["start"]), close)
@@ -186,6 +185,9 @@ for code, pool in pools.items():
     print(code, s["name"], "OK" if ok else "실패", stats[code])
     idx.append({"code": code, "name": s["name"], "sector": s["sector"], "aliases": s.get("aliases", []), "ready": ok})
 idx.sort(key=lambda x: x["name"])
-json.dump({"market": mk, "asof": asof, "updated": updated, "stocks": idx}, open(f"{OUT}/index-{mk}.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+_t = _dt.datetime.fromisoformat(updated).date(); _n = _t
+while not window.trading(_n): _n += _dt.timedelta(days=1)
+cal = {"closedToday": not window.trading(_t), "nextSession": _n.isoformat()} if mk == "KR" else {}   # 쉬는 날 띠 "다음 장은 ○요일" (config/holidays.json · 12/21 기획): 잠근 날 기준
+json.dump({"market": mk, "asof": asof, "updated": updated, **cal, "stocks": idx}, open(f"{OUT}/index-{mk}.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 json.dump(stats, open(f"{D}/build-stats.json", "w"), ensure_ascii=False)
 for r, v in addstats.items(): json.dump(v, open(f"{D}/add/{r}/build-stats.json", "w"), ensure_ascii=False)   # 추가 회차 검수용 (cutWhy·새 카드·attach 수)

@@ -33,13 +33,13 @@ jobs:
           dir="data/$MK/$d"; echo "dir=$dir" >> "$GITHUB_ENV"
           # 일요일 정기 회차 (12/20 사용자): 토요일 판이 정리돼 있으면(done.json) 토 07:00 뒤 주말 소식을 추가 회차로 붙임. 오늘 이미 붙였으면 건너뜀. 토요일 판 정리가 없으면 금 07:00부터 새로 받음
           if [ "$addday" = 1 ] && [ "$MANUAL" != true ]; then
-            if [ "$today" = 1 ]; then echo "일요일: 오늘 주말 소식 회차가 이미 있음 — 건너뜀"; echo "NOTHING=1" >> "$GITHUB_ENV"; exit 0; fi
+            if [ "$today" = 1 ]; then echo "일요일·휴장일: 오늘 추가 회차가 이미 있음 — 건너뜀"; echo "NOTHING=1" >> "$GITHUB_ENV"; exit 0; fi
           else
             if [ "${{ github.event.schedule }}" = "20 22 * * *" ] && [ -f "$dir/pool.json" ]; then echo "백업 07:20: 오늘 모으기가 이미 있음 — 건너뜀"; echo "NOTHING=1" >> "$GITHUB_ENV"; exit 0; fi
             if [ "$MANUAL" != true ] && [ -f "$dir/pool.json" ]; then echo "정기 회차: 오늘 모으기가 이미 있음 — 덮어쓰지 않고 건너뜀 (클라우드가 깨운 회차·GitHub 예약이 겹치거나 늦게 돈 경우 · 12/4 19:44 사례)"; echo "NOTHING=1" >> "$GITHUB_ENV"; exit 0; fi
           fi
           if [ -f "$dir/done.json" ] && { [ "$MANUAL" = true ] || [ "$addday" = 1 ]; }; then
-            echo "추가 회차$([ "$addday" = 1 ] && echo ' (일요일 주말 소식)')"; echo "ADD=1" >> "$GITHUB_ENV"
+            echo "추가 회차$([ "$addday" = 1 ] && echo ' (일요일·휴장일 소식)')"; echo "ADD=1" >> "$GITHUB_ENV"
             set +e; PREV="$dir/collected.json" python3 -u pipeline/v5/collect.py "$MK" new.json; rc=$?; set -e
             [ $rc = 3 ] && { echo "NOTHING=1" >> "$GITHUB_ENV"; exit 0; }; [ $rc = 0 ]
           else
