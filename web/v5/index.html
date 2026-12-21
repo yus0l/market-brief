@@ -733,7 +733,7 @@ async function show(){
   document.body.classList.toggle('snav',PICKER==='sheet');watchName();
   const body=document.getElementById('body'),code=curCode(),st=stockOf(code);
   if(st&&st.ready===false){ /* ⑤ 정리 실패: 지난 정리는 안 보여 줌 */
-    body.innerHTML=center(`오늘은 ${st.name} 소식을 정리하지 못했어요`,'내일 아침 8시 업데이트에서 다시 정리해요.');
+    body.innerHTML=center(`오늘은 ${st.name} 소식을 정리하지 못했어요`,'다음 업데이트에서 다시 정리해요.');
     return;
   }
   try{
