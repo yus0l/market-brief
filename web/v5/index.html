@@ -343,20 +343,18 @@ const sessionLabel=(ls,market)=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(ls.dat
 const asofLabel=(asof,word='기준')=>{const a=kst(asof);if(!a)return '';const d=now().day-a.day;return `${d===0?`오늘 ${a.hh}:${a.mm}`:d===1?`어제 ${a.hh}:${a.mm}`:dateTime(a)} ${word}`;};
 /* 화면 시각 = updated(판을 잠근 시각, 주가 채워 다시 올리면 그 시각) "… 업데이트", 없는 옛 판은 asof "… 기준" (문서/30-기능/소식-화면-머리.md [3-5-6], 12/21 사용자) */
 const pageTime=s=>s&&s.updated?asofLabel(s.updated,'업데이트'):asofLabel(s&&s.asof);
-/* 주말·공휴일 띠: asof가 오늘이 아닐 때 (토·일 + HOLIDAYS) */
-/* 평일 휴장일 (KRX). 12/2 사용자: 우선 이번 달만. 1/1은 12/31 띠의 "다음 업데이트" 요일 계산용. 해마다 직접 고침 */
-const HOLIDAYS=new Set(['2026-12-25','2026-12-31','2027-01-01']);
+/* 쉬는 날 띠 (문서/30-기능/쉬는-날-띠.md [3-6-1], 12/21 사용자 C안): 화면을 보는 날(한국) 기준, 판 만든 날 기준 아님.
+   평일 휴장일은 index-KR.json holidays(KST YYYY-MM-DD, 앞으로 60일, 서버 달력). 값이 없으면 띠 없음 */
+let HOLIDAYS=null;
 const ymd=k=>`${new Date(k.day*864e5).toISOString().slice(0,10)}`;
 const isOff=k=>k.wd===0||k.wd===6||HOLIDAYS.has(ymd(k));
-function banner(asof){
-  const a=kst(asof),n=now();
-  if(!a||a.day===n.day)return '';
-  if(n.wd===0||n.wd===6)return `주말엔 장이 쉬어요. 다음 업데이트는 ${+n.hh<8?'오늘':n.wd===6?'내일':'월요일'} 아침 8시예요`; /* 12/20 사용자: 토요일 판(금요일 장)·일요일 주말 소식도 8시에 나옴 */
-  if(HOLIDAYS.has(ymd(n))){
-    let d=n.day+1;while(isOff(kst(new Date(d*864e5-9*3600e3).toISOString())))d++;
-    return `오늘은 장이 쉬어요. 다음 업데이트는 ${WEEK[new Date(d*864e5).getUTCDay()]}요일 아침 8시예요`;
-  }
-  return '';
+const DAY=d=>kst(new Date(d*864e5-9*3600e3).toISOString());
+function banner(){
+  const n=now();
+  if(!HOLIDAYS||!isOff(n))return '';
+  let d=n.day+1,i=0;while(isOff(DAY(d))&&i++<60)d++;
+  if(i>60)return '';
+  return `오늘은 장이 쉬어요. 다음 장은 ${WEEK[DAY(d).wd]}요일이에요`;
 }
 
 /* 4장 정렬. first 없는 소식은 같은 태그 안에서 맨 뒤 */
@@ -741,7 +739,7 @@ async function show(){
   try{
     const s=await getJSON(encodeURIComponent(code)+'.json');
     if(curCode()!==code||!document.contains(body))return;
-    const b=(st?.market||'KR')==='KR'?banner(s.asof):''; /* ④ 주말·공휴일: 한국 시장 기준이라 한국 종목만 (미국은 규칙 정해지면) */
+    const b=(st?.market||'KR')==='KR'?banner():''; /* ④ 주말·공휴일: 한국 시장 기준이라 한국 종목만 (미국은 규칙 정해지면) */
     SRC=[];body.innerHTML=renderStock(s,b);
     body.querySelectorAll('.jchip').forEach(c=>loadPct(c.dataset.code));
     {const pa=document.getElementById('pasof');if(pa&&TITLE_ASOF){pa.textContent=pageTime(s);pa.hidden=!pa.textContent;}} /* 23-1: 큰 이름 아래 기준 시각 (small) */
@@ -899,6 +897,7 @@ view.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.
     const rs=await Promise.allSettled(MARKETS.map(m=>getJSON('index-'+m+'.json')));
     if(rs.some(r=>r.status==='rejected'&&r.reason instanceof BadKey))throw new BadKey();
     if(!rs.some(r=>r.status==='fulfilled'))throw new Error('index');
+    {const kr=rs[MARKETS.indexOf('KR')];const h=kr&&kr.status==='fulfilled'&&kr.value.holidays;HOLIDAYS=Array.isArray(h)?new Set(h):null;} /* 쉬는 날 띠 달력 */
     index=rs.flatMap((r,i)=>r.status==='fulfilled'?(r.value.stocks||[]).map(x=>({...x,market:x.market||r.value.market||MARKETS[i]})):[]).sort(byName);
   }catch(e){
     if(e instanceof BadKey){badKey();return;}
