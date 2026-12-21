@@ -185,9 +185,8 @@ for code, pool in pools.items():
     print(code, s["name"], "OK" if ok else "실패", stats[code])
     idx.append({"code": code, "name": s["name"], "sector": s["sector"], "aliases": s.get("aliases", []), "ready": ok})
 idx.sort(key=lambda x: x["name"])
-_t = _dt.datetime.fromisoformat(updated).date(); _n = _t
-while not window.trading(_n): _n += _dt.timedelta(days=1)
-cal = {"closedToday": not window.trading(_t), "nextSession": _n.isoformat()} if mk == "KR" else {}   # 쉬는 날 띠 "다음 장은 ○요일" (config/holidays.json · 12/21 기획): 잠근 날 기준
+_t = _dt.datetime.fromisoformat(updated).date()
+cal = {"holidays": sorted(d.isoformat() for d in window.HOL_KR if d.weekday() < 5 and _t <= d <= _t + _dt.timedelta(days=60))} if mk == "KR" else {}   # 쉬는 날 띠: 주말 아닌 휴장일, 잠근 날부터 60일 — 화면이 보는 날 기준으로 '오늘 휴장·다음 장' 계산 (config/holidays.json · 12/21 프론트)
 json.dump({"market": mk, "asof": asof, "updated": updated, **cal, "stocks": idx}, open(f"{OUT}/index-{mk}.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 json.dump(stats, open(f"{D}/build-stats.json", "w"), ensure_ascii=False)
 for r, v in addstats.items(): json.dump(v, open(f"{D}/add/{r}/build-stats.json", "w"), ensure_ascii=False)   # 추가 회차 검수용 (cutWhy·새 카드·attach 수)
