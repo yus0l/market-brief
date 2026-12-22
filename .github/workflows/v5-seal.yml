@@ -85,7 +85,7 @@ jobs:
         if: env.WM != '' && env.SKIP != '1'
         env: { MK: "${{ env.WM }}" }
         run: |
-          dir=$(grep "/$MK/" built.txt); mkdir -p data/stats; python3 pipeline/v5/runlog.py "$dir" >> data/stats/runs.jsonl
+          dir=$(grep "/$MK/" built.txt); mkdir -p data/stats; python3 pipeline/v5/runlog.py "$dir" data/stats/runs.jsonl
           tail -1 data/stats/runs.jsonl
           prev=$(ls -d data/$MK/*/out 2>/dev/null | sort | grep -v "^$dir/" | tail -1 | xargs -r dirname)
           [ -n "$prev" ] && python3 pipeline/v5/verify_impact.py "$dir" "$prev" >> data/stats/impact.jsonl || true   # big 카드 채점 (2주, 12/3 기획)

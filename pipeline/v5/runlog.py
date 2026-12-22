@@ -1,6 +1,6 @@
 # 회차 기록 한 줄 (사용량 2주 기록용 · 12/2 PM): 모으기 시작·시간·기사 수 / 정리(AI) 시작·끝·시간 / 종목 성공·실패 / 잠근 시각
 # collect_start = collected.json "collected"(collect.py 시작 시각). 12/21 전엔 거기서 걸린 시간을 또 빼서 일찍 적혔음
-# 사용: python3 pipeline/v5/runlog.py <날짜 폴더>  → 표준 출력에 JSON 한 줄
+# 사용: python3 pipeline/v5/runlog.py <날짜 폴더> [runs.jsonl]  → 파일을 주면 같은 시장·날짜 줄을 바꿔 씀(하루 한 줄 · 12/22 다시 정리하면 두 줄 되던 것), 없으면 표준 출력
 import json, os, sys, datetime as dt
 D = sys.argv[1]; K = dt.timezone(dt.timedelta(hours=9)); j = lambda f: json.load(open(os.path.join(D, f), encoding="utf-8"))
 c, done = j("collected.json"), j("done.json"); b = j("build-stats.json") if os.path.exists(os.path.join(D, "build-stats.json")) else {}
@@ -21,4 +21,10 @@ row = {"market": c["market"], "date": c["window"]["date"],
        "press": {k: v["n"] if not v.get("err") else v["err"] for k, v in (c.get("press") or {}).items()},   # 언론사 RSS 피드별 받은 건수(또는 오류)
        "pressBig": {k: len(v.get("pressBig", [])) for k, v in b.items() if "error" not in v},   # 종목별 본문 맞춘 큰 카드 수
        "sealed": dt.datetime.now(K).isoformat(timespec="seconds")}
-print(json.dumps(row, ensure_ascii=False))
+line = json.dumps(row, ensure_ascii=False)
+if len(sys.argv) > 2:
+    F = sys.argv[2]; old = open(F, encoding="utf-8").read().splitlines() if os.path.exists(F) else []
+    keep = [x for x in old if x.strip() and not ((r := json.loads(x)).get("market") == row["market"] and r.get("date") == row["date"])]
+    open(F, "w", encoding="utf-8").write("\n".join(keep + [line]) + "\n")
+else:
+    print(line)
