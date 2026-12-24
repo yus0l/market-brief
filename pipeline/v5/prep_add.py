@@ -6,6 +6,7 @@ import json, os, re, sys, glob, datetime as dt
 sys.path.insert(0, os.path.dirname(__file__)); import alias, window
 D, NEW = sys.argv[1], sys.argv[2]
 CFG = json.load(open(os.path.join(os.path.dirname(__file__), "../../config/v5/stocks.json"), encoding="utf-8"))
+NEAR = json.load(open(os.path.join(os.path.dirname(__file__), "../../config/v5/impact.json"), encoding="utf-8")).get("near", {})   # 가까운 업종 [4-3-2]
 ld = lambda p: json.load(open(p, encoding="utf-8"))
 col, new, pool = ld(f"{D}/collected.json"), ld(NEW), ld(f"{D}/pool.json")
 mk = col["market"]; start, end = (dt.datetime.fromisoformat(new["window"][k]) for k in ("start", "end"))
@@ -34,13 +35,14 @@ for s in CFG[mk]:
     seen = {a["title"].strip() for a in p["articles"]}; nid = max([a["id"] for a in p["articles"]] or [0])
     lists = [("종목", st["articles"])] + [("업종" if re.search(r"[가-힣]", x["query"]) else "미국", x["articles"]) for x in new["sectors"].get(s["sector"], [])]
     lists.insert(1, ("종목", alias.hits(s, new)))   # 줄임말 기사 (4-1-6)
+    lists += [("가까운업종", x["articles"]) for ns in NEAR.get(s["code"], {}).get("sectors", []) for x in new["sectors"].get(ns, []) if re.search(r"[가-힣]", x["query"])]   # 가까운 업종의 한국 업종 기사 — 업종 전체 소식만 AI가 남김 (문서/45-영향표 [4-3-2] · 12/22 사용자: 반도체 수출통제법 가결 때 삼성전기 −6.8%)
     lists += [("시황", x["articles"]) for x in new.get("brief", [])]
     arts = []
     for src, lst in lists:
         for a in lst:
             t = dt.datetime.fromisoformat(a["time"]); key = a["title"].strip()
             if not (start < t <= end) or key in seen: continue
-            if cov and src in ("종목", "업종", "시황") and t < nopen and OLDMOVE.search(key) and not USW.search(key): dropped += 1; continue
+            if cov and src in ("종목", "업종", "가까운업종", "시황") and t < nopen and OLDMOVE.search(key) and not USW.search(key): dropped += 1; continue
             seen.add(key); arts.append(dict(a, src=src, round=n))
     arts.sort(key=lambda a: a["time"])
     for a in arts: nid += 1; a["id"] = nid

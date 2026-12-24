@@ -20,6 +20,7 @@ def outlet(a):
     if len(h) < 2: outletNo.append(o); return o   # 주소 없음(12/3 이전 수집분) → 그대로, build-stats에 남김
     name = h[-3] if len(h) >= 3 and len(h[-1]) == 2 and h[-2] in SLD2 else h[-2]
     outletFix.append(f"{o}→{name}"); return name
+IMPACT_SRC = set(re.findall(r"https?://[^\s\"]+", open(os.path.join(os.path.dirname(__file__), "../../config/v5/impact.json"), encoding="utf-8").read()))   # [5-3-2]
 def src_of(a): return {"outlet": outlet(a), "title": a["title"], "url": a["url"], "time": a["time"], "_ok": OUT_OK.match(a.get("outlet", "")) is not None}
 def lead_first(L):   # 대표 매체(sources[0], 화면 "{매체} 외 N곳") = 원래 이름이 한글·영문인 첫 출처를 앞으로, 나머지 순서 그대로
     k = next((i for i, s in enumerate(L) if s.pop("_ok", True)), 0)
@@ -87,9 +88,9 @@ def one(code, pool):
         if wrap and T(arts[0]) > close: wraps.append(f"{code}-{n}")   # AI가 장 마감 정리로 day에 옮긴 카드 (검수용)
         if T(arts[0]) <= close < T(arts[-1]) and not wrap: span.append(f"{code}-{n}")   # 마감 앞뒤 기사를 한 카드로 묶음 — 같은 사건인지 검수용
         imp = "big" if x.get("impact") == "big" and x["tag"] != "unk" else "small"   # 영향 크기 (I-1 · 12/3 기획): 빠지면 small, 중립은 언제나 small
-        it = {"id": f"{code}-{n}", "tag": x["tag"], "kind": x.get("kind"), "impact": imp, "sectorNews": all(a["src"] in ("업종", "미국", "시황") for a in arts),
+        it = {"id": f"{code}-{n}", "tag": x["tag"], "kind": x.get("kind"), "impact": imp, "sectorNews": all(a["src"] in ("업종", "가까운업종", "미국", "시황") for a in arts),
               "first": arts[0]["time"], "title": hj(x["title"].strip()), "why": x["why"].strip(),
-              "sources": [src_of(a) for a in arts] + x.get("rule_sources", [])}
+              "sources": [src_of(a) for a in arts] + [r for r in x.get("rule_sources", []) if r.get("url") not in IMPACT_SRC]}   # 영향표 근거는 검수용 — 화면 출처에 안 넣음 (문서/45-영향표 [5-3-2] · 12/22 사용자)
         if any(a["src"] == "미국" for a in arts): it["origin"] = "us"   # 미국 배지 (I-2 · 12/3): 영어 기사가 하나라도 근거면
         if x.get("icon") in ICONS: it["icon"] = x["icon"]   # 목록 밖·빈 값은 버림 → 화면은 topic 아이콘 (3-28-1)
         it["topic"] = "overseas" if it.get("origin") == "us" else x.get("topic") if x.get("topic") in TOPICS else "other"   # 빠지거나 틀리면 other, 미국 근거면 overseas

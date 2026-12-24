@@ -4,6 +4,7 @@
 import json, os, re, sys, datetime as dt
 sys.path.insert(0, os.path.dirname(__file__)); import window, alias, press, prevday
 CFG = json.load(open(os.path.join(os.path.dirname(__file__), "../../config/v5/stocks.json"), encoding="utf-8"))
+NEAR = json.load(open(os.path.join(os.path.dirname(__file__), "../../config/v5/impact.json"), encoding="utf-8")).get("near", {})   # 가까운 업종 (문서/45-영향표 [4-3-2] · 12/22 사용자)
 col = json.load(open(sys.argv[1], encoding="utf-8")); out = sys.argv[2]; os.makedirs(f"{out}/in", exist_ok=True)
 mk = col["market"]; W = {k: dt.datetime.fromisoformat(v) for k, v in col["window"].items() if k != "date"}
 end = min(dt.datetime.fromisoformat(col["collected"]), W["end"])   # 받기 마감 = collect가 정한 끝(정기 = 모은 시각 · 12/21 사용자, 손으로 = min(돌린 시각, 15:30))
@@ -33,6 +34,7 @@ for s in CFG[mk]:
     st = col["stocks"][s["code"]]; arts, seen = [], set()
     lists = [("종목", st["articles"])] + [("업종" if re.search(r"[가-힣]", x["query"]) else "미국", x["articles"]) for x in col["sectors"].get(s["sector"], [])]
     lists.insert(1, ("종목", alias.hits(s, col)))   # 제목에 이름·줄임말이 있는 다른 검색분 기사 (4-1-6), 같은 제목은 아래에서 한 번만
+    lists += [("가까운업종", x["articles"]) for ns in NEAR.get(s["code"], {}).get("sectors", []) for x in col["sectors"].get(ns, []) if re.search(r"[가-힣]", x["query"])]   # 가까운 업종의 한국 업종 기사 — 업종 전체 소식만 AI가 남김 (문서/45-영향표 [4-3-2] · 12/22 사용자: 반도체 수출통제법 가결 때 삼성전기 −6.8%)
     lists += [("시황", x["articles"]) for x in col.get("brief", [])]   # 시장 전체 시황 기사 (4-1-3 · 12/3)
     lists.append(("공시", [{"title": f'{f["form"]} {f["desc"] or ""}'.strip(), "outlet": "SEC EDGAR", "url": f["url"], "time": f["time"]} for f in st.get("filings") or []]))
     for src, lst in lists:
@@ -40,14 +42,14 @@ for s in CFG[mk]:
             t = dt.datetime.fromisoformat(a["time"]); key = a["title"].strip()
             if not (W["start"] < t <= end) or key in seen: continue
             if (a.get("outlet"), a["time"][:10]) in REIDX: dropped["옛 기사 다시 올림"] += 1; continue
-            if src in ("종목", "업종", "시황") and (t < OPEN or COVERED and t < NOPEN) and OLDMOVE.search(key) and not USW.search(key): dropped["앞 장 등락"] += 1; continue   # 미국 장 마감은 다음 한국 장에 영향 → 남김
+            if src in ("종목", "업종", "가까운업종", "시황") and (t < OPEN or COVERED and t < NOPEN) and OLDMOVE.search(key) and not USW.search(key): dropped["앞 장 등락"] += 1; continue   # 미국 장 마감은 다음 한국 장에 영향 → 남김
             seen.add(key); arts.append(dict(a, src=src))
     arts.sort(key=lambda a: a["time"])
     for i, a in enumerate(arts, 1): a["id"] = i
     pool[s["code"]] = {"stock": s, "market": mk, "close": close.isoformat(), "articles": arts}
     with open(f"{out}/in/{s['code']}.txt", "w", encoding="utf-8") as f:
         f.write(f"# {s['name']} ({s['sector']}) {mk} · 받은 범위 {W['start']:%m/%d %H:%M}~{end:%m/%d %H:%M} · 마지막 장 마감 {close:%m/%d %H:%M} (한국 시간){mv(s['code'])}{' · 마지막 장은 지난 판에서 다룸(wrap·이유 안 씀)' if COVERED else ''}\n")
-        f.write("# 번호|시각(한국)|종류(종목·업종·미국·시황·공시)|매체|제목\n")
+        f.write("# 번호|시각(한국)|종류(종목·업종·가까운업종·미국·시황·공시)|매체|제목\n")
         for a in arts: f.write(f"{a['id']}|{a['time'][5:16].replace('T', ' ')}|{a['src']}|{a['outlet']}|{a['title']}\n")
         pc = [] if COVERED else prevday.cards(out, s["code"])   # 이유를 안 쓰는 판이면 전날 판 근거도 안 줌
         if pc:   # 전날 판 '오늘 소식' — 카드로 만들지 않음. 등락 이유 근거가 0개일 때만 ⑦에서 씀 ([3-32] · 12/4 사용자)
@@ -63,6 +65,6 @@ for s in CFG[mk]:
     with open(f"{out}/body/{s['code']}.txt", "w", encoding="utf-8") as f:   # in/ 밖에 둠: 정리가 in/*.txt를 종목 목록으로 읽음   # 큰 소식 해설용 본문 — 언론사 RSS 안 글자만, 비공개 저장소에만
         f.write("# 기사 번호|언론사 RSS|본문(RSS 안 요약·본문, 기사 페이지 아님)\n")
         for a, (n, b) in body: f.write(f"{a['id']}|{n}|{b}\n")
-    print(s["code"], s["name"], {k: sum(a["src"] == k for a in arts) for k in ("종목", "업종", "미국", "공시")}, "본문", len(body))
+    print(s["code"], s["name"], {k: sum(a["src"] == k for a in arts) for k in ("종목", "업종", "가까운업종", "미국", "공시")}, "본문", len(body))
 json.dump(pool, open(f"{out}/pool.json", "w", encoding="utf-8"), ensure_ascii=False)
 if dropped: print("prep에서 뺌", dict(dropped))
