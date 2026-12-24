@@ -559,7 +559,7 @@ function jumpSec(){
   return `<section class="sec jump"><h3 class="lhead h-m">${esc(title)}</h3><div class="jchips">${codes.map(c=>`<button class="chip jchip" data-act="jump" data-code="${esc(c)}"><span>${esc(stockOf(c)?.name||c)}</span><span class="jpct" hidden></span></button>`).join('')}</div></section>`;
 }
 function renderStock(s,ban){
-  const noPrice=s.lastSession==null; /* 임시 (12/2 기획): 주가 없음(미국 등) → 아래 칸 통째로 숨김 */
+  const noPrice=s.lastSession==null; /* 주가 없음 → 헤더 "어제 등락 이유"(등락률 없음) + 안내 문구 (문서/30-기능/등락-이유.md 이럴 땐, 12/24 사용자) */
   const ls=s.lastSession||{},dir=VERB[ls.dir]?ls.dir:'flat';
   const pct=typeof ls.flucRt==='number'?`${ls.flucRt>0?'+':''}${ls.flucRt.toFixed(2)}%`:'';
   /* 3-21: 오름이면 호재만, 내림이면 악재만, 보합이면 다 (정렬은 그대로) */
@@ -572,7 +572,8 @@ function renderStock(s,ban){
   const htitle=`${sessionLabel(ls,s.market||stockOf(curCode())?.market||'KR')} 왜 ${VERB[dir]}`;
   return `<div class="stock">
    ${ban?`<p class="banner">${esc(ban)}</p>`:''}
-   ${noPrice?'':`<section class="sec"><h3 class="lhead h-l${subCls(HEAD_SUB.day)}">${esc(sessionLabel(ls,s.market||stockOf(curCode())?.market||'KR'))} 왜 ${VERB[dir]} <span class="pct ${dir==='up'?'up':dir==='down'?'down':'flat'}">${esc(pct)}</span>${HEAD_TRAIL.day?htrail(HEAD_TRAIL.day):''}${hsub(HEAD_SUB.day)}</h3>
+   ${noPrice?`<section class="sec"><h3 class="lhead h-l">어제 등락 이유</h3>
+    <p class="none">어제 주가가 아직 안 나왔어요. 나오는 대로 채울게요.</p></section>`:`<section class="sec"><h3 class="lhead h-l${subCls(HEAD_SUB.day)}">${esc(sessionLabel(ls,s.market||stockOf(curCode())?.market||'KR'))} 왜 ${VERB[dir]} <span class="pct ${dir==='up'?'up':dir==='down'?'down':'flat'}">${esc(pct)}</span>${HEAD_TRAIL.day?htrail(HEAD_TRAIL.day):''}${hsub(HEAD_SUB.day)}</h3>
     ${Array.isArray(s.reasons)&&s.reasons.length?reasonCard(s.reasons,s.day):day.length?dayCard(day,s,!want,htitle):`<p class="none">왜 ${VN[dir]} 이유를 말하는 소식이 없어요</p>`}</section>`}
    <section class="sec"><h3 class="lhead h-l${subCls(fSub)}">오늘은 어떻게 될까?${HEAD_TRAIL.fresh?htrail(HEAD_TRAIL.fresh):FRESH_ASOF?`<span class="asof">${esc(pageTime(s))}</span>`:''}${hsub(fSub)}</h3>
     ${freshList(fItems,'<p class="empty">장이 끝난 뒤 새로 나온 소식이 없어요</p>',s)}</section>
