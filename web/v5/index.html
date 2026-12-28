@@ -349,13 +349,16 @@ let HOLIDAYS=null;
 const ymd=k=>`${new Date(k.day*864e5).toISOString().slice(0,10)}`;
 const isOff=k=>k.wd===0||k.wd===6||HOLIDAYS.has(ymd(k));
 const DAY=d=>kst(new Date(d*864e5-9*3600e3).toISOString());
-function banner(){
+/* 오늘이 쉬는 날이면 다음 장 {k, gap(며칠 뒤)}, 아니면·모르면 null */
+function nextOpen(){
   const n=now();
-  if(!HOLIDAYS||!isOff(n))return '';
+  if(!HOLIDAYS||!isOff(n))return null;
   let d=n.day+1,i=0;while(isOff(DAY(d))&&i++<60)d++;
-  if(i>60)return '';
-  return `오늘은 장이 쉬어요. 다음 장은 ${WEEK[DAY(d).wd]}요일이에요`;
+  return i>60?null:{k:DAY(d),gap:d-n.day};
 }
+function banner(){const o=nextOpen();return o?`오늘은 장이 쉬어요. 다음 장은 ${WEEK[o.k.wd]}요일이에요`:'';}
+/* 오늘 소식 칸 헤더 (12/28 사용자 1안): 쉬는 날엔 "{요일}엔 어떻게 될까?", 7일 이상 뒤면 "다음 주 {요일}엔". 평일·휴장일 목록 없음은 그대로 */
+function freshTitle(){const o=nextOpen();return o?`${o.gap>=7?'다음 주 ':''}${WEEK[o.k.wd]}요일엔 어떻게 될까?`:'오늘은 어떻게 될까?';}
 
 /* 4장 정렬. first 없는 소식은 같은 태그 안에서 맨 뒤 */
 const tv=x=>{const t=Date.parse(x.first);return isNaN(t)?-Infinity:t;};
@@ -575,7 +578,7 @@ function renderStock(s,ban){
    ${noPrice?`<section class="sec"><h3 class="lhead h-l">어제 등락 이유</h3>
     <p class="none">어제 주가가 아직 안 나왔어요. 나오는 대로 채울게요.</p></section>`:`<section class="sec"><h3 class="lhead h-l${subCls(HEAD_SUB.day)}">${esc(sessionLabel(ls,s.market||stockOf(curCode())?.market||'KR'))} 왜 ${VERB[dir]} <span class="pct ${dir==='up'?'up':dir==='down'?'down':'flat'}">${esc(pct)}</span>${HEAD_TRAIL.day?htrail(HEAD_TRAIL.day):''}${hsub(HEAD_SUB.day)}</h3>
     ${Array.isArray(s.reasons)&&s.reasons.length?reasonCard(s.reasons,s.day):day.length?dayCard(day,s,!want,htitle):`<p class="none">왜 ${VN[dir]} 이유를 말하는 소식이 없어요</p>`}</section>`}
-   <section class="sec"><h3 class="lhead h-l${subCls(fSub)}">오늘은 어떻게 될까?${HEAD_TRAIL.fresh?htrail(HEAD_TRAIL.fresh):FRESH_ASOF?`<span class="asof">${esc(pageTime(s))}</span>`:''}${hsub(fSub)}</h3>
+   <section class="sec"><h3 class="lhead h-l${subCls(fSub)}">${esc(freshTitle())}${HEAD_TRAIL.fresh?htrail(HEAD_TRAIL.fresh):FRESH_ASOF?`<span class="asof">${esc(pageTime(s))}</span>`:''}${hsub(fSub)}</h3>
     ${freshList(fItems,'<p class="empty">장이 끝난 뒤 새로 나온 소식이 없어요</p>',s)}</section>
    ${jumpSec()}
   </div>`;
