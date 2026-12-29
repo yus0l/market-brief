@@ -120,7 +120,9 @@ for s in CFG[MK]:
     if MK == "US": d["filings"], d["sec_err"] = sec(s["cik"], W["start"])
     res["stocks"][s["code"]] = d
     print(MK, s["name"], q, len(arts), "보조" if more else "", more or "", "뺀 매체글", d["blocked"], err, "100건 찬 칸:" if full else "", *full, flush=True)
-for sec_name in dict.fromkeys(s["sector"] for s in CFG[MK]):
+NEAR = json.load(open(os.path.join(os.path.dirname(__file__), "../../config/v5/impact.json"), encoding="utf-8")).get("near", {}) if MK == "KR" else {}
+# 가까운 업종도 받음: 종목 업종이 아니어도 (문서/45-영향표 [4-3-2] · 12/30 사용자: 두산에너빌리티 ← 기계)
+for sec_name in dict.fromkeys([s["sector"] for s in CFG[MK]] + [ns for s in CFG[MK] for ns in NEAR.get(s["code"], {}).get("sectors", [])]):
     for q in CFG["sectors"][sec_name]:
         k0 = calls[0]; arts, err, full = gnews(q, bool(re.search(r"[가-힣]", q)), parts)   # 한글 없는 검색어 = 영어 구글 뉴스(미국 소식 → 한국 종목, 12/2 사용자)
         res["sectors"].setdefault(sec_name, []).append({"query": q, "articles": arts, "err": err, "full": full, "calls": calls[0] - k0})

@@ -13,6 +13,7 @@
   "전자부품": ["전자부품 OR MLCC", "MLCC OR \"passive components\""],
   "원전·전력기기": ["원전 수출 OR 원전업계", "전력기기", "Doosan Enerbility OR \"Korea nuclear\""],
   "인터넷": ["네이버 카카오", "Naver"],
+  "기계": ["기계업계 OR 기계주"],
   "Semiconductors": ["semiconductor stocks"],
   "EV · Autos": ["EV stocks OR electric vehicle stocks"],
   "Big tech": ["big tech stocks OR magnificent seven"]
