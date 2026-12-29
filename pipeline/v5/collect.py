@@ -111,10 +111,15 @@ for s in CFG[MK]:
     if len(arts) < 3 and s.get("q_alt") and not PREV:   # 남은 기사가 3건 미만이면 대체 검색어로 넓힘 (12/2 기획)
         q = s["q_alt"]; a2, err, full = gnews(q, MK == "KR", parts)
         have = {x["url"] for x in arts}; arts += [x for x in a2 if x["url"] not in have]
+    more = {}
+    for mq in s.get("q_more", []):   # 보조 검색어: 언제나 더 받아 종목 기사로 합침 (문서/50-소식모으기 검색어 [4-2-1] · 12/30 사용자: NAVER 데이터센터·전력)
+        a3, e3, f3 = gnews(mq, MK == "KR", parts); have = {x["url"] for x in arts}; new3 = [x for x in a3 if x["url"] not in have]
+        arts += new3; full = (full or []) + (f3 or []); err = err or e3; more[mq] = len(new3)
     d = {"query": q, "articles": arts, "err": err, "full": full, "blocked": blocked[0] - b0, "calls": calls[0] - k0}
+    if more: d["more"] = more
     if MK == "US": d["filings"], d["sec_err"] = sec(s["cik"], W["start"])
     res["stocks"][s["code"]] = d
-    print(MK, s["name"], q, len(arts), "뺀 매체글", d["blocked"], err, "100건 찬 칸:" if full else "", *full, flush=True)
+    print(MK, s["name"], q, len(arts), "보조" if more else "", more or "", "뺀 매체글", d["blocked"], err, "100건 찬 칸:" if full else "", *full, flush=True)
 for sec_name in dict.fromkeys(s["sector"] for s in CFG[MK]):
     for q in CFG["sectors"][sec_name]:
         k0 = calls[0]; arts, err, full = gnews(q, bool(re.search(r"[가-힣]", q)), parts)   # 한글 없는 검색어 = 영어 구글 뉴스(미국 소식 → 한국 종목, 12/2 사용자)
