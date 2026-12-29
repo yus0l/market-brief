@@ -39,6 +39,21 @@ def _sid(code, cid): return f"{code}-s{cid.split('-', 1)[1]}"   # 지난 판에�
 def carry_day(code, prev_out):
     """지난 판(같은 마지막 장)의 장 중 칸 카드 — id만 바꿈, prev(전날 판 근거) 표시는 그대로"""
     return [dict(c, id=_sid(code, c["id"]), carried=True) for c in prev_out.get("day", [])]
+_MOVEW = re.compile(r"\d[\d,.]*\s*(%|만\s*\d*\s*원|원|천원|포인트|p)|주가|주가는|주가가|장중|장 초반|장 막판|종가|시초가|거래를 마쳤|마감했|마감|거래됐|거래되|하락했|상승했|하락한|상승한|하락|상승|올랐|내렸|떨어졌|뛰었|급등|급락|약세|강세|보합|반등|밀렸|넘었다가|넘어섰|회복했|회복|대에서|대로|까지|에서|\d*\s*거래일\s*만에|만에|기록했|기록|어요|었어요|였어요|했어요|요")
+_PART = re.compile(r"[은는이가을를의에도로과와만]|으로|에서|부터")
+def price_only(t, name):
+    """주가 움직임만 말하는 문장인지 (문서/40-소식규칙 [3-32-8] · 12/24 사용자). 외국인·기관 매매처럼 다른 낱말이 남으면 아님"""
+    if re.search(r"외국인|기관|개인|순매수|순매도|사들|팔아", t): return False   # [4-1-8] 매매 사실은 이유로 씀
+    x = t.replace(name, " ")
+    for _ in range(2): x = _MOVEW.sub(" ", x)
+    words = [w for w in re.split(r"[\s.,·…'\"‘’“”()]+", x) if w and not _PART.fullmatch(w)]
+    return len("".join(words)) <= 2
+def echo_title(why, title):
+    """큰 소식 해설이 제목 낱말을 되풀이만 하는지 ([3-30] · 12/29 QA): 해설 낱말(2자 이상)의 80% 이상이 제목에 있으면 되풀이"""
+    norm = lambda z: [w for w in re.findall(r"[가-힣A-Za-z0-9]{2,}", z) if not re.fullmatch(r"이에요|어요|했어요|였어요|소식|이번|올랐어요|내렸어요|올라|내려|하락|상승|하락했어요|상승했어요|떨어졌어요", w)]
+    ws = norm(re.sub(r"(이|가|은|는|을|를|에|의|도|로|와|과)(?=\s|$)", "", why))
+    tw = "".join(norm(title))
+    return len(ws) >= 2 and sum(w[:2] in tw for w in ws) >= 0.8 * len(ws)
 def carry_reasons(code, carry, ls, day):
     """지난 판 이유 문장. 그 판에 주가가 늦어 이유가 비었으면 그 판 judge의 reasonsUp·reasonsDown에서 지금 방향 쪽을 골라 씀 (12/15 규칙과 같음)"""
     pout, pj, _ = carry; dayids = {c["id"]: c for c in day}
@@ -50,7 +65,7 @@ def carry_reasons(code, carry, ls, day):
     for x in cand:
         ids = [f"{code}-s{k}" for k in x.get("news", []) if f"{code}-s{k}" in dayids and dayids[f"{code}-s{k}"]["tag"] == want and not dayids[f"{code}-s{k}"].get("prev")]
         t = hj((x.get("text") or "").strip()); cause = bool(x.get("cause"))
-        if not ids or not t or (cause and word not in t) or (not cause and CAUSAL.search(t)): continue
+        if not ids or not t or (cause and word not in t) or (not cause and CAUSAL.search(t)) or price_only(t, pout.get('name', '')): continue
         rs.append({"text": t, "cause": cause, "cards": ids})
     return rs
 def one(code, pool):
@@ -89,7 +104,7 @@ def one(code, pool):
         if T(arts[0]) <= close < T(arts[-1]) and not wrap: span.append(f"{code}-{n}")   # 마감 앞뒤 기사를 한 카드로 묶음 — 같은 사건인지 검수용
         imp = "big" if x.get("impact") == "big" and x["tag"] != "unk" else "small"   # 영향 크기 (I-1 · 12/3 기획): 빠지면 small, 중립은 언제나 small
         it = {"id": f"{code}-{n}", "tag": x["tag"], "kind": x.get("kind"), "impact": imp, "sectorNews": all(a["src"] in ("업종", "가까운업종", "미국", "시황") for a in arts),
-              "first": arts[0]["time"], "title": hj(x["title"].strip()), "why": x["why"].strip(),
+              "first": arts[0]["time"], "title": hj(x["title"].strip()), "why": "" if imp == "big" and x["tag"] in ("good", "bad") and echo_title(x["why"], x["title"]) else x["why"].strip(),   # 큰 소식 해설이 제목 되풀이면 비움 ([3-30] · 12/29 QA)
               "sources": [src_of(a) for a in arts] + [r for r in x.get("rule_sources", []) if r.get("url") not in IMPACT_SRC]}   # 영향표 근거는 검수용 — 화면 출처에 안 넣음 (문서/45-영향표 [5-3-2] · 12/22 사용자)
         if any(a["src"] == "미국" for a in arts): it["origin"] = "us"   # 미국 배지 (I-2 · 12/3): 영어 기사가 하나라도 근거면
         if x.get("icon") in ICONS: it["icon"] = x["icon"]   # 목록 밖·빈 값은 버림 → 화면은 topic 아이콘 (3-28-1)
@@ -139,11 +154,13 @@ def one(code, pool):
         if not ids or not t: rskip.append(f"근거:{t[:15]}"); continue
         if cause and word and word not in t: rskip.append(f"방향:{t[:15]}"); continue   # 원인 문장 방향이 그날 등락과 다르면 뺌
         if not cause and CAUSAL.search(t): rskip.append(f"인과:{t[:15]}"); continue   # 원인이 아닌 문장에 원인 말 (3-32-3)
+        if price_only(t, s["name"]): rskip.append(f"주가만:{t[:15]}"); continue   # 주가 움직임만 되풀이 ([3-32-8] · 12/24 사용자)
         rs.append({"text": t, "cause": cause, "cards": ids})
     if not rs and not any(i["tag"] == want for i in day if not i.get("prev")):   # 같은 방향 장 중 카드가 하나도 없을 때만 ([3-32] · 12/8 검수: 현대차 day 악재 4개인데 p카드로 씀) 전날 판 '오늘 소식' 근거 문장을 씀 — 그 카드를 day 끝에 prev 표시로 붙여 출처가 보이게
         for x in pr:
             if x["cause"] and word and word not in x["text"]: rskip.append(f"방향:{x['text'][:15]}"); continue
             if not x["cause"] and CAUSAL.search(x["text"]): rskip.append(f"인과:{x['text'][:15]}"); continue
+            if price_only(x["text"], s["name"]): rskip.append(f"주가만:{x['text'][:15]}"); continue
             cid = []
             for k in x["pids"]:
                 c = dict(prev[str(k)], id=f"{code}-{k}", prev=True); cid.append(c["id"])
