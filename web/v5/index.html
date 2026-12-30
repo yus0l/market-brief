@@ -291,6 +291,9 @@ body.adding .app{padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))} /*
 .picked:empty{display:none}
 .note{font-size:13px;color:var(--sub);margin:12px 0 0}
 .banner{background:var(--chipon);margin:0 0 14px} /* 쉬는 날 배너: 네비 바로 아래 화면 끝까지 꽉 찬 띠, 안은 12 리스트 행 하나(좌우 24·위아래 medium 12·leading small moon), 아래 14, sticky 아님·누르는 곳 없음 (문서/30-기능/쉬는-날-띠.md, 12/31 사용자) */
+.lclose{flex:none;position:relative;width:40px;height:24px;margin:0;padding:0;border:0;background:none;color:#3C3C4399;display:flex;align-items:center;justify-content:flex-end;cursor:pointer} /* trailing 닫기: 영역 40×24, X 20 오른쪽, 누르는 영역 44×44 (60-컴포넌트 12) */
+.lclose svg{width:20px;height:20px}
+.lclose::before{content:"";position:absolute;right:-12px;top:-10px;width:44px;height:44px}
 .banner+.top.picker.ttl{padding-top:0} /* 배너 아래 14 → 종목 이름 */
 .nbg{padding:24px 24px 16px;border-bottom:.5px solid #3C3C432E;margin-bottom:0} /* 큰 소식 0개: 참고할 소식 카드 맨 위 안내 줄 → 구분선 → 행 (문서/30-기능/참고할-소식.md, 12/31 사용자) */
 .nbg b{display:block;font:600 17px/1.35 var(--font);color:var(--ink)}
@@ -362,9 +365,13 @@ function nextOpen(){
   let d=n.day+1,i=0;while(isOff(DAY(d))&&i++<60)d++;
   return i>60?null:{k:DAY(d),gap:d-n.day};
 }
-function banner(){const o=nextOpen();return o?`다음 장은 ${o.k.m}월 ${o.k.d}일 ${WEEK[o.k.wd]}요일이에요.`:'';} /* 배너 둘째 줄 (12/31 사용자): 다음 장 날짜(한국, 앞 0 없음) + 요일 */
+/* X 닫기 (12/31 사용자): 이번 휴장 동안만 안 뜸. localStorage에 다음 장 날짜를 저장, 같으면 숨김·다르면(다른 휴장) 다시. 저장 실패면 이 화면에서만 */
+const BANX='v5.banx';let banxMem='';
+const banxOff=d=>{if(banxMem===d)return true;try{return localStorage.getItem(BANX)===d;}catch{return false;}};
+function banner(){const o=nextOpen();if(!o||banxOff(ymd(o.k)))return null;return {d:ymd(o.k),t:`다음 장은 ${o.k.m}월 ${o.k.d}일 ${WEEK[o.k.wd]}요일이에요.`};} /* 배너 둘째 줄 (12/31 사용자): 다음 장 날짜(한국, 앞 0 없음) + 요일 */
 const LUC_MOON='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg>'; /* Lucide moon (lucide-static 1.86.0, ISC) */
-const bannerHtml=t=>t?`<div class="banner" id="ban">${listRow({lead:{svg:LUC_MOON,size:'small'},pad:'medium',weight:600,subSize:'small',title:'오늘은 국장이 쉬는 날이에요',sub:esc(t)})}</div>`:''; /* 제목 17 600 / 둘째 줄 small 13, badge·trailing off */
+const LUC_X='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>'; /* Lucide x (lucide-static 1.86.0, ISC) */
+const bannerHtml=b=>b?`<div class="banner" id="ban" data-d="${esc(b.d)}">${listRow({lead:{svg:LUC_MOON,size:'small'},pad:'medium',weight:600,subSize:'small',title:'오늘은 국장이 쉬는 날이에요',sub:esc(b.t),close:true})}</div>`:''; /* 제목 17 600 / 둘째 줄 small 13, badge·trailing off */
 /* 오늘 소식 칸 헤더 (12/28 사용자 1안): 쉬는 날엔 "{요일}엔 어떻게 될까?", 7일 이상 뒤면 "다음 주 {요일}엔". 평일·휴장일 목록 없음은 그대로 */
 function freshTitle(){const o=nextOpen();return o?`${o.gap>=7?'다음 주 ':''}${WEEK[o.k.wd]}요일엔 어떻게 될까?`:'오늘은 어떻게 될까?';}
 
@@ -436,13 +443,13 @@ const kindIcon=(k,icon)=>`<span class="kicon" aria-hidden="true"><svg viewBox="0
    weight: 제목 굵기 500(기본) | 600 · preBadge: 글자 앞 배지(12-1 보합 날) · 최소 높이: 둘째 줄 on 64 / off 44 · el: 'button' | 'a' | 'div'(누를 수 없음) · pad: 'xsmall' 4 | 'small' 8 | 'medium' 12 | 'large' 16 | 'xlarge' 24(기본) · lines: 0 = 줄바꿈(기본) | 1 = 제목·둘째 줄 모두 1줄 말줄임 … · 순서: lead → 글자 → badge → trailing */
 const TRAIL='<span class="ltr" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span>';
 const PADC={xsmall:' p-xs',small:' p-s',medium:' p-m',large:' p-l',xlarge:''}; /* 위아래 패딩: xsmall 4 · small 8 · medium 12 · large 16 · xlarge 24(기본) */
-function listRow({lead=null,title='',sub='',badge=null,trailing=false,el='div',attrs='',lines=0,pad='xlarge',preBadge=null,weight=500,subSize='medium'}={}){ /* subSize: 둘째 줄 medium 15 / small 13 (12/3 사용자) */
+function listRow({lead=null,title='',sub='',badge=null,trailing=false,el='div',attrs='',lines=0,pad='xlarge',preBadge=null,weight=500,subSize='medium',close=false}={}){ /* close: trailing 닫기 X (60-컴포넌트 12, 12/31) */ /* subSize: 둘째 줄 medium 15 / small 13 (12/3 사용자) */
   const LI=lead?.svg?`<span class="kicon">${lead.svg}</span>`:lead?.num!=null?`<span class="kicon rn">${esc(lead.num)}</span>`:lead&&'icon' in lead?kindIcon(lead.icon,lead.lucide):'';
   const L=LI?`<span class="lead${lead.size==='small'?' sm':''}">${LI}</span>`:'';
   const T=`<span class="ft${lines===1?' l1':''}"><span class="fh${weight===600?' w6':''}">${esc(title)}</span>${sub?`<span class="fs${subSize==='small'?' fs-s':''}">${sub}</span>`:''}</span>`;
   const B=badge?`<span class="tag ftag ${TC[badge]||'t-unk'}">${TL[badge]||'중립'}</span>`:'';
   const P=preBadge?`<span class="tag pbadge ${TC[preBadge]||'t-unk'}">${TL[preBadge]||'중립'}</span>`:''; /* 12-1 보합 날: 글자 앞 배지, 배지 → 글자 6 */
-  return `<div class="frow"><${el} class="fsum${el==='div'?'':' rbtn'}${PADC[pad]||''}${sub?'':' nosub'}"${attrs?' '+attrs:''}>${L}${P}${T}${B}${trailing?TRAIL:''}</${el}></div>`;
+  return `<div class="frow"><${el} class="fsum${el==='div'?'':' rbtn'}${PADC[pad]||''}${sub?'':' nosub'}"${attrs?' '+attrs:''}>${L}${P}${T}${B}${trailing?TRAIL:''}${close?`<button class="lclose" data-act="banx" aria-label="닫기">${LUC_X}</button>`:''}</${el}></div>`;
 }
 function frow(x,pad='xlarge',weight=500){ /* weight: 참고할 소식 행 = 600 (12/3 사용자, 등락 이유 행과 같음) */ /* pad: 그 밖의 소식 카드 안 작은 소식 = large (12/3 사용자) */
   const src=x.sources||[],outlets=new Set(src.map(a=>a.outlet)).size;
@@ -884,6 +891,7 @@ view.addEventListener('click',e=>{
   else if(t.dataset.act==='clear'){const i=t.parentElement.querySelector('.search');if(i){i.value='';i.dispatchEvent(new Event('input',{bubbles:true}));i.focus();}}
   else if(t.dataset.act==='jump'){const c=t.dataset.code,i=mine.indexOf(c);if(IA_LIST){viewCode=c;if(i>=0)setCur(i);show();window.scrollTo(0,0);}else if(i>=0){setCur(i);show();window.scrollTo(0,0);}} /* ia: 즐겨찾기 밖 종목도, 기록 안 쌓음 → 뒤로 = 목록 */ /* ia: 기록 안 쌓음 → 뒤로 = 목록 (기획 초안) */
   else if(t.dataset.act==='add')showAdd();
+  else if(t.dataset.act==='banx'){const b=t.closest('.banner'),d=b?.dataset.d||'';banxMem=d;try{localStorage.setItem(BANX,d);}catch{}b?.remove();}
   else if(t.dataset.act==='back'){if(IA_LIST&&!document.body.classList.contains('adding'))toList();else leaveAdd();}
   else if(t.dataset.act==='open'){viewCode=t.dataset.code;const i=mine.indexOf(viewCode);if(i>=0)setCur(i);history.pushState({v5:'stock'},'');show();window.scrollTo(0,0);}
   else if(t.dataset.act==='star'){const c=t.dataset.code,i=mine.indexOf(c);if(i<0)mine.push(c);else mine.splice(i,1);save();renderList();document.querySelector(`.star[data-code="${CSS.escape(c)}"]`)?.focus({preventScroll:true});}
