@@ -290,9 +290,7 @@ body.adding .app{padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))} /*
 .chip.trailing .ic{flex:none;width:18px;height:18px;margin-left:6px}
 .picked:empty{display:none}
 .note{font-size:13px;color:var(--sub);margin:12px 0 0}
-.banner{display:flex;align-items:center;gap:8px;background:var(--chipon);margin:0 0 14px;padding:11px 24px;font:500 14px/1.35 var(--font);color:var(--ink)} /* 쉬는 날 배너 A: 네비 바로 아래 화면 끝까지 꽉 찬 띠, 글자 시작 = 종목 이름(24), 아래 14, sticky 아님·누르는 곳 없음 (문서/30-기능/쉬는-날-띠.md, 12/31 사용자) */
-.banner .bi{flex:none;display:inline-flex;color:var(--sub)}
-.banner .bi svg{width:18px;height:18px}
+.banner{background:var(--chipon);margin:0 0 14px} /* 쉬는 날 배너: 네비 바로 아래 화면 끝까지 꽉 찬 띠, 안은 12 리스트 행 하나(좌우 24·위아래 medium 12·leading small moon), 아래 14, sticky 아님·누르는 곳 없음 (문서/30-기능/쉬는-날-띠.md, 12/31 사용자) */
 .banner+.top.picker.ttl{padding-top:0} /* 배너 아래 14 → 종목 이름 */
 .nbg{padding:24px 24px 16px;border-bottom:.5px solid #3C3C432E;margin-bottom:0} /* 큰 소식 0개: 참고할 소식 카드 맨 위 안내 줄 → 구분선 → 행 (문서/30-기능/참고할-소식.md, 12/31 사용자) */
 .nbg b{display:block;font:600 17px/1.35 var(--font);color:var(--ink)}
@@ -364,9 +362,9 @@ function nextOpen(){
   let d=n.day+1,i=0;while(isOff(DAY(d))&&i++<60)d++;
   return i>60?null:{k:DAY(d),gap:d-n.day};
 }
-function banner(){const o=nextOpen();return o?`오늘은 국장이 쉬는 날이에요. 다음 장은 ${o.k.m}월 ${o.k.d}일 ${WEEK[o.k.wd]}요일이에요.`:'';} /* 12/31 사용자: 다음 장 날짜(한국, 앞 0 없음) + 요일 */
+function banner(){const o=nextOpen();return o?`다음 장은 ${o.k.m}월 ${o.k.d}일 ${WEEK[o.k.wd]}요일이에요.`:'';} /* 배너 둘째 줄 (12/31 사용자): 다음 장 날짜(한국, 앞 0 없음) + 요일 */
 const LUC_MOON='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg>'; /* Lucide moon (lucide-static 1.86.0, ISC) */
-const bannerHtml=t=>t?`<p class="banner" id="ban"><span class="bi">${LUC_MOON}</span><span>${esc(t)}</span></p>`:'';
+const bannerHtml=t=>t?`<div class="banner" id="ban">${listRow({lead:{svg:LUC_MOON,size:'small'},pad:'medium',weight:600,subSize:'small',title:'오늘은 국장이 쉬는 날이에요',sub:esc(t)})}</div>`:''; /* 제목 17 600 / 둘째 줄 small 13, badge·trailing off */
 /* 오늘 소식 칸 헤더 (12/28 사용자 1안): 쉬는 날엔 "{요일}엔 어떻게 될까?", 7일 이상 뒤면 "다음 주 {요일}엔". 평일·휴장일 목록 없음은 그대로 */
 function freshTitle(){const o=nextOpen();return o?`${o.gap>=7?'다음 주 ':''}${WEEK[o.k.wd]}요일엔 어떻게 될까?`:'오늘은 어떻게 될까?';}
 
@@ -439,7 +437,7 @@ const kindIcon=(k,icon)=>`<span class="kicon" aria-hidden="true"><svg viewBox="0
 const TRAIL='<span class="ltr" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span>';
 const PADC={xsmall:' p-xs',small:' p-s',medium:' p-m',large:' p-l',xlarge:''}; /* 위아래 패딩: xsmall 4 · small 8 · medium 12 · large 16 · xlarge 24(기본) */
 function listRow({lead=null,title='',sub='',badge=null,trailing=false,el='div',attrs='',lines=0,pad='xlarge',preBadge=null,weight=500,subSize='medium'}={}){ /* subSize: 둘째 줄 medium 15 / small 13 (12/3 사용자) */
-  const LI=lead?.num!=null?`<span class="kicon rn">${esc(lead.num)}</span>`:lead&&'icon' in lead?kindIcon(lead.icon,lead.lucide):'';
+  const LI=lead?.svg?`<span class="kicon">${lead.svg}</span>`:lead?.num!=null?`<span class="kicon rn">${esc(lead.num)}</span>`:lead&&'icon' in lead?kindIcon(lead.icon,lead.lucide):'';
   const L=LI?`<span class="lead${lead.size==='small'?' sm':''}">${LI}</span>`:'';
   const T=`<span class="ft${lines===1?' l1':''}"><span class="fh${weight===600?' w6':''}">${esc(title)}</span>${sub?`<span class="fs${subSize==='small'?' fs-s':''}">${sub}</span>`:''}</span>`;
   const B=badge?`<span class="tag ftag ${TC[badge]||'t-unk'}">${TL[badge]||'중립'}</span>`:'';
