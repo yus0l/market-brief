@@ -290,9 +290,9 @@ body.adding .app{padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))} /*
 .chip.trailing .ic{flex:none;width:18px;height:18px;margin-left:6px}
 .picked:empty{display:none}
 .note{font-size:13px;color:var(--sub);margin:12px 0 0}
-.banner{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:16px;margin:0 24px 14px;padding:12px 14px;font:500 15px/1.35 var(--font);color:var(--ink)} /* 쉬는 날 배너 B: 네비 바로 아래 흰 상자, 좌우 = 소식 카드 폭(24), 아래 14, sticky 아님·누르는 곳 없음 (문서/30-기능/쉬는-날-띠.md, 12/31 사용자) */
-.banner .bi{flex:none;width:30px;height:30px;border-radius:10px;background:var(--graybg);color:var(--sub);display:inline-flex;align-items:center;justify-content:center}
-.banner .bi svg{width:20px;height:20px}
+.banner{display:flex;align-items:center;gap:8px;background:var(--chipon);margin:0 0 14px;padding:11px 24px;font:500 14px/1.35 var(--font);color:var(--ink)} /* 쉬는 날 배너 A: 네비 바로 아래 화면 끝까지 꽉 찬 띠, 글자 시작 = 종목 이름(24), 아래 14, sticky 아님·누르는 곳 없음 (문서/30-기능/쉬는-날-띠.md, 12/31 사용자) */
+.banner .bi{flex:none;display:inline-flex;color:var(--sub)}
+.banner .bi svg{width:18px;height:18px}
 .banner+.top.picker.ttl{padding-top:0} /* 배너 아래 14 → 종목 이름 */
 .nbg{padding:24px 24px 16px;border-bottom:.5px solid #3C3C432E;margin-bottom:0} /* 큰 소식 0개: 참고할 소식 카드 맨 위 안내 줄 → 구분선 → 행 (문서/30-기능/참고할-소식.md, 12/31 사용자) */
 .nbg b{display:block;font:600 17px/1.35 var(--font);color:var(--ink)}
