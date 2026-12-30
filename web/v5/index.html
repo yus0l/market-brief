@@ -364,7 +364,7 @@ function nextOpen(){
   let d=n.day+1,i=0;while(isOff(DAY(d))&&i++<60)d++;
   return i>60?null:{k:DAY(d),gap:d-n.day};
 }
-function banner(){const o=nextOpen();return o?`오늘은 장이 쉬어요. 다음 장은 ${WEEK[o.k.wd]}요일이에요`:'';}
+function banner(){const o=nextOpen();return o?`오늘은 국장이 쉬는 날이에요. 다음 장은 ${o.k.m}월 ${o.k.d}일 ${WEEK[o.k.wd]}요일이에요.`:'';} /* 12/31 사용자: 다음 장 날짜(한국, 앞 0 없음) + 요일 */
 const LUC_MOON='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg>'; /* Lucide moon (lucide-static 1.86.0, ISC) */
 const bannerHtml=t=>t?`<p class="banner" id="ban"><span class="bi">${LUC_MOON}</span><span>${esc(t)}</span></p>`:'';
 /* 오늘 소식 칸 헤더 (12/28 사용자 1안): 쉬는 날엔 "{요일}엔 어떻게 될까?", 7일 이상 뒤면 "다음 주 {요일}엔". 평일·휴장일 목록 없음은 그대로 */
