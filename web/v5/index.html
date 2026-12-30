@@ -93,7 +93,7 @@ button.pname::before{content:"";position:absolute;left:0;right:0;top:50%;height:
 /* 왼쪽 시작선을 화면 가장자리에서 24로 맞춤: 종목 이름, 칸 제목, 문구, 행 글자 (리스트 행 좌우 24 기준) */
 .flat-list .stock{padding-left:0;padding-right:0;padding-bottom:0} /* 화면 아래 패딩 8 뺌 (12/3 기획) */
 .flat-list .stock>.sec:last-child{margin-bottom:36px} /* 마지막 칸(다른 종목 칩, 없으면 오늘 소식) → 안내 글자 40 = 36 + 안내 줄 위 4 (12/3 기획) */
-.flat-list .top.picker,.flat-list .sec>h3,.flat-list .sec>.none,.flat-list .sec>.empty,.flat-list .sec>.nobig,.flat-list .banner,.flat-list .foot{padding-left:24px;padding-right:24px}
+.flat-list .top.picker,.flat-list .sec>h3,.flat-list .sec>.none,.flat-list .sec>.empty,.flat-list .sec>.nobig,.flat-list .foot{padding-left:24px;padding-right:24px}
 .t-meta{background:#8E8E9314;color:#3C3C4399} /* 예정·전망·업종·미국 회색 알약 (색 기획 초안) */
 .ctop{display:flex;gap:4px;align-items:center;margin-bottom:16px;flex-wrap:wrap} /* 배지 줄 → 제목 16px */
 .tag{font-size:13px;font-weight:500;border-radius:6px;padding:2px 8px}
@@ -290,7 +290,13 @@ body.adding .app{padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))} /*
 .chip.trailing .ic{flex:none;width:18px;height:18px;margin-left:6px}
 .picked:empty{display:none}
 .note{font-size:13px;color:var(--sub);margin:12px 0 0}
-.banner{font-size:13px;color:var(--sub);margin:0 0 14px} /* 주말 띠: 상자 없이 칩 줄 바로 아래 한 줄 */
+.banner{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:16px;margin:0 24px 14px;padding:12px 14px;font:500 15px/1.35 var(--font);color:var(--ink)} /* 쉬는 날 배너 B: 네비 바로 아래 흰 상자, 좌우 = 소식 카드 폭(24), 아래 14, sticky 아님·누르는 곳 없음 (문서/30-기능/쉬는-날-띠.md, 12/31 사용자) */
+.banner .bi{flex:none;width:30px;height:30px;border-radius:10px;background:var(--graybg);color:var(--sub);display:inline-flex;align-items:center;justify-content:center}
+.banner .bi svg{width:20px;height:20px}
+.banner+.top.picker.ttl{padding-top:0} /* 배너 아래 14 → 종목 이름 */
+.nbg{padding:24px 24px 16px;border-bottom:.5px solid #3C3C432E;margin-bottom:0} /* 큰 소식 0개: 참고할 소식 카드 맨 위 안내 줄 → 구분선 → 행 (문서/30-기능/참고할-소식.md, 12/31 사용자) */
+.nbg b{display:block;font:600 17px/1.35 var(--font);color:var(--ink)}
+.nbg span{display:block;font-size:13px;line-height:1.35;color:var(--sub);margin-top:2px}
 /* 09-컴포넌트 23/23-1 (12/3 사용자): 소식 화면 종목 이름 = 타이틀(22px 700, 패딩 좌우·위·아래 24) + 보조설명 small 기준 시각(아래 4).
    예전 큰 이름(28px, 위 24·아래 24 따로)을 대체. 타이틀 아래 패딩 24 뒤에 바로 첫 칸 헤더(헤더 위 24 그대로). ⌄·시트는 기존 흐름 옵션(NAME_PICK) */
 .top.picker.ttl{padding:24px;border-bottom:0} /* 예전 .top 투명 테두리 1px 뺌 */
@@ -359,6 +365,8 @@ function nextOpen(){
   return i>60?null:{k:DAY(d),gap:d-n.day};
 }
 function banner(){const o=nextOpen();return o?`오늘은 장이 쉬어요. 다음 장은 ${WEEK[o.k.wd]}요일이에요`:'';}
+const LUC_MOON='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg>'; /* Lucide moon (lucide-static 1.86.0, ISC) */
+const bannerHtml=t=>t?`<p class="banner" id="ban"><span class="bi">${LUC_MOON}</span><span>${esc(t)}</span></p>`:'';
 /* 오늘 소식 칸 헤더 (12/28 사용자 1안): 쉬는 날엔 "{요일}엔 어떻게 될까?", 7일 이상 뒤면 "다음 주 {요일}엔". 평일·휴장일 목록 없음은 그대로 */
 function freshTitle(){const o=nextOpen();return o?`${o.gap>=7?'다음 주 ':''}${WEEK[o.k.wd]}요일엔 어떻게 될까?`:'오늘은 어떻게 될까?';}
 
@@ -383,7 +391,7 @@ function list(items,s,emptyHtml,nw,bare){ /* nw: 해설 숨김 · bare: 태그 �
   if(!IMPACT)return items.map(x=>card(x,s,false,nw,bare)).join('');
   const big=items.filter(x=>x.impact==='big'&&(x.tag==='good'||x.tag==='bad')).slice(0,2);
   const rest=items.filter(x=>!big.includes(x));
-  return (big.length?big.map(x=>card(x,s,false,nw,bare)).join(''):'<p class="nobig">주가를 크게 움직일 만한 소식은 안 보여요.</p>')
+  return (big.length?big.map(x=>card(x,s,false,nw,bare)).join(''):'') /* 큰 소식 0개 문구 끔 (12/31 사용자) */
    +(rest.length?`<details class="more"><summary>그 밖의 소식 ${rest.length}개${CHEV}</summary>${rest.map(x=>card(x,s,true,nw,bare)).join('')}</details>`:'');
 }
 function card(x,s,mini,nw,bare,whole){ /* whole: 카드 전체를 누르면 출처 시트 (3-33, 큰 소식) */
@@ -453,6 +461,8 @@ function freshList(items,emptyHtml,s){
   const rest=items.filter(x=>!big.includes(x));
   /* 09-컴포넌트 8-1(정정): "그 밖의 소식 N개" = 카드 한 장 안에 리스트 헤더(medium) + trailing "자세히 보기"/펼치면 "접기". 누르면 같은 카드 안 헤더 아래에 작은 소식 행 */
   const sub=HEAD_SUB.more;
+  /* 큰 소식 0개 (12/31 사용자 B안): 헤더 대신 안내 줄 "큰 소식은 안 보여요" / "대신 참고할 만한 소식 N개를 모았어요" → 구분선 → 행. 접고 펴기 없음, 언제나 펼침 */
+  if(!big.length)return `<div class="card mhd"><p class="nbg"><b>큰 소식은 안 보여요</b><span>대신 참고할 만한 소식 ${rest.length}개를 모았어요</span></p>${rest.map(x=>frow(x,'large',600)).join('')}</div>`;
   const more=rest.length?`<details class="card mhd"${big.length?'':' open'}><summary class="mhd-h hw6${subCls(sub)}">참고할 소식 ${rest.length}개<span class="htr"><span class="htx"><span class="t-c">자세히 보기</span><span class="t-o">접기</span></span>${htrSvg('right','t-c')}${htrSvg('up','t-o')}</span>${hsub(sub)}</summary>${rest.map(x=>frow(x,'large',600)).join('')}</details>`:'';
   /* 00-방향 3-29 / 09-컴포넌트 17: 큰 소식은 예전 카드 모양(배지 호재/악재만 → 제목 → 해설 → 출처 줄), 상자 없음, 아이콘 없음 */
   const bigHtml=big.map(x=>card(x,s,false,!String(x.why??'').trim(),true,true) /* 3-30: why가 비면 해설 줄 빼고 제목 → 출처 16 / 3-33: 카드 전체를 누르면 시트 */.replace('<div class="card"','<div class="card bigc"')).join('');
@@ -573,10 +583,9 @@ function renderStock(s,ban){
   /* 3-20: 장 중 칸이 먼저, "오늘은 어떻게 될까?"(3-23, 옛 "새로운 소식")가 아래. 기준 시각은 그 줄 오른쪽 그대로 */
   /* 큰 소식 0개면 오늘 소식 헤더 보조설명 "주가를 크게 움직일 만한 소식은 안 보여요.", 1개 이상이면 off (12/3 사용자 정정) */
   const fItems=fresh.filter(x=>x.tag!=='unk');
-  const fSub=IMPACT&&fItems.length&&!fItems.some(x=>x.impact==='big'&&(x.tag==='good'||x.tag==='bad'))?'주가를 크게 움직일 만한 소식은 안 보여요.':HEAD_SUB.fresh;
+  const fSub=HEAD_SUB.fresh; /* 큰 소식 0개 보조설명 끔 → 참고할 소식 카드 안내 줄로 (12/31 사용자) */
   const htitle=`${sessionLabel(ls,s.market||stockOf(curCode())?.market||'KR')} 왜 ${VERB[dir]}`;
   return `<div class="stock">
-   ${ban?`<p class="banner">${esc(ban)}</p>`:''}
    ${noPrice?`<section class="sec"><h3 class="lhead h-l">어제 등락 이유</h3>
     <p class="none">어제 주가가 아직 안 나왔어요. 나오는 대로 채울게요.</p></section>`:`<section class="sec"><h3 class="lhead h-l${subCls(HEAD_SUB.day)}">${esc(sessionLabel(ls,s.market||stockOf(curCode())?.market||'KR'))} 왜 ${VERB[dir]} <span class="pct ${dir==='up'?'up':dir==='down'?'down':'flat'}">${esc(pct)}</span>${HEAD_TRAIL.day?htrail(HEAD_TRAIL.day):''}${hsub(HEAD_SUB.day)}</h3>
     ${Array.isArray(s.reasons)&&s.reasons.length?reasonCard(s.reasons,s.day):day.length?dayCard(day,s,!want,htitle):`<p class="none">왜 ${VN[dir]} 이유를 말하는 소식이 없어요</p>`}</section>`}
@@ -746,6 +755,7 @@ async function show(){
     const s=await getJSON(encodeURIComponent(code)+'.json');
     if(curCode()!==code||!document.contains(body))return;
     const b=(st?.market||'KR')==='KR'?banner():''; /* ④ 주말·공휴일: 한국 시장 기준이라 한국 종목만 (미국은 규칙 정해지면) */
+    document.getElementById('ban')?.remove();if(b)view.querySelector('.nav')?.insertAdjacentHTML('afterend',bannerHtml(b)); /* 쉬는 날 배너: 네비 바로 아래 */
     SRC=[];body.innerHTML=renderStock(s,b);
     body.querySelectorAll('.jchip').forEach(c=>loadPct(c.dataset.code));
     {const pa=document.getElementById('pasof');if(pa&&TITLE_ASOF){pa.textContent=pageTime(s);pa.hidden=!pa.textContent;}} /* 23-1: 큰 이름 아래 기준 시각 (small) */
