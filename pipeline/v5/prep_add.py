@@ -3,7 +3,7 @@
 # 결과: pool.json에 새 기사를 이어 번호로 붙임 · add/{n}/in/{코드}.txt(기존 카드 목록 + 새 기사) · add/{n}/collected.json · 날짜 폴더 collected.json의 마감(window.end) 갱신
 # 새 기사가 하나도 없으면 아무것도 안 바꾸고 종료 코드 3
 import json, os, re, sys, glob, datetime as dt
-sys.path.insert(0, os.path.dirname(__file__)); import alias, window
+sys.path.insert(0, os.path.dirname(__file__)); import alias, window, press
 D, NEW = sys.argv[1], sys.argv[2]
 CFG = json.load(open(os.path.join(os.path.dirname(__file__), "../../config/v5/stocks.json"), encoding="utf-8"))
 NEAR = json.load(open(os.path.join(os.path.dirname(__file__), "../../config/v5/impact.json"), encoding="utf-8")).get("near", {})   # 가까운 업종 [4-3-2]
@@ -50,6 +50,7 @@ for s in CFG[mk]:
 if dropped: print("지난 판에서 다룬 장 등락 기사 뺌", dropped)
 if not total: print("새 기사 없음 — 추가 회차 안 만듦"); sys.exit(3)
 
+PIX = press.index(new.get("press"))   # 이번 회차에 받은 언론사 RSS 본문: 제목으로 맞춤
 os.makedirs(f"{A}/in", exist_ok=True)
 for s in CFG[mk]:
     code = s["code"]; pool[code]["articles"] += added[code]
@@ -59,7 +60,13 @@ for s in CFG[mk]:
         for cid, title in cards(code): f.write(f"{cid}|{title}\n")
         f.write("# 새 기사: 번호|시각(한국)|종류(종목·업종·미국·시황·공시)|매체|제목\n")
         for a in added[code]: f.write(f"{a['id']}|{a['time'][5:16].replace('T', ' ')}|{a['src']}|{a['outlet']}|{a['title']}\n")
-    print(code, s["name"], "새 기사", len(added[code]))
+    body = [(a, PIX[press.key(a["title"])]) for a in added[code] if press.key(a["title"]) in PIX]   # 큰 소식 해설용 본문 — 첫 회차(prep.py)와 같게 (00-방향 3-30 · 12/4 사용자, 추가 회차는 빠져 있었음 · 2027-01-02 QA)
+    for a, (pn, _) in body: a["press"] = pn
+    os.makedirs(f"{A}/body", exist_ok=True)
+    with open(f"{A}/body/{code}.txt", "w", encoding="utf-8") as f:
+        f.write("# 기사 번호|언론사 RSS|본문(RSS 안 요약·본문, 기사 페이지 아님)\n")
+        for a, (pn, b) in body: f.write(f"{a['id']}|{pn}|{b}\n")
+    print(code, s["name"], "새 기사", len(added[code]), "본문", len(body))
 json.dump(new, open(f"{A}/collected.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 json.dump(pool, open(f"{D}/pool.json", "w", encoding="utf-8"), ensure_ascii=False)
 col["window"]["end"] = new["window"]["end"]; col.setdefault("rounds", []).append({"n": n, "start": new["window"]["start"], "end": new["window"]["end"], "collected": new["collected"], "articles": total})
